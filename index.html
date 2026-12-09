@@ -316,7 +316,7 @@ function render(){
   ${t.contacts?.length?'<h3>Key contacts</h3>'+t.contacts.map(c=>`<div class="card row"><span class="sp"><b>${esc(c.name)}</b><br><span class="small">${esc(c.phone)}</span></span><a class="btn" href="${esc(telHref(c.phone))}">Call</a></div>`).join(''):''}
   ${left?`<div class="card row"><span class="sp">${left} packing item${left===1?'':'s'} left</span><button data-tab="packing">Open list</button></div>`:''}`;
  }else if(view.tab==='bookings'){
-  app.innerHTML=`<div class="row"><h2 class="sp">Bookings</h2><button class="pri" data-editb="">+ Booking</button></div>`+(sorted.length?sorted.map(b=>stub(b)).join(''):'<div class="empty">No bookings yet.</div>');
+  app.innerHTML=`<div class="row"><h2 class="sp">Bookings</h2><button id="icsTrip">Add to calendar</button><button class="pri" data-editb="">+ Booking</button></div>`+(sorted.length?sorted.map(b=>stub(b)).join(''):'<div class="empty">No bookings yet.</div>');
  }else if(view.tab==='packing'){
   const vis=t.packing.filter(p=>(PF.who==='*'||(p.who||'')===PF.who)&&!(PF.hide&&p.done));
   const scope=t.packing.filter(p=>PF.who==='*'||(p.who||'')===PF.who);
