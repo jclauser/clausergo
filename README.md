@@ -1,0 +1,10 @@
+# ClauserGo
+
+An offline-first trip planner you install from the browser: bookings, packing lists, documents and reminders in one place.
+
+**Open it:** https://jclauser.github.io/clausergo/
+On iPhone, open the link in Safari, tap Share › Add to Home Screen. On Android, open it in Chrome and choose Install app.
+
+- Trips, packing lists and documents are stored only on your own phone. Nothing is sent to a server, and no account is needed.
+- Share a trip by exporting a file (All trips › Export) and sending it; the other person imports it.
+- Back up before a big trip: Export all trips, or Trip info › Save as PDF.
