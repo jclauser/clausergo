@@ -735,7 +735,7 @@ function bookingForm(id,draft){
  const isNew=!t.bookings.includes(b);
  const DEF={flight:['09:00',180],train:['09:00',120],car:['10:00',0,'10:00'],hotel:['15:00',0,'11:00'],cruise:['13:00',0,'08:00'],tour:['10:00',180],dining:['19:00',90],other:['12:00',60]};
  const li=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
- const defs=k=>{if(!t.start)return null;const x=DEF[k]||DEF.other;const s=t.start+'T'+x[0];return {start:s,end:x[2]?(t.end||t.start)+'T'+x[2]:li(addMin(s,x[1]))}};
+ const defs=k=>{if(!t.start)return null;const x=DEF[k]||DEF.other;let sd=t.start;if(k==='hotel'){const last=t.bookings.filter(o=>o.kind==='hotel'&&o.end&&o.status!=='cancelled').map(o=>dOnly(o.end)).sort().pop();if(last&&last>sd&&last<(t.end||t.start))sd=last}const s=sd+'T'+x[0];return {start:s,end:x[2]?(t.end||t.start)+'T'+x[2]:li(addMin(s,x[1]))}};
  let auto=null;if(isNew&&!b.start&&t.start){auto=defs(b.kind);Object.assign(b,auto)}
  const f=(k,l,type='text',extra='')=>`<label for="b_${k}">${l}</label><input id="b_${k}" type="${type}" value="${esc(b[k])}" ${extra}>`;
  const refRow=r=>`<div class="refrow"><input placeholder="Label (Ticket, PNR)" value="${esc(r.label)}" aria-label="Number label"><input placeholder="Number" value="${esc(r.value)}" autocomplete="off" aria-label="Number"><select aria-label="Whose"><option value="">Everyone</option>${t.travelers.map(w=>`<option ${r.who===w?'selected':''}>${esc(w)}</option>`).join('')}</select><button type="button" class="ghost" data-rmref aria-label="Remove number">✕</button></div>`;
