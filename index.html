@@ -200,6 +200,23 @@ details.dayx>summary .td{font-size:11px;font-weight:700;background:var(--cta);co
 .meet{margin-top:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
 .ev.cx{opacity:.6}.ev.cx .t{text-decoration:line-through}
 .tag.warn2{background:color-mix(in srgb,#f59e0b 18%,transparent);border-color:transparent;color:light-dark(#8a5300,#ffc766)}
+/* day notes, stays, guide, quick ref */
+.dnote{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px 72px;box-shadow:var(--sh)}
+@media(max-width:480px){.dnote{margin-left:0}}
+.meals{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}
+.meals b{font-size:12px;color:var(--mute);font-weight:700;padding-top:2px}
+.meals .open{color:var(--mute);font-style:italic}
+.dnote h4{margin:10px 0 4px;font-size:12px;color:var(--brand);letter-spacing:.04em;text-transform:uppercase}
+.dnote ul{margin:0;padding-left:18px;font-size:14px}.dnote p{margin:0;font-size:14px;white-space:pre-wrap}
+.stays{display:grid;gap:0}
+.stay{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}.stay:first-child{border-top:0}
+.stay .nn{text-align:center;line-height:1.05}.stay .nn b{display:block;font-size:22px}.stay .nn span{font-size:11px;color:var(--mute);font-weight:650}
+.gsec{margin:10px 0}.gsec>summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;box-shadow:var(--sh)}
+.gsec>summary::-webkit-details-marker{display:none}.gsec[open]>summary{border-radius:14px 14px 0 0}
+.gsec .gb{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px 14px;white-space:pre-wrap;font-size:15px}
+.qr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}.qr:first-child{border-top:0}
+.qr .qd{font-size:12px;color:var(--mute);font-weight:700;line-height:1.25}.qr .qd b{display:block;color:var(--ink);font-size:14px}
+.qr .refs{margin-top:6px}
 /* compact setup line */
 details.setupx{margin:12px 0}
 details.setupx>summary{list-style:none;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px}
@@ -393,7 +410,7 @@ const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'applicatio
 // ---- State ----
 let S=load();
 function load(){let s=null;try{const r=localStorage.getItem(KEY);if(r)s=JSON.parse(r)}catch(e){}if(!s)s={v:1,trips:[sample()]};return migrate(s)}
-function migrate(s){s.loyalty=s.loyalty||[];s.theme=s.theme||'light';for(const t of s.trips){t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}}return s}
+function migrate(s){s.loyalty=s.loyalty||[];s.theme=s.theme||'light';for(const t of s.trips){t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}}return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
 const applyTheme=()=>{const m=S.theme;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#0a0d13':'#0b2a5b'};applyTheme();
@@ -514,6 +531,42 @@ function ideaForm(id){const t=trip();const d=document.getElementById('dlg');cons
 function todoCard(t){const now=new Date();const l=[...(t.todos||[])].sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
  return `<h3>To-dos</h3><div class="card"><div>${l.map(x=>{const late=x.due&&!x.done&&parseLocal(x.due)<now;return `<div class="tdr ${x.done?'done':''}"><input type="checkbox" id="td_${esc(x.id)}" data-todo="${esc(x.id)}" ${x.done?'checked':''}><label for="td_${esc(x.id)}" class="tx" style="margin:0;color:inherit;font-weight:500">${esc(x.text)}${x.due?`<span class="due ${late?'late':''}">${late?'Overdue · ':'Due '}${esc(fmtDT(parseLocal(x.due)))}</span>`:''}</label><button class="ghost sm" data-deltd="${esc(x.id)}" aria-label="Delete to-do">✕</button></div>`}).join('')||'<div class="small">Things to book, confirm or cancel, like "Choose seats" or "Cancel dinner by 11:30 to avoid the fee".</div>'}</div>
  <form id="addTd" class="addtd noprint"><input id="tdText" placeholder="Add a to-do" required><input id="tdDue" type="datetime-local" aria-label="Due"><button class="pri">Add</button></form>${l.some(x=>x.due&&!x.done)?'<div class="acts"><button id="icsTodos">Add to-do reminders to calendar</button></div>':''}</div>`}
+const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner']];
+const mealSlot=s=>{if(!hasT(s))return'';const H=parseLocal(s).getHours();return H<11?'breakfast':H<16?'lunch':'dinner'};
+const lines=s=>String(s||'').split(/\n+/).map(x=>x.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
+function dayNotes(t,d){if(!d)return'';const x=t.days[d]||{};const din=t.bookings.filter(b=>b.kind==='dining'&&b.start&&dOnly(b.start)===d&&b.status!=='cancelled');
+ const ml=MEALS.map(([k,v])=>{const bk=din.filter(b=>mealSlot(b.start)===k).map(b=>b.title+(hasT(b.start)?' '+parseLocal(b.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'')+(b.status==='confirmed'?' ✓':''));const txt=[...bk,x[k]].filter(Boolean).join(' · ');return `<b>${v}</b><span class="${txt?'':'open'}">${txt?esc(txt):'Open'}</span>`}).join('');
+ const pl=lines(x.plan);
+ return `<div class="dnote"><div class="row"><b class="sp" style="font-size:14px">Meals and notes</b><button class="link" style="min-height:32px;font-size:14px" data-editday="${esc(d)}">Edit</button></div><div class="meals" style="margin-top:6px">${ml}</div>${pl.length?`<h4>Plan</h4><ul>${pl.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}${x.log?`<h4>What we did · tips</h4><p>${esc(x.log)}</p>`:''}</div>`}
+function dayForm(d){const t=trip();const x=t.days[d]||{};const dlg=document.getElementById('dlg');
+ dlg.innerHTML=`<form method="dialog" id="dyf"><h2 style="margin-top:0">${esc(parseLocal(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</h2><p class="small" style="margin-top:0">Dining bookings fill in their meal on their own. Use these for everything else, or leave a meal empty to show it as open.</p>
+ ${MEALS.map(([k,v])=>`<label for="dy_${k}">${v}</label><input id="dy_${k}" value="${esc(x[k])}" placeholder="${k==='breakfast'?'Hotel buffet, or a café':'Where, or ideas'}">`).join('')}
+ <label for="dy_plan">Plan for the day (one step per line)</label><textarea id="dy_plan" placeholder="Check out by 7:30
+Metro to Termini
+Train 8:20 to Chiusi">${esc(x.plan)}</textarea>
+ <label for="dy_log">What we did and tips for next time</label><textarea id="dy_log" placeholder="Use ITtaxi, not AppTaxi. The catacombs tour felt rushed.">${esc(x.log)}</textarea>
+ <div class="acts"><span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
+ dlg.showModal();dlg.querySelector('#dyf').onsubmit=e=>{if(e.submitter?.value!=='ok')return;const n={};for(const k of ['breakfast','lunch','dinner','plan','log'])n[k]=dlg.querySelector('#dy_'+k).value.trim();if(Object.values(n).some(Boolean))t.days[d]=n;else delete t.days[d];save();render()}}
+const nightsOf=b=>{if(!b.start||!b.end)return'';return Math.max(0,Math.round((parseLocal(dOnly(b.end))-parseLocal(dOnly(b.start)))/864e5))};
+function staysCard(t){const st=t.bookings.filter(b=>['hotel','cruise'].includes(b.kind)&&b.start).sort((a,b)=>a.start.localeCompare(b.start));if(!st.length)return'';
+ const tot=st.filter(b=>b.status!=='cancelled').reduce((a,b)=>a+(+nightsOf(b)||0),0);
+ return `<h3>Stays at a glance</h3><div class="list stays">${st.map(b=>{const n=nightsOf(b);const s=STATUS[b.status];const sd=d=>parseLocal(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});return `<div class="stay" ${b.status==='cancelled'?'style="opacity:.55"':''}><div class="nn"><b>${n===''?'–':n}</b><span>night${n===1?'':'s'}</span></div><div><b>${esc(b.title)}</b><div class="small">${esc([sd(b.start)+(b.end?' – '+sd(b.end):''),b.address].filter(Boolean).join(' · '))}</div></div>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:''}</div>`}).join('')}</div><p class="small" style="margin:6px 2px 0">${tot} night${tot===1?'':'s'} booked</p>`}
+const GPRE=['Money and payments','Entry and documents','Phone and data','Driving and parking','Health and insurance','Local tips'];
+function guideCard(t){const have=new Set(t.guide.map(g=>g.title));
+ return `<h3>Trip guide</h3>${t.guide.map(g=>`<details class="gsec"><summary><span class="sp">${esc(g.title)}</span><button class="link" style="min-height:32px;font-size:14px" data-editg="${esc(g.id)}">Edit</button><span class="chev">›</span></summary><div class="gb">${esc(g.body)||'<span class="small">Empty</span>'}</div></details>`).join('')}
+ <div class="card noprint"><div class="small" style="margin-bottom:8px">Notes everyone should know: money, entry rules, phone plans, driving rules.</div><div class="acts" style="margin-top:0">${GPRE.filter(x=>!have.has(x)).slice(0,4).map(x=>`<button class="sm" data-newg="${esc(x)}">+ ${esc(x)}</button>`).join('')}<button class="sm" data-newg="">+ Other</button></div></div>`}
+function guideForm(id,title){const t=trip();const g=t.guide.find(x=>x.id===id)||{title:title||'',body:''};const isNew=!t.guide.includes(g);const d=document.getElementById('dlg');
+ d.innerHTML=`<form method="dialog" id="gf"><h2 style="margin-top:0">${isNew?'New guide section':'Edit guide section'}</h2><label for="g_t">Title</label><input id="g_t" value="${esc(g.title)}" required><label for="g_b">Notes</label><textarea id="g_b" style="min-height:200px" placeholder="Bring some cash for small shops. Pay in local currency, not USD.">${esc(g.body)}</textarea>
+ <div class="acts">${!isNew?'<button value="del" formnovalidate style="color:#c0392b">Delete</button>':''}<span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
+ d.showModal();d.querySelector('#gf').onsubmit=e=>{const a=e.submitter?.value;if(a==='del'){t.guide=t.guide.filter(x=>x!==g);save();render();return}if(a!=='ok')return;const ti=d.querySelector('#g_t').value.trim();if(!ti){e.preventDefault();return}
+  if(isNew)t.guide.push({id:uid(),title:ti,body:d.querySelector('#g_b').value});else{g.title=ti;g.body=d.querySelector('#g_b').value}save();render()}}
+let QR='';
+function quickRef(t){const kinds=[...new Set(t.bookings.map(b=>b.kind))].filter(k=>KINDS[k]);if(!kinds.length)return'';if(!kinds.includes(QR))QR=kinds[0];
+ const lab={flight:'Flights',hotel:'Stays',cruise:'Cruise',car:'Cars',tour:'Tours',train:'Trains',dining:'Dining',other:'Other'};
+ const l=t.bookings.filter(b=>b.kind===QR).sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
+ return `<h3>Quick reference</h3><div class="seg noprint" role="group" aria-label="Booking type">${kinds.map(k=>`<button data-qr="${k}" aria-pressed="${QR===k}">${lab[k]}</button>`).join('')}</div>
+ <div class="list">${l.map(b=>{const s=STATUS[b.status];const refs=[b.conf&&{label:'Confirmation',value:b.conf},...(b.refs||[]).filter(r=>r.value)].filter(Boolean);
+  return `<div class="qr" ${b.status==='cancelled'?'style="opacity:.55"':''}><div class="qd">${b.start?`<b>${esc(parseLocal(b.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</b>${hasT(b.start)?esc(parseLocal(b.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}`:'No date'}</div><div><div class="row" style="gap:6px"><b class="sp">${esc(b.title)}</b>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:''}</div><div class="small">${esc([b.provider,b.arrive&&'Arrive by '+hm(b.arrive),b.meet,b.phone].filter(Boolean).join(' · '))}</div>${refs.length?`<div class="refs">${refs.map(r=>`<button class="conf" data-copy="${esc(r.value)}" aria-label="Copy ${esc(r.label)}"><small>${esc([r.label,r.who].filter(Boolean).join(' · '))}</small>${esc(r.value)}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>`}
 const DAYC=['#1b6fd6','#ff6b4a','#0ea5b7','#16a34a','#7c5cff','#f59e0b','#e84393'];
 const dayOpen=(t,d)=>{const k=t.id+'|'+d;return OPEN.has(k)?OPEN.get(k):d===todayStr()};
 function daySummary(es){const items=es.filter(e=>!e.stay);const stay=es.find(e=>e.stay);
@@ -523,7 +576,7 @@ function daySummary(es){const items=es.filter(e=>!e.stay);const stay=es.find(e=>
 function dayFold(t,d,es,now,i){if(!d)return dayBlock(t,d,es,now);
  const td=todayStr();const dn=t.start?Math.round((parseLocal(d)-parseLocal(t.start))/864e5)+1:null;const dt=parseLocal(d);
  const title=(dn&&dn>0?'Day '+dn:dt.toLocaleDateString(undefined,{weekday:'long'}));
- const inner=dayBlock(t,d,es,now);const body=inner.slice(inner.indexOf('<div class="tl">'),-6);
+ const inner=dayBlock(t,d,es,now);const body=inner.slice(inner.indexOf('<div class="tl">'),-6)+dayNotes(t,d);
  return `<details class="dayx" data-day="${esc(t.id+'|'+d)}" ${dayOpen(t,d)?'open':''}><summary><span class="dc" style="background:${DAYC[i%DAYC.length]}"></span><span class="dt"><b>${esc(title)}</b>${d===td?'<span class="td">Today</span>':''}<small>${esc(dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(daySummary(es))}</small></span><span class="chev">›</span></summary>${body}</details>`}
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.day;if(k)OPEN.set(k,e.target.open)},true);
 addEventListener('beforeprint',()=>document.querySelectorAll('details.dayx').forEach(x=>x.open=true));
@@ -577,7 +630,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   return `${hero?`<div class="next"><div class="k">Next up</div><div class="t">${esc(hero.title)}</div><div class="cd" data-cd="${esc(hero.start)}">${esc(until(parseLocal(hero.start)))}</div><div class="m">${esc(fmtD(hero.start))}${hero.who?.length?' · '+esc(hero.who.join(', ')):''}</div><div class="acts">${hero.conf?`<button data-copy="${esc(hero.conf)}">Copy ${esc(hero.conf)}</button>`:''}${hero.phone?`<a class="btn" href="${esc(telHref(hero.phone))}">Call</a>`:''}${hero.address?`<a class="btn" href="${esc(mapHref(hero.address))}" target="_blank" rel="noopener">Directions</a>`:''}</div></div>`:`<div class="card"><b>${st==='past'?'This trip is complete':'Nothing else booked'}</b><div class="small">${st==='past'?'Duplicate it from Trip info to plan a similar one.':'Add bookings in the Itinerary tab.'}</div></div>`}
   <div class="stat"><div><b>${t.start?esc(st==='upcoming'?daysTo(t.start):st==='now'?status(t).split(' of ')[0].replace('Day ',''):'✓'):'–'}</b><span>${st==='upcoming'?'Days to go':st==='now'?'Trip day':'Status'}</span></div><div><b>${t.bookings.length}</b><span>Bookings</span></div><div><b>${left}</b><span>Left to pack</span></div></div>
   ${st!=='now'?setupCard(t):''}
-  ${st==='now'?`<h3>Today</h3>${todays?dayBlock(t,todays[0],todays[1],now).replace('<div class="day">','<div class="day" style="margin-top:0">'):'<div class="card small">Nothing booked today.</div>'}`:''}
+  ${st==='now'?`<h3>Today</h3>${todays?dayBlock(t,todays[0],todays[1],now).replace('<div class="day">','<div class="day" style="margin-top:0">'):'<div class="card small">Nothing booked today.</div>'}${dayNotes(t,td)}`:''}
   ${rems.length?'<h3>Reminders</h3><div class="card">'+rems.map(r=>`<div class="rem"><b>${esc(r.label)}</b><span class="small">${esc(fmtDT(r.at))} · ${esc(until(r.at))}</span></div>`).join('')+'</div>':''}
   ${todo.length&&st!=='past'?`<h3>Before you leave</h3><div class="pack"><ul>${todo.map(p=>`<li data-id="${esc(p.id)}"><input type="checkbox" id="tp_${esc(p.id)}" data-tick="${esc(p.id)}"><label for="tp_${esc(p.id)}" class="pl">${esc(p.text)}</label></li>`).join('')}</ul></div>`:''}
   ${st!=='past'||t.todos.length?todoCard(t):''}
@@ -603,6 +656,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
  }
  const tripDocs=DOCS.filter(d=>d.owner==='trip:'+t.id).length;const sorted=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  return `<div class="card"><div class="row"><span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[t.type]||ICON.other}</svg></span><span class="sp"><b>${esc(t.name)}</b><br><span class="small">${esc([TYPES[t.type],t.dest].filter(Boolean).join(' · '))}</span></span></div>${t.travelers.length?`<div class="who" style="margin-top:10px">${t.travelers.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}${t.notes?`<p style="white-space:pre-wrap;margin-bottom:0">${esc(t.notes)}</p>`:''}<div class="acts"><button id="editTrip">Edit trip</button><button id="dupTrip">Duplicate</button><button data-docs="trip:${esc(t.id)}">Trip documents${tripDocs?' · '+tripDocs:''}</button></div></div>
+  ${staysCard(t)}${quickRef(t)}${guideCard(t)}
   <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(c.phone)}</span></span><a class="btn sm" href="${esc(telHref(c.phone))}">Call</a><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
   <form id="addC" class="row noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" style="flex:2"><input id="cPhone" placeholder="Phone" type="tel" style="flex:1"><button>Add</button></form>
   <h3>Loyalty and memberships</h3>${loyaltyList(false)}<p class="small">Manage these from Home › More.</p>
@@ -672,7 +726,7 @@ function dupTripForm(t){
   const sh=s=>{if(!s)return s;const [dt,tm]=s.split('T');const x=parseLocal(dt);x.setDate(x.getDate()+off);const r=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());return tm?r+'T'+tm:r};
   const c=JSON.parse(JSON.stringify(t));c.id=uid();c.name=d.querySelector('#d_name').value.trim()||t.name+' (copy)';delete c.sample;c.start=sh(t.start);c.end=sh(t.end);
   c.bookings.forEach(b=>{b.id=uid();b.start=sh(b.start);b.end=sh(b.end);b.rem.forEach(r=>{r.id=uid();r.at=sh(r.at)})});
-  c.contacts.forEach(x=>x.id=uid());c.packing.forEach(p=>{p.id=uid();p.done=false});(c.ideas||[]).forEach(x=>{x.id=uid();x.done=false});(c.todos||[]).forEach(x=>{x.id=uid();x.done=false;x.due=sh(x.due)});
+  c.contacts.forEach(x=>x.id=uid());c.packing.forEach(p=>{p.id=uid();p.done=false});(c.ideas||[]).forEach(x=>{x.id=uid();x.done=false});(c.todos||[]).forEach(x=>{x.id=uid();x.done=false;x.due=sh(x.due)});c.days=Object.fromEntries(Object.entries(c.days||{}).map(([k,v])=>[sh(k),{...v,log:''}]));(c.guide||[]).forEach(g=>g.id=uid());
   S.trips.push(c);save();view={screen:'trip',trip:c.id,tab:'today'};DOCS=[];render();scrollTo(0,0);toast('Trip duplicated')};
 }
 const passportLike=s=>/passport/i.test(s)&&/\d{6,}/.test(s);
@@ -689,6 +743,8 @@ function bookingForm(id,draft){
  ${f('conf','Confirmation number','text','autocapitalize="characters" autocomplete="off"')}
  <label>More numbers (tickets, PNR, voucher, pass cards)</label><div id="refs">${(b.refs||[]).map(refRow).join('')}</div><button type="button" id="addRef">+ Add a number</button>${f('phone','Phone','tel')}${f('address','Address or terminal')}
  <div class="grid2"><div>${f('start','Starts','datetime-local')}</div><div>${f('end','Ends','datetime-local')}</div></div>
+ <div id="carf">${f('city','Pickup city or airport (for searching)','text','autocomplete="off" placeholder="Chiusi, or FCO"')}</div>
+ <div id="srch" class="card noprint" style="margin:12px 0 0;padding:10px 14px"></div>
  <div id="tixf"><div class="grid2"><div>${f('from','From (airport code or station)','text','autocomplete="off"')}</div><div>${f('to','To','text','autocomplete="off"')}</div></div><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
  ${t.travelers.length?`<label>Who's on this booking</label><div class="seg">${t.travelers.map(w=>`<label class="chk"><input type="checkbox" name="bwho" value="${esc(w)}" ${b.who.includes(w)?'checked':''}>${esc(w)}</label>`).join('')}</div>`:''}
  <div class="grid2"><div>${f('arrive','Arrive by','time')}</div><div>${f('meet','Meeting point')}</div></div>
@@ -700,12 +756,20 @@ function bookingForm(id,draft){
  <div id="pw"></div><div class="acts">${!isNew?'<button value="del" formnovalidate style="color:#c0392b">Delete</button><button value="dup" formnovalidate>Duplicate</button><button value="ics" formnovalidate>Add to calendar</button>':''}<span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
  d.showModal();
  const bf=d.querySelector('#bf');
- const kf=()=>{const k=bf.querySelector('#b_kind').value;bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);
+ const srch=()=>{const k=bf.querySelector('#b_kind').value;const g=id=>(bf.querySelector('#b_'+id)?.value||'').trim();const box=bf.querySelector('#srch');const d1=g('start').slice(0,10),d2=g('end').slice(0,10);const ret=t.end&&t.end>d1?t.end:'';
+  const a=(u,l)=>`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`;
+  if(k==='flight'){const F=g('from'),T=g('to');box.hidden=false;if(!F||!T||!d1){box.innerHTML='<span class="small">Fill in From, To and Starts to search fares on Kayak or Google Flights.</span>';return}
+   const q='Flights from '+F+' to '+T+' on '+d1+(ret?' returning '+ret:'');
+   box.innerHTML=`<div class="small" style="margin-bottom:6px">Search fares${ret?' (round trip, back '+esc(fmtD(ret))+')':''}, then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.kayak.com/flights/'+encodeURIComponent(F)+'-'+encodeURIComponent(T)+'/'+d1+(ret?'/'+ret:'')+'?sort=bestflight_a','Kayak')}${a('https://www.google.com/travel/flights?q='+encodeURIComponent(q),'Google Flights')}${ret?a('https://www.kayak.com/flights/'+encodeURIComponent(F)+'-'+encodeURIComponent(T)+'/'+d1+'?sort=bestflight_a','Kayak one way'):''}</div>`}
+  else if(k==='car'){const C=g('city');box.hidden=false;if(!C||!d1){box.innerHTML='<span class="small">Fill in the pickup city and Starts to search rental cars.</span>';return}
+   box.innerHTML=`<div class="small" style="margin-bottom:6px">Search rental cars, then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.kayak.com/cars/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+(d2&&d2>=d1?d2:d1),'Kayak cars')}${a('https://www.enterprise.com/','Enterprise')}</div><div class="small" style="margin-top:6px">Enterprise opens its home page. Its site doesn't take a prefilled search.</div>`}
+  else box.hidden=true};
+ const kf=()=>{const k=bf.querySelector('#b_kind').value;bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.addEventListener('input',srch);
  bf.querySelector('#addRem').onclick=()=>{bf.querySelector('#rems').insertAdjacentHTML('beforeend',remRow({label:'',at:bf.querySelector('#b_start').value||''}))};
  bf.querySelector('#addRef').onclick=()=>bf.querySelector('#refs').insertAdjacentHTML('beforeend',refRow({label:'',value:'',who:''}));
  bf.addEventListener('click',e=>{if(e.target.closest('[data-rmrow]'))e.target.closest('.remrow').remove();if(e.target.closest('[data-rmref]'))e.target.closest('.refrow').remove()});
  bf.oninput=()=>{const all=[...bf.querySelectorAll('input,textarea')].map(i=>i.value).join(' ');d.querySelector('#pw').innerHTML=passportLike(all)?'<div class="warn">This looks like a full passport number. Consider saving only the last 4 digits; anyone who unlocks this phone can read it.</div>':''};
- const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web'])nb[k]=d.querySelector('#b_'+k).value.trim();S.cur=nb.cur;
+ const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'])nb[k]=d.querySelector('#b_'+k).value.trim();S.cur=nb.cur;
   nb.refs=[...bf.querySelectorAll('.refrow')].map(r=>{const [l,v]=r.querySelectorAll('input');return {label:l.value.trim(),value:v.value.trim(),who:r.querySelector('select').value}}).filter(r=>r.value);if(['flight'].includes(nb.kind)){nb.from=nb.from.length===3?nb.from.toUpperCase():nb.from;nb.to=nb.to.length===3?nb.to.toUpperCase():nb.to}
   nb.who=[...bf.querySelectorAll('input[name=bwho]:checked')].map(i=>i.value);nb.auto=bf.querySelector('#b_auto').checked;
   nb.rem=[...bf.querySelectorAll('.remrow')].map(r=>{const [l,a]=r.querySelectorAll('input');return {id:uid(),label:l.value.trim(),at:a.value}}).filter(r=>r.at);return nb};
@@ -736,10 +800,12 @@ function importData(txt){
  const list=Array.isArray(d.trips)?d.trips:[];let added=0,updated=0;const str=v=>String(v??'');
  for(const t of list){if(!t||typeof t!=='object'||!t.id||!t.name)continue;
   const clean={id:str(t.id),name:str(t.name),type:TYPES[t.type]?t.type:'other',dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
-   bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web'].map(k=>[k,str(b[k])])),checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
+   bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
    contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone)})),
    ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done})),
    todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
+   days:Object.fromEntries(Object.entries(t.days&&typeof t.days==='object'?t.days:{}).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,v])=>[k,Object.fromEntries(['breakfast','lunch','dinner','plan','log'].map(f=>[f,str(v?.[f])]))])),
+   guide:(Array.isArray(t.guide)?t.guide:[]).map(g=>({id:str(g?.id||uid()),title:str(g?.title),body:str(g?.body)})),
    packing:(t.packing||[]).map(p=>({id:str(p.id||uid()),cat:str(p.cat||'Misc'),text:str(p.text),qty:Math.max(1,parseInt(p.qty)||1),who:str(p.who),done:!!p.done,guess:!!p.guess,todo:!!p.todo}))};
   const i=S.trips.findIndex(x=>x.id===clean.id);if(i>=0){S.trips[i]=clean;updated++}else{S.trips.push(clean);added++}}
  for(const l of Array.isArray(d.loyalty)?d.loyalty:[]){if(!l||!l.number)continue;const c={id:str(l.id||uid()),program:str(l.program),number:str(l.number),who:str(l.who)};const i=S.loyalty.findIndex(x=>x.id===c.id);if(i>=0)S.loyalty[i]=c;else S.loyalty.push(c)}
@@ -779,6 +845,10 @@ document.addEventListener('click',e=>{
  else if(el.dataset.delp){t.packing=t.packing.filter(p=>p.id!==el.dataset.delp);save();render()}
  else if(el.dataset.delc){t.contacts=t.contacts.filter(c=>c.id!==el.dataset.delc);save();render()}
  else if(el.dataset.dell){S.loyalty=S.loyalty.filter(l=>l.id!==el.dataset.dell);save();render()}
+ else if(el.dataset.editday){e.preventDefault();dayForm(el.dataset.editday)}
+ else if(el.dataset.editg){e.preventDefault();guideForm(el.dataset.editg)}
+ else if(el.dataset.newg!==undefined)guideForm(null,el.dataset.newg);
+ else if(el.dataset.qr){QR=el.dataset.qr;render()}
  else if(el.dataset.editi!==undefined)ideaForm(el.dataset.editi);
  else if(el.dataset.icity){IF.city=el.dataset.icity;render()}
  else if(el.dataset.ihide!==undefined){IF.hide=!IF.hide;render()}
