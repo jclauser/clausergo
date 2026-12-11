@@ -733,6 +733,10 @@ const passportLike=s=>/passport/i.test(s)&&/\d{6,}/.test(s);
 function bookingForm(id,draft){
  const t=trip();const d=document.getElementById('dlg');const b=draft||t.bookings.find(x=>x.id===id)||{kind:'flight',title:'',provider:'',conf:'',phone:'',address:'',start:'',end:'',notes:'',status:'confirmed',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]};
  const isNew=!t.bookings.includes(b);
+ const DEF={flight:['09:00',180],train:['09:00',120],car:['10:00',0,'10:00'],hotel:['15:00',0,'11:00'],cruise:['13:00',0,'08:00'],tour:['10:00',180],dining:['19:00',90],other:['12:00',60]};
+ const li=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+ const defs=k=>{if(!t.start)return null;const x=DEF[k]||DEF.other;const s=t.start+'T'+x[0];return {start:s,end:x[2]?(t.end||t.start)+'T'+x[2]:li(addMin(s,x[1]))}};
+ let auto=null;if(isNew&&!b.start&&t.start){auto=defs(b.kind);Object.assign(b,auto)}
  const f=(k,l,type='text',extra='')=>`<label for="b_${k}">${l}</label><input id="b_${k}" type="${type}" value="${esc(b[k])}" ${extra}>`;
  const refRow=r=>`<div class="refrow"><input placeholder="Label (Ticket, PNR)" value="${esc(r.label)}" aria-label="Number label"><input placeholder="Number" value="${esc(r.value)}" autocomplete="off" aria-label="Number"><select aria-label="Whose"><option value="">Everyone</option>${t.travelers.map(w=>`<option ${r.who===w?'selected':''}>${esc(w)}</option>`).join('')}</select><button type="button" class="ghost" data-rmref aria-label="Remove number">✕</button></div>`;
  const remRow=r=>`<div class="remrow"><input placeholder="e.g. All aboard in Nassau" value="${esc(r.label)}" aria-label="Reminder"><input type="datetime-local" value="${esc(r.at)}" aria-label="Reminder time"><button type="button" class="ghost" data-rmrow aria-label="Remove reminder">✕</button></div>`;
@@ -765,6 +769,10 @@ function bookingForm(id,draft){
    box.innerHTML=`<div class="small" style="margin-bottom:6px">Search rental cars, then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.kayak.com/cars/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+(d2&&d2>=d1?d2:d1),'Kayak cars')}${a('https://www.enterprise.com/','Enterprise')}</div><div class="small" style="margin-top:6px">Enterprise opens its home page. Its site doesn't take a prefilled search.</div>`}
   else box.hidden=true};
  const kf=()=>{const k=bf.querySelector('#b_kind').value;bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.addEventListener('input',srch);
+ if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
+  E0.addEventListener('input',()=>endTouched=true);
+  bf.querySelector('#b_kind').addEventListener('change',()=>{const k=bf.querySelector('#b_kind').value;if(auto&&S0.value===auto.start&&(E0.value===auto.end||!endTouched)){auto=defs(k);S0.value=auto.start;E0.value=auto.end;endTouched=false;srch()}});
+  S0.addEventListener('input',()=>{const k=bf.querySelector('#b_kind').value;const x=DEF[k]||DEF.other;if(!endTouched&&!x[2]&&hasT(S0.value))E0.value=li(addMin(S0.value,x[1]));srch()})}
  bf.querySelector('#addRem').onclick=()=>{bf.querySelector('#rems').insertAdjacentHTML('beforeend',remRow({label:'',at:bf.querySelector('#b_start').value||''}))};
  bf.querySelector('#addRef').onclick=()=>bf.querySelector('#refs').insertAdjacentHTML('beforeend',refRow({label:'',value:'',who:''}));
  bf.addEventListener('click',e=>{if(e.target.closest('[data-rmrow]'))e.target.closest('.remrow').remove();if(e.target.closest('[data-rmref]'))e.target.closest('.refrow').remove()});
