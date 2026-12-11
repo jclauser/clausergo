@@ -217,6 +217,13 @@ details.dayx>summary .td{font-size:11px;font-weight:700;background:var(--cta);co
 .qr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}.qr:first-child{border-top:0}
 .qr .qd{font-size:12px;color:var(--mute);font-weight:700;line-height:1.25}.qr .qd b{display:block;color:var(--ink);font-size:14px}
 .qr .refs{margin-top:6px}
+/* airport type-ahead */
+.acw{position:relative}
+.acl{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);overflow:hidden;max-height:300px;overflow-y:auto}
+.acl button{display:block;width:100%;text-align:left;border:0;border-radius:0;min-height:48px;padding:8px 12px;background:none;font-weight:500;border-top:1px solid var(--line)}
+.acl button:first-child{border-top:0}
+.acl button b{font-size:15px;margin-right:6px}.acl button small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acl button:hover,.acl button.on{background:var(--soft)}
 /* compact setup line */
 details.setupx{margin:12px 0}
 details.setupx>summary{list-style:none;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px}
@@ -567,6 +574,20 @@ function quickRef(t){const kinds=[...new Set(t.bookings.map(b=>b.kind))].filter(
  return `<h3>Quick reference</h3><div class="seg noprint" role="group" aria-label="Booking type">${kinds.map(k=>`<button data-qr="${k}" aria-pressed="${QR===k}">${lab[k]}</button>`).join('')}</div>
  <div class="list">${l.map(b=>{const s=STATUS[b.status];const refs=[b.conf&&{label:'Confirmation',value:b.conf},...(b.refs||[]).filter(r=>r.value)].filter(Boolean);
   return `<div class="qr" ${b.status==='cancelled'?'style="opacity:.55"':''}><div class="qd">${b.start?`<b>${esc(parseLocal(b.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</b>${hasT(b.start)?esc(parseLocal(b.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}`:'No date'}</div><div><div class="row" style="gap:6px"><b class="sp">${esc(b.title)}</b>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:''}</div><div class="small">${esc([b.provider,b.arrive&&'Arrive by '+hm(b.arrive),b.meet,b.phone].filter(Boolean).join(' · '))}</div>${refs.length?`<div class="refs">${refs.map(r=>`<button class="conf" data-copy="${esc(r.value)}" aria-label="Copy ${esc(r.label)}"><small>${esc([r.label,r.who].filter(Boolean).join(' · '))}</small>${esc(r.value)}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>`}
+let APT=null,APTp=null;
+const loadApt=()=>APTp||(APTp=fetch('airports.json').then(r=>r.json()).then(d=>APT=d.map(a=>({c:a[0],n:a[1],m:a[2],k:a[3],r:a[4],w:(a[1]+' '+a[2]+' '+a[3]).toLowerCase().split(/[\s,()\/–-]+/).filter(Boolean)}))).catch(()=>{APTp=null;return null}));
+function aptFind(q){q=q.trim().toLowerCase();if(!APT||q.length<2)return[];const Q=q.toUpperCase();const sc=a=>a.c===Q?0:a.c.startsWith(Q)?1:a.m.toLowerCase().startsWith(q)?2:a.n.toLowerCase().startsWith(q)?3:a.w.some(w=>w.startsWith(q))?4:9;
+ const out=[];for(const a of APT){const s=sc(a);if(s<9)out.push([s,a.r,a])}return out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).slice(0,8).map(x=>x[2])}
+function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;
+ const close=()=>{box?.remove();box=null;idx=-1};
+ const pick=a=>{inp.value=a.c;close();picked&&picked()};
+ const show=()=>{if(!on())return close();hits=aptFind(inp.value);if(!hits.length||(hits.length===1&&hits[0].c===inp.value.trim().toUpperCase()&&inp.value.length===3))return close();
+  if(!box){box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');inp.parentElement.append(box);box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
+  box.innerHTML=hits.map((a,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(a.c)}</b>${esc([a.m,a.k].filter(Boolean).join(', '))}<small>${esc(a.n)}</small></button>`).join('')};
+ inp.addEventListener('focus',()=>{if(on())loadApt().then(show)});
+ inp.addEventListener('input',()=>{if(!on())return;if(APT)show();else loadApt().then(show)});
+ inp.addEventListener('keydown',e=>{if(!box)return;if(e.key==='ArrowDown'){idx=Math.min(hits.length-1,idx+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);show();e.preventDefault()}else if(e.key==='Enter'&&idx>=0){pick(hits[idx]);e.preventDefault()}else if(e.key==='Escape'){close();e.stopPropagation();e.preventDefault()}});
+ inp.addEventListener('blur',()=>setTimeout(()=>{if(on()&&inp.value.trim().length===3)inp.value=inp.value.trim().toUpperCase();close()},150))}
 const DAYC=['#1b6fd6','#ff6b4a','#0ea5b7','#16a34a','#7c5cff','#f59e0b','#e84393'];
 const dayOpen=(t,d)=>{const k=t.id+'|'+d;return OPEN.has(k)?OPEN.get(k):d===todayStr()};
 function daySummary(es){const items=es.filter(e=>!e.stay);const stay=es.find(e=>e.stay);
@@ -750,7 +771,7 @@ function bookingForm(id,draft){
  ${isNew&&t.end?`<div id="rtf"><label class="chk" style="margin:12px 0 0"><input type="checkbox" id="b_rt" ${t.end>dOnly(b.start||t.start)?'checked':''}>Round trip: also add the return flight</label><div id="rtd"><label for="b_rtdep">Return flight departs</label><input id="b_rtdep" type="datetime-local" value="${esc(t.end+'T09:00')}"></div></div>`:''}
  <div id="carf">${f('city','Pickup city or airport (for searching)','text','autocomplete="off" placeholder="Chiusi, or FCO"')}</div>
  <div id="srch" class="card noprint" style="margin:12px 0 0;padding:10px 14px"></div>
- <div id="tixf"><div class="grid2"><div>${f('from','From (airport code or station)','text','autocomplete="off"')}</div><div>${f('to','To','text','autocomplete="off"')}</div></div><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
+ <div id="tixf"><div class="grid2"><div class="acw">${f('from','From (airport code or station)','text','autocomplete="off" placeholder="Type a city or code"')}</div><div class="acw">${f('to','To','text','autocomplete="off" placeholder="Type a city or code"')}</div></div><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
  ${t.travelers.length?`<label>Who's on this booking</label><div class="seg">${t.travelers.map(w=>`<label class="chk"><input type="checkbox" name="bwho" value="${esc(w)}" ${b.who.includes(w)?'checked':''}>${esc(w)}</label>`).join('')}</div>`:''}
  <div class="grid2"><div>${f('arrive','Arrive by','time')}</div><div>${f('meet','Meeting point')}</div></div>
  <div class="grid2"><div>${f('price','Cost','number','inputmode="decimal" step="0.01" min="0"')}</div><div><label for="b_cur">Currency</label><select id="b_cur">${[...new Set([b.cur||S.cur||'USD',...CUR])].map(c=>`<option ${c===(b.cur||S.cur||'USD')?'selected':''}>${c}</option>`).join('')}</select></div></div>
@@ -770,7 +791,8 @@ function bookingForm(id,draft){
    box.innerHTML=`<div class="small" style="margin-bottom:6px">Search rental cars, then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.kayak.com/cars/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+(d2&&d2>=d1?d2:d1),'Kayak cars')}${a('https://www.enterprise.com/','Enterprise')}</div><div class="small" style="margin-top:6px">Enterprise opens its home page. Its site doesn't take a prefilled search.</div>`}
   else box.hidden=true};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],cruise:['Embark','Disembark']};
- const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);bf.addEventListener('input',srch);
+ const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
+ for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value,T=bf.querySelector('#b_to').value;if(F.length===3&&T.length===3&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
   E0.addEventListener('input',()=>endTouched=true);
   bf.querySelector('#b_kind').addEventListener('change',()=>{const k=bf.querySelector('#b_kind').value;if(auto&&S0.value===auto.start&&(E0.value===auto.end||!endTouched)){auto=defs(k);S0.value=auto.start;E0.value=auto.end;endTouched=false;srch()}});

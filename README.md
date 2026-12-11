@@ -8,3 +8,5 @@ On iPhone, open the link in Safari, tap Share › Add to Home Screen. On Android
 - Trips, packing lists and documents are stored only on your own phone. Nothing is sent to a server, and no account is needed.
 - Share a trip by exporting a file (All trips › Export) and sending it; the other person imports it.
 - Back up before a big trip: Export all trips, or Trip info › Save as PDF.
+
+Airport list (airports.json) is built from OurAirports data (public domain), https://ourairports.com/data/ - airports with scheduled service and an IATA code.
