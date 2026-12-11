@@ -578,16 +578,18 @@ let APT=null,APTp=null;
 const loadApt=()=>APTp||(APTp=fetch('airports.json').then(r=>r.json()).then(d=>APT=d.map(a=>({c:a[0],n:a[1],m:a[2],k:a[3],r:a[4],w:(a[1]+' '+a[2]+' '+a[3]).toLowerCase().split(/[\s,()\/–-]+/).filter(Boolean)}))).catch(()=>{APTp=null;return null}));
 function aptFind(q){q=q.trim().toLowerCase();if(!APT||q.length<2)return[];const Q=q.toUpperCase();const sc=a=>a.c===Q?0:a.c.startsWith(Q)?1:a.m.toLowerCase().startsWith(q)?2:a.n.toLowerCase().startsWith(q)?3:a.w.some(w=>w.startsWith(q))?4:9;
  const out=[];for(const a of APT){const s=sc(a);if(s<9)out.push([s,a.r,a])}return out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).slice(0,8).map(x=>x[2])}
-function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;
+function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;const tag=document.createElement('div');tag.className='small';tag.style.marginTop='4px';inp.after(tag);
+ const note=()=>{const v=inp.value.trim().toUpperCase();const a=on()&&APT&&v.length===3?APT.find(x=>x.c===v):null;tag.textContent=a?'✓ '+[a.n,a.m].filter(Boolean).join(', '):''};
  const close=()=>{box?.remove();box=null;idx=-1};
- const pick=a=>{inp.value=a.c;close();picked&&picked()};
- const show=()=>{if(!on())return close();hits=aptFind(inp.value);if(!hits.length||(hits.length===1&&hits[0].c===inp.value.trim().toUpperCase()&&inp.value.length===3))return close();
+ const pick=a=>{inp.value=a.c;close();note();picked&&picked()};
+ const show=()=>{if(!on())return close();hits=aptFind(inp.value);if(!hits.length)return close();
   if(!box){box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');inp.parentElement.append(box);box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
   box.innerHTML=hits.map((a,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(a.c)}</b>${esc([a.m,a.k].filter(Boolean).join(', '))}<small>${esc(a.n)}</small></button>`).join('')};
- inp.addEventListener('focus',()=>{if(on())loadApt().then(show)});
- inp.addEventListener('input',()=>{if(!on())return;if(APT)show();else loadApt().then(show)});
+ inp.addEventListener('focus',()=>{if(on())loadApt().then(()=>{show();note()})});
+ inp.addEventListener('input',()=>{if(!on())return;if(APT){show();note()}else loadApt().then(()=>{show();note()})});
+ if(on()&&inp.value)loadApt().then(note);
  inp.addEventListener('keydown',e=>{if(!box)return;if(e.key==='ArrowDown'){idx=Math.min(hits.length-1,idx+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);show();e.preventDefault()}else if(e.key==='Enter'&&idx>=0){pick(hits[idx]);e.preventDefault()}else if(e.key==='Escape'){close();e.stopPropagation();e.preventDefault()}});
- inp.addEventListener('blur',()=>setTimeout(()=>{if(on()&&inp.value.trim().length===3)inp.value=inp.value.trim().toUpperCase();close()},150))}
+ inp.addEventListener('blur',()=>setTimeout(()=>{if(on()&&inp.value.trim().length===3){inp.value=inp.value.trim().toUpperCase();picked&&picked()}note();close()},150))}
 const DAYC=['#1b6fd6','#ff6b4a','#0ea5b7','#16a34a','#7c5cff','#f59e0b','#e84393'];
 const dayOpen=(t,d)=>{const k=t.id+'|'+d;return OPEN.has(k)?OPEN.get(k):d===todayStr()};
 function daySummary(es){const items=es.filter(e=>!e.stay);const stay=es.find(e=>e.stay);
@@ -792,7 +794,7 @@ function bookingForm(id,draft){
   else box.hidden=true};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],cruise:['Embark','Disembark']};
  const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
- for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value,T=bf.querySelector('#b_to').value;if(F.length===3&&T.length===3&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
+ for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value.trim().toUpperCase(),T=bf.querySelector('#b_to').value.trim().toUpperCase();if(/^[A-Z]{3}$/.test(F)&&/^[A-Z]{3}$/.test(T)&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/i.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
   E0.addEventListener('input',()=>endTouched=true);
   bf.querySelector('#b_kind').addEventListener('change',()=>{const k=bf.querySelector('#b_kind').value;if(auto&&S0.value===auto.start&&(E0.value===auto.end||!endTouched)){auto=defs(k);S0.value=auto.start;E0.value=auto.end;endTouched=false;srch()}});
