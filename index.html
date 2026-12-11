@@ -892,6 +892,9 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='addC'){e.preventDefault();const n=document.getElementById('cName').value.trim(),p=document.getElementById('cPhone').value.trim();if(!n)return;trip().contacts.push({id:uid(),name:n,phone:p});save();render()}
  if(e.target.id==='addL'){e.preventDefault();const g=id=>document.getElementById(id).value.trim();if(!g('lProg')||!g('lNum'))return;S.loyalty.push({id:uid(),program:g('lProg'),number:g('lNum'),who:g('lWho')});save();render()}
 });
+// Keep password managers (LastPass, 1Password, Bitwarden, Dashlane) from offering to fill trip fields.
+const noFill=()=>{for(const el of document.querySelectorAll('form:not([data-lpignore]),input:not([data-lpignore]),textarea:not([data-lpignore]),select:not([data-lpignore])')){if(el.type==='file'||el.type==='checkbox'||el.type==='radio')continue;el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','');el.setAttribute('data-bwignore','true');el.setAttribute('data-form-type','other');if(el.tagName!=='SELECT')el.setAttribute('autocomplete','off')}};
+new MutationObserver(noFill).observe(document.documentElement,{childList:true,subtree:true});noFill();
 const net=()=>document.getElementById('off').hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
