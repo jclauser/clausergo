@@ -747,6 +747,7 @@ function bookingForm(id,draft){
  ${f('conf','Confirmation number','text','autocapitalize="characters" autocomplete="off"')}
  <label>More numbers (tickets, PNR, voucher, pass cards)</label><div id="refs">${(b.refs||[]).map(refRow).join('')}</div><button type="button" id="addRef">+ Add a number</button>${f('phone','Phone','tel')}${f('address','Address or terminal')}
  <div class="grid2"><div>${f('start','Starts','datetime-local')}</div><div>${f('end','Ends','datetime-local')}</div></div>
+ ${isNew&&t.end?`<div id="rtf"><label class="chk" style="margin:12px 0 0"><input type="checkbox" id="b_rt" ${t.end>dOnly(b.start||t.start)?'checked':''}>Round trip: also add the return flight</label><div id="rtd"><label for="b_rtdep">Return flight departs</label><input id="b_rtdep" type="datetime-local" value="${esc(t.end+'T09:00')}"></div></div>`:''}
  <div id="carf">${f('city','Pickup city or airport (for searching)','text','autocomplete="off" placeholder="Chiusi, or FCO"')}</div>
  <div id="srch" class="card noprint" style="margin:12px 0 0;padding:10px 14px"></div>
  <div id="tixf"><div class="grid2"><div>${f('from','From (airport code or station)','text','autocomplete="off"')}</div><div>${f('to','To','text','autocomplete="off"')}</div></div><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
@@ -768,7 +769,8 @@ function bookingForm(id,draft){
   else if(k==='car'){const C=g('city');box.hidden=false;if(!C||!d1){box.innerHTML='<span class="small">Fill in the pickup city and Starts to search rental cars.</span>';return}
    box.innerHTML=`<div class="small" style="margin-bottom:6px">Search rental cars, then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.kayak.com/cars/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+(d2&&d2>=d1?d2:d1),'Kayak cars')}${a('https://www.enterprise.com/','Enterprise')}</div><div class="small" style="margin-top:6px">Enterprise opens its home page. Its site doesn't take a prefilled search.</div>`}
   else box.hidden=true};
- const kf=()=>{const k=bf.querySelector('#b_kind').value;bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.addEventListener('input',srch);
+ const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],cruise:['Embark','Disembark']};
+ const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=k!=='car';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
   E0.addEventListener('input',()=>endTouched=true);
   bf.querySelector('#b_kind').addEventListener('change',()=>{const k=bf.querySelector('#b_kind').value;if(auto&&S0.value===auto.start&&(E0.value===auto.end||!endTouched)){auto=defs(k);S0.value=auto.start;E0.value=auto.end;endTouched=false;srch()}});
@@ -787,7 +789,10 @@ function bookingForm(id,draft){
   if(a==='ics'){shareFile(slug(b.title||'booking')+'.ics',icsFor([{...b,...read()}],t),'text/calendar');return}
   if(a!=='ok')return;
   const nb=read();if(!nb.title){e.preventDefault();return}
-  if(isNew){t.bookings.push({id:b.id||uid(),...nb})}else Object.assign(b,nb);save();render()};
+  if(isNew){t.bookings.push({id:b.id||uid(),...nb});const rc=bf.querySelector('#b_rt'),rd=bf.querySelector('#b_rtdep')?.value;
+   if(nb.kind==='flight'&&rc?.checked&&rd){const dur=hasT(nb.start)&&hasT(nb.end)?Math.max(30,Math.round((parseLocal(nb.end)-parseLocal(nb.start))/6e4)):180;
+    t.bookings.push({...nb,id:uid(),from:nb.to,to:nb.from,title:nb.from&&nb.to?nb.to+' to '+nb.from:nb.title+' (return)',start:rd,end:li(addMin(rd,dur)),term:'',gate:'',aterm:'',seats:'',checkedIn:false,rem:[],refs:nb.refs.map(r=>({...r}))});toast('Added the outbound and return flights')}}
+  else Object.assign(b,nb);save();render()};
 }
 function docsDlg(owner){
  const t=trip();const d=document.getElementById('dlg');const b=t.bookings.find(x=>x.id===owner);const title=b?b.title:'Trip documents';
