@@ -412,6 +412,23 @@ function icsFor(bs,t){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clause
 function shareFile(name,text,type){const blob=new Blob([text],{type});const f=new File([blob],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isMobile=isIOS||/Android/i.test(navigator.userAgent);
+let LASTCAL=null;
+function calExport(name,text,n){LASTCAL={name,text,n};const blob=new Blob([text],{type:'text/calendar;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;
+ if(!isIOS)a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);setTimeout(()=>calHelp(n),isIOS?900:300)}
+function calHelp(n){const d=document.getElementById('dlg');const t=trip();
+ d.innerHTML=`<form method="dialog" id="chf"><h2 style="margin-top:0">Calendar file ready</h2><p style="margin-top:0">${n} event${n===1?'':'s'}, each with its alerts, in <b>${esc(LASTCAL?.name||'')}</b>.</p>
+ ${isIOS?`<p><b>On iPhone:</b> your phone shows the events. Tap <b>Add All</b> and pick a calendar. If nothing opened, tap <b>Open again</b>.</p>`:isMobile?`<p><b>On Android:</b> the file downloaded. Open it from your notifications or Downloads and choose your calendar app.</p>`:`<p><b>On a computer:</b> the file downloaded. Double-click it to add it to Outlook or Apple Calendar. For Google Calendar, go to Settings › Import and choose the file.</p>`}
+ <div class="warn" style="border-color:var(--line);background:var(--soft)"><b>Tip:</b> first make a calendar just for this trip, for example "${esc(t?.name||'Trip')}", and add the events to it. To remove them later, delete that one calendar.</div>
+ <div class="acts"><button value="again" formnovalidate>${isIOS?'Open again':'Download again'}</button><span class="sp"></span><button class="pri" value="ok">Done</button></div></form>`;
+ d.showModal();d.querySelector('#chf').onsubmit=e=>{if(e.submitter?.value==='again'&&LASTCAL){e.preventDefault();d.close();calExport(LASTCAL.name,LASTCAL.text,LASTCAL.n)}}}
+function calRemove(){const d=document.getElementById('dlg');const t=trip();
+ d.innerHTML=`<form method="dialog" id="crf"><h2 style="margin-top:0">Remove from calendar</h2><p style="margin-top:0">Websites can't delete events from your phone's calendar, so you remove them in the Calendar app:</p>
+ <ul style="padding-left:20px;margin:0 0 10px"><li><b>If you added them to a trip calendar:</b> delete that calendar and every event goes with it. On iPhone: Calendar › Calendars › tap ⓘ next to it › Delete Calendar.</li><li><b>Otherwise:</b> delete the events one by one. Their titles start with Flight:, Hotel:, Tour: and so on.</li></ul>
+ <p class="small">Then mark it here so the trip shows it's no longer in your calendar.</p>
+ <div class="acts"><span class="sp"></span><button value="cancel" formnovalidate>Close</button><button class="pri" value="ok">Mark as not in calendar</button></div></form>`;
+ d.showModal();d.querySelector('#crf').onsubmit=e=>{if(e.submitter?.value==='ok'&&t){t.calSent=false;save();render();toast('Marked as not in your calendar')}}}
 const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'application/json');
 
 // ---- State ----
@@ -463,10 +480,10 @@ function setupSteps(t){const k=new Set(t.bookings.map(b=>b.kind));const packed=t
   {done:['flight','train','car','cruise'].some(x=>k.has(x)),lbl:'Getting there',act:'<button class="sm" data-newkind="flight">Add flight</button><button class="sm" data-newkind="car">Car</button>'},
   {done:k.has('hotel')||k.has('cruise'),lbl:'Where you are staying',act:`<button class="sm" data-newkind="${t.type==='cruise'?'cruise':'hotel'}">Add ${t.type==='cruise'?'cruise':'hotel'}</button>`},
   {done:packed,lbl:'Start packing',act:'<button class="sm" data-tab="packing">Open list</button>'},
-  {done:!!t.calSent,lbl:'Add trip to your calendar',act:'<button class="sm" id="icsTrip">Add</button>'}]}
+  {done:!!t.calSent,lbl:'Add trip to your calendar',act:'<button class="sm" id="icsTrip">Add</button>',undo:'<button class="sm ghost" id="calRemove">Remove</button>'}]}
 function setupFor(t){const c=setupCard(t);const st=tripState(t);if(!c||st==='upcoming'||st==='draft')return c;const s=setupSteps(t);return `<details class="setupx noprint"><summary>Trip setup · ${s.filter(x=>x.done).length} of ${s.length} done<span class="sp"></span><b>Show</b></summary>${c}</details>`}
 function setupCard(t){const st=setupSteps(t);const n=st.filter(s=>s.done).length;if(n===st.length)return'';
- return `<div class="card setup"><div class="row"><b class="sp">Plan your trip</b><span class="small">${n} of ${st.length} done</span></div><div class="bar2"><i style="width:${n/st.length*100}%"></i></div>${st.map(s=>`<div class="step ${s.done?'done':''}"><span class="dot">${s.done?'✓':''}</span><span class="lbl">${s.lbl}</span>${s.done?'':`<span class="row">${s.act}</span>`}</div>`).join('')}</div>`}
+ return `<div class="card setup"><div class="row"><b class="sp">Plan your trip</b><span class="small">${n} of ${st.length} done</span></div><div class="bar2"><i style="width:${n/st.length*100}%"></i></div>${st.map(s=>`<div class="step ${s.done?'done':''}"><span class="dot">${s.done?'✓':''}</span><span class="lbl">${s.lbl}</span>${s.done?(s.undo?`<span class="row">${s.undo}</span>`:''):`<span class="row">${s.act}</span>`}</div>`).join('')}</div>`}
 
 const kindIco=b=>`<span class="ico"><svg viewBox="0 0 24 24">${ICON[b.kind]||ICON.other}</svg></span>`;
 const routeOf=b=>{if(b.from&&b.to)return[b.from,b.to];if(b.kind==='flight'){const m=/^\s*([A-Za-z]{3})\s*(?:to|→|->|-|–)\s*([A-Za-z]{3})\s*$/.exec(b.title||'');if(m)return[m[1].toUpperCase(),m[2].toUpperCase()]}return null};
@@ -525,12 +542,13 @@ function ideaForm(id){const t=trip();const d=document.getElementById('dlg');cons
  const cities=[...new Set([...(t.ideas||[]).map(i=>i.city).filter(Boolean),...String(t.dest||'').split(/[,+&]|\band\b/).map(s=>s.trim()).filter(Boolean)])];
  const f=(k,l,type='text',extra='')=>`<label for="i_${k}">${l}</label><input id="i_${k}" type="${type}" value="${esc(x[k])}" ${extra}>`;
  d.innerHTML=`<form method="dialog" id="if"><h2 style="margin-top:0">${isNew?'New idea':'Edit idea'}</h2>${f('name','Name','text','required')}
- <div class="grid2"><div>${f('city','City or area','text','list="icities" autocomplete="off"')}<datalist id="icities">${cities.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div><div><label for="i_cat">Kind</label><select id="i_cat">${Object.entries(ICAT).map(([k,[v]])=>`<option value="${k}" ${x.cat===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div>
+ <div class="grid2"><div>${f('city','City or area','text','autocomplete="off"')}</div><div><label for="i_cat">Kind</label><select id="i_cat">${Object.entries(ICAT).map(([k,[v]])=>`<option value="${k}" ${x.cat===k?'selected':''}>${esc(v)}</option>`).join('')}</select></div></div>
  <div class="grid2"><div>${f('rating','Rating (out of 5)','number','step="0.1" min="0" max="5" inputmode="decimal"')}</div><div>${f('hours','Hours','text','placeholder="Daily 11am–midnight"')}</div></div>
  ${f('address','Address')}${f('web','Website','text','inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off"')}
  <label for="i_notes">Notes</label><textarea id="i_notes" placeholder="Try the pistachio. Closed Mondays.">${esc(x.notes)}</textarea>
  <div class="acts">${!isNew?'<button value="del" formnovalidate style="color:#c0392b">Delete</button>':''}<span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
  d.showModal();
+ d.querySelector('#i_city').parentElement.classList.add('acw');cityAC(d.querySelector('#i_city'),()=>tripCities(t));
  d.querySelector('#if').onsubmit=e=>{const a=e.submitter?.value;
   if(a==='del'){t.ideas=t.ideas.filter(i=>i!==x);save();render();return}
   if(a!=='ok')return;const n={};for(const k of ['name','city','cat','rating','hours','address','web','notes'])n[k]=d.querySelector('#i_'+k).value.trim();if(!n.name){e.preventDefault();return}
@@ -590,6 +608,25 @@ function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;con
  if(on()&&inp.value)loadApt().then(note);
  inp.addEventListener('keydown',e=>{if(!box)return;if(e.key==='ArrowDown'){idx=Math.min(hits.length-1,idx+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);show();e.preventDefault()}else if(e.key==='Enter'&&idx>=0){pick(hits[idx]);e.preventDefault()}else if(e.key==='Escape'){close();e.stopPropagation();e.preventDefault()}});
  inp.addEventListener('blur',()=>setTimeout(()=>{if(on()&&inp.value.trim().length===3){inp.value=inp.value.trim().toUpperCase();picked&&picked()}note();close()},150))}
+let CITY=null,CITYp=null;const fold2=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const loadCity=()=>CITYp||(CITYp=fetch('cities.json').then(r=>r.json()).then(d=>CITY=d.c.map(([n,c,a,b])=>({n,k:d.n[c],a:a>=0?d.n[a]:'',b,f:fold2(n)}))).catch(()=>{CITYp=null;return null}));
+function cityFind(q,extra){q=fold2(q.trim());if(q.length<2)return[];const out=[];
+ for(const x of extra){const f=fold2(x);if(f.startsWith(q))out.push({n:x,k:'',a:'',mine:1})}
+ if(CITY){const hit=[];for(const c of CITY){const s=c.f===q?0:c.f.startsWith(q)?1:c.f.includes(' '+q)?2:9;if(s<9){hit.push([s,-c.b,c]);if(hit.length>4000)break}}
+  hit.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2].n.length-y[2].n.length);for(const [,,c] of hit){if(out.length>=8)break;if(!out.some(o=>o.mine&&fold2(o.n)===c.f))out.push(c)}}
+ return out.slice(0,8)}
+function cityAC(inp,extra,picked){if(!inp)return;let box=null,hits=[],idx=-1;
+ const close=()=>{box?.remove();box=null;idx=-1};
+ const lbl=c=>c.mine?c.n:[c.n,c.k].filter(Boolean).join(', ');
+ const pick=c=>{inp.value=lbl(c);close();picked&&picked()};
+ const show=()=>{hits=cityFind(inp.value,extra());if(!hits.length)return close();
+  if(!box){box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');inp.parentElement.append(box);box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
+  box.innerHTML=hits.map((c,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(c.n)}</b><small>${c.mine?'From this trip':esc([c.a,c.k].filter(Boolean).join(', '))}</small></button>`).join('')};
+ inp.addEventListener('focus',()=>loadCity().then(()=>{if(document.activeElement===inp&&inp.value)show()}));
+ inp.addEventListener('input',()=>{show();if(!CITY)loadCity().then(()=>{if(document.activeElement===inp)show()})});
+ inp.addEventListener('keydown',e=>{if(!box)return;if(e.key==='ArrowDown'){idx=Math.min(hits.length-1,idx+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);show();e.preventDefault()}else if(e.key==='Enter'&&idx>=0){pick(hits[idx]);e.preventDefault()}else if(e.key==='Escape'){close();e.stopPropagation();e.preventDefault()}});
+ inp.addEventListener('blur',()=>setTimeout(close,150))}
+const tripCities=t=>[...new Set([...(t.ideas||[]).map(i=>i.city),...t.bookings.map(b=>b.city),...String(t.dest||'').split(/[,+&]|\band\b/).map(s=>s.trim())].filter(Boolean))];
 const DAYC=['#1b6fd6','#ff6b4a','#0ea5b7','#16a34a','#7c5cff','#f59e0b','#e84393'];
 const dayOpen=(t,d)=>{const k=t.id+'|'+d;return OPEN.has(k)?OPEN.get(k):d===todayStr()};
 function daySummary(es){const items=es.filter(e=>!e.stay);const stay=es.find(e=>e.stay);
@@ -683,7 +720,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(c.phone)}</span></span><a class="btn sm" href="${esc(telHref(c.phone))}">Call</a><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
   <form id="addC" class="row noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" style="flex:2"><input id="cPhone" placeholder="Phone" type="tel" style="flex:1"><button>Add</button></form>
   <h3>Loyalty and memberships</h3>${loyaltyList(false)}<p class="small">Manage these from Home › More.</p>
-  <h3>Calendar</h3><div class="card"><p class="small" style="margin-top:0">Adds every booking to your phone's calendar with alerts built in: check-in, leave for the airport, port time, car return and your own reminders. Calendar alerts work without signal.</p><div class="acts"><button id="icsTrip" class="pri">Add trip to calendar</button></div></div>
+  <h3>Calendar</h3><div class="card"><p class="small" style="margin-top:0">Adds every booking to your phone's calendar with alerts built in: check-in, leave for the airport, port time, car return and your own reminders. Calendar alerts work without signal.</p>${t.calSent?`<p class="small"><span class="tag ok2">✓ Added${typeof t.calSent==='string'?' '+esc(fmtD(t.calSent.slice(0,10))):''}</span> If you changed bookings since, add it again.</p>`:''}<div class="acts"><button id="icsTrip" class="pri">${t.calSent?'Add again':'Add trip to calendar'}</button>${t.calSent?'<button id="calRemove">Remove from calendar</button>':''}</div></div>
   <h3>Backup</h3><div class="card"><div class="acts" style="margin-top:0"><button id="pdf">Save as PDF / print</button><button id="expOne">Export this trip</button><button id="delTrip" style="color:#d92d20">Delete trip</button></div><p class="small">PDF: choose Save as PDF (or Share › Save to Files on iPhone) in the print screen.</p></div>
   <div class="print-only"><h2>All bookings</h2>${it.map(([d,es])=>dayBlock(t,d,es,now)).join('')}${S.loyalty.length?'<h2>Loyalty numbers</h2>'+loyaltyList(false):''}</div>`}
 const loyaltyList=(edit)=>S.loyalty.length?'<div class="list">'+S.loyalty.map(l=>`<div class="trow"><span class="sp"><span class="tt">${esc(l.program)}</span>${l.who?` <span class="tm">· ${esc(l.who)}</span>`:''}<br><button class="conf" style="margin-top:4px" data-copy="${esc(l.number)}">${esc(l.number)}</button></span>${edit?`<button class="ghost sm" data-dell="${esc(l.id)}" aria-label="Remove ${esc(l.program)}">✕</button>`:''}</div>`).join('')+'</div>':'<div class="card small">No loyalty or membership numbers yet.</div>';
@@ -797,6 +834,7 @@ function bookingForm(id,draft){
   else box.hidden=true};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],cruise:['Embark','Disembark']};
  const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=!['flight','train'].includes(k);bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
+ bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),srch);
  for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value.trim().toUpperCase(),T=bf.querySelector('#b_to').value.trim().toUpperCase();if(/^[A-Z]{3}$/.test(F)&&/^[A-Z]{3}$/.test(T)&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/i.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
   E0.addEventListener('input',()=>endTouched=true);
@@ -813,7 +851,7 @@ function bookingForm(id,draft){
  bf.onsubmit=e=>{const a=e.submitter?.value;
   if(a==='del'){t.bookings=t.bookings.filter(x=>x.id!==b.id);save();render();return}
   if(a==='dup'){const c={...b,...read(),id:uid()};c.title+=' (copy)';setTimeout(()=>bookingForm(null,c),0);return}
-  if(a==='ics'){shareFile(slug(b.title||'booking')+'.ics',icsFor([{...b,...read()}],t),'text/calendar');return}
+  if(a==='ics'){e.preventDefault();d.close();calExport(slug(b.title||'booking')+'.ics',icsFor([{...b,...read()}],t),1);return}
   if(a!=='ok')return;
   const nb=read();if(!nb.title){e.preventDefault();return}
   if(isNew){t.bookings.push({id:b.id||uid(),...nb});const rc=bf.querySelector('#b_rt'),rd=bf.querySelector('#b_rtdep')?.value;
@@ -895,12 +933,13 @@ document.addEventListener('click',e=>{
  else if(el.dataset.beenthere){const x=t.ideas.find(i=>i.id===el.dataset.beenthere);if(x){x.done=!x.done;save();render()}}
  else if(el.dataset.sched){const x=t.ideas.find(i=>i.id===el.dataset.sched);if(x)bookingForm(null,{kind:['food','sweets','drink'].includes(x.cat)?'dining':['sight','photo'].includes(x.cat)?'tour':'other',title:x.name,provider:'',conf:'',phone:'',address:x.address||[x.name,x.city].filter(Boolean).join(', '),web:x.web,start:t.start&&tripState(t)!=='now'?t.start+'T12:00':todayStr()+'T12:00',end:'',notes:x.notes,status:'',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]})}
  else if(el.dataset.deltd){t.todos=t.todos.filter(x=>x.id!==el.dataset.deltd);save();render()}
- else if(el.id==='icsTodos'){shareFile(slug(t.name)+'-todos.ics',icsFor(todoEvents(t),t),'text/calendar')}
+ else if(el.id==='icsTodos'){const ev=todoEvents(t);calExport(slug(t.name)+'-todos.ics',icsFor(ev,t),ev.length)}
+ else if(el.id==='calRemove')calRemove();
  else if(el.dataset.checkin){const b=t.bookings.find(x=>x.id===el.dataset.checkin);if(b){b.checkedIn=!b.checkedIn;save();render()}}
  else if(el.id==='dayAll'){const ds=itinerary(t).map(([d])=>d);const any=ds.some(d=>!dayOpen(t,d));ds.forEach(d=>OPEN.set(t.id+'|'+d,any));render()}
  else if(el.dataset.themeSet){S.theme=el.dataset.themeSet;save();applyTheme();render()}
  else if(el.id==='uncheck'){t.packing.forEach(p=>p.done=false);save();render()}
- else if(el.id==='icsTrip'){const bs=[...t.bookings.filter(b=>b.start&&b.status!=='cancelled'),...todoEvents(t)];if(!bs.length){toast('Add booking dates first');return}shareFile(slug(t.name)+'.ics',icsFor(bs,t),'text/calendar');t.calSent=true;save();setTimeout(render,400)}
+ else if(el.id==='icsTrip'){const bs=[...t.bookings.filter(b=>b.start&&b.status!=='cancelled'),...todoEvents(t)];if(!bs.length){toast('Add booking dates first');return}t.calSent=new Date().toISOString();save();render();calExport(slug(t.name)+'.ics',icsFor(bs,t),bs.length)}
  else if(el.id==='pdf'){try{window.print()}catch(_){toast('Printing is not available here')}}
  else if(el.id==='expOne')download(slug(t.name)+'.trip.json',{v:1,trips:[t],loyalty:S.loyalty});
  else if(el.id==='expAll')download('trips-backup.json',{v:1,trips:S.trips,loyalty:S.loyalty});

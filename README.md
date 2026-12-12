@@ -10,3 +10,4 @@ On iPhone, open the link in Safari, tap Share › Add to Home Screen. On Android
 - Back up before a big trip: Export all trips, or Trip info › Save as PDF.
 
 Airport list (airports.json) is built from OurAirports data (public domain), https://ourairports.com/data/ - airports with scheduled service and an IATA code.
+City list (cities.json) is built from GeoNames data (CC BY 4.0, https://www.geonames.org/) via the all-the-cities package, with region names from the cities.json package.
