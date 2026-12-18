@@ -24,7 +24,8 @@
 .t-cruise{--g1:#0a3d7a;--g2:#13b5d6;--acc:#ff6b5a}
 .t-resort{--g1:#e8475f;--g2:#ffb340;--acc:#0aa6a6}
 .t-hiking{--g1:#164a33;--g2:#5fae5a;--acc:#f2a541}
-.t-international{--g1:#4a1f86;--g2:#d6378b;--acc:#ffc857}
+.t-city,.t-international{--g1:#4a1f86;--g2:#d6378b;--acc:#ffc857}
+.t-themepark{--g1:#b4235a;--g2:#ff9f1c;--acc:#ffe066}
 .t-roadtrip{--g1:#b1302a;--g2:#f39c12;--acc:#2d7dd2}
 .t-other{--g1:#243b55;--g2:#4b6cb7;--acc:#ff6a2b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -281,6 +282,7 @@ dialog form>.acts:last-child{position:sticky;bottom:0;z-index:2;margin:14px -20p
 .types input:checked+label{border-color:var(--ink);box-shadow:var(--sh2)}
 .types input:focus-visible+label{outline:3px solid var(--brand)}
 .types.compact{grid-template-columns:repeat(3,minmax(0,1fr))}
+.types label[for$=_other]{grid-column:1/-1}
 .types.compact label{padding:12px 4px;min-height:0;text-align:center;font-size:clamp(11px,3.3vw,13px)}.types.compact label small,.types.compact label svg{display:none}
 .packs{display:flex;flex-wrap:wrap;gap:8px}
 .warn{background:color-mix(in srgb,var(--cta) 12%,var(--card));border:1px solid var(--cta);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
@@ -307,8 +309,8 @@ dialog form>.acts:last-child{position:sticky;bottom:0;z-index:2;margin:14px -20p
 <script>
 {
 const KEY='tripfolio.v1';
-const TYPES={cruise:'Cruise',resort:'Resort',hiking:'Hiking',international:'International',roadtrip:'Road trip',other:'Other'};
-const KINDS={flight:'Flight',hotel:'Hotel',car:'Rental car',train:'Train',cruise:'Cruise',tour:'Tour or activity',dining:'Dining',other:'Other'};
+const TYPES={cruise:'Cruise',resort:'Resort',themepark:'Theme park',city:'City & sightseeing',hiking:'Hiking',roadtrip:'Road trip',other:'Other'};
+const KINDS={flight:'Flight',hotel:'Hotel',car:'Rental car',parking:'Parking',train:'Train',cruise:'Cruise',tour:'Tour or activity',dining:'Dining',other:'Other'};
 const ICON={
 flight:'<path d="M2 14l20-6-2-2-8 3-5-4-2 1 3 5-4 2-2-1-1 1 3 3z" fill="currentColor"/>',
 hotel:'<path d="M3 20V6h2v8h14a2 2 0 012 2v4h-2v-2H5v2zm6-9a2 2 0 100-4 2 2 0 000 4zm3 1V8h5a3 3 0 013 3v1z" fill="currentColor"/>',
@@ -317,6 +319,7 @@ car:'<path d="M5 11l2-5h10l2 5h1v6h-2v2h-2v-2H8v2H6v-2H4v-6zm2 0h10l-1.3-3H8.3zm
 tour:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16l-6.5 5 2-7.5L2 9h7z" fill="currentColor"/>',
 train:'<path d="M6 3h12a2 2 0 012 2v10a3 3 0 01-3 3l2 3h-2l-2-3H9l-2 3H5l2-3a3 3 0 01-3-3V5a2 2 0 012-2zm0 3v5h12V6zm2 8a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" fill="currentColor"/>',
 dining:'<path d="M7 2v8a2 2 0 01-1 1.7V22H4V11.7A2 2 0 013 10V2h1v6h1V2h1v6h1V2zm10 0c2 0 3 3 3 7h-2v13h-2V2z" fill="currentColor"/>',
+parking:'<path d="M4 3h16v18H4zm5 4v10h2.4v-3.2H14a3.4 3.4 0 000-6.8zm2.4 2h2.4a1.4 1.4 0 010 2.8h-2.4z" fill="currentColor" fill-rule="evenodd"/>',
 other:'<circle cx="12" cy="12" r="8" fill="currentColor"/>'};
 const TAB_ICON={today:'<path d="M5 4h14v17H5zM8 2v4M16 2v4M5 9h14" stroke="currentColor" stroke-width="2" fill="none"/>',bookings:'<path d="M3 7h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4z" stroke="currentColor" stroke-width="2" fill="none"/>',packing:'<path d="M5 8h14v12H5zM9 8V5h6v3M9 13l2 2 4-4" stroke="currentColor" stroke-width="2" fill="none"/>',info:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v6M12 7v1" stroke="currentColor" stroke-width="2"/>'};
 // Starter packing lists per trip type (my guesses; edit freely)
@@ -326,9 +329,13 @@ cruise:[['Documents','Passports or birth certificates'],['Documents','Cruise boa
 resort:[['Clothes','Swimsuits'],['Clothes','Dinner outfits'],['Misc','Sunglasses and hats'],['Misc','Beach bag'],['Toiletries','After-sun lotion']],
 hiking:[['Gear','Daypack'],['Gear','Water bottles / bladder'],['Gear','Headlamp'],['Gear','First aid kit'],['Gear','Offline trail maps downloaded'],['Clothes','Rain shell'],['Clothes','Broken-in hiking boots'],['Clothes','Wool socks'],['Misc','Trail snacks'],['Misc','Bug spray']],
 international:[['Documents','Passports (check 6+ months validity)'],['Documents','Visas / entry forms'],['Documents','Copies of passports (kept separately)'],['Tech','Power adapters'],['Tech','eSIM or roaming plan set up'],['Money','Some local currency'],['Money','No-foreign-fee card']],
+themepark:[['Gear','Park tickets in the park app'],['Clothes','Rain ponchos'],['Gear','Cooling towel'],['Toiletries','Blister bandages']],
+city:[['Clothes','Comfortable walking shoes'],['Gear','Small anti-theft bag'],['Gear','Compact umbrella']],
 roadtrip:[['Car','Car phone mount and cable'],['Car','Snacks and cooler'],['Car','Emergency kit'],['Misc','Car games for kids']],
 other:[]};
 const SCENE={
+themepark:'<path d="M250 90 V40 M330 90 V40" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="290" cy="44" r="34" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M290 10 V78 M256 44 H324 M266 20 L314 68 M314 20 L266 68" stroke="#fff" stroke-width="1.5" opacity=".5"/><path d="M40 70 q30-50 60-10 t60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/><path d="M0 82 Q200 74 400 82 V90 H0Z" fill="var(--bg)"/>',
+city:'<path d="M220 90 V50 h20 V30 h16 v20 h14 V40 h22 V20 h8 V10 h4 v10 h8 v70 M330 90 V46 h24 v44 M360 90 V60 h30 v30" fill="#fff" opacity=".35"/><path d="M0 84 Q200 76 400 84 V90 H0Z" fill="var(--bg)"/>',
 cruise:'<path d="M0 55 Q50 40 100 55 T200 55 T300 55 T400 55 V90 H0Z" fill="#fff" opacity=".18"/><path d="M250 50 h90 l-12 16 h-68z" fill="#fff" opacity=".85"/><rect x="268" y="36" width="56" height="14" rx="2" fill="#fff" opacity=".9"/><rect x="282" y="26" width="10" height="10" fill="#fff" opacity=".9"/><path d="M0 70 Q50 58 100 70 T200 70 T300 70 T400 70 V90 H0Z" fill="#fff" opacity=".3"/><path d="M0 82 Q50 74 100 82 T200 82 T300 82 T400 82 V90 H0Z" fill="var(--bg)"/>',
 resort:'<circle cx="320" cy="44" r="26" fill="#fff" opacity=".35"/><path d="M60 88 q6-40 2-62" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/><path d="M62 26 q-26-4-38 12 q20-8 38-10 q-8-20-30-22 q22 6 30 20 q14-18 36-14 q-24 2-34 14 q30 0 40 18 q-20-12-42-18" fill="#fff" opacity=".8"/><path d="M0 72 Q100 60 200 70 T400 66 V90 H0Z" fill="#fff" opacity=".3"/><path d="M0 82 Q100 74 200 82 T400 80 V90 H0Z" fill="var(--bg)"/>',
 hiking:'<path d="M0 80 L70 30 L110 55 L170 10 L240 60 L290 35 L400 78 V90 H0Z" fill="#fff" opacity=".22"/><path d="M160 18 L170 10 L180 18 L174 16 L170 20 L166 16Z" fill="#fff" opacity=".9"/><path d="M0 84 L50 60 L90 74 L150 46 L220 76 L300 54 L400 82 V90 H0Z" fill="#fff" opacity=".32"/><path d="M0 84 Q200 76 400 84 V90 H0Z" fill="var(--bg)"/>',
@@ -348,8 +355,8 @@ const telHref=p=>'tel:'+String(p).replace(/[^\d+]/g,'');
 const mapHref=a=>'https://maps.google.com/?q='+encodeURIComponent(a);
 
 // ---- Packing templates: loaded from packing-templates.json (cached offline), built-in fallback below ----
-let TEMPL={types:Object.fromEntries(Object.keys(TYPES).map(k=>[k,BASE.concat(PACK[k]||[]).map(([cat,text])=>({cat,text,qty:1}))])),addons:{}};
-fetch('packing-templates.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.types){TEMPL={types:{...TEMPL.types,...j.types},addons:j.addons||{}};if(view.trip&&view.tab==='packing')render()}}).catch(()=>{});
+let TEMPL={types:Object.fromEntries(Object.keys(TYPES).map(k=>[k,BASE.concat(PACK[k]||[]).map(([cat,text])=>({cat,text,qty:1}))])),addons:{},abroad:[['Documents','Passports (check 6+ months validity)'],['Documents','Visas / entry forms'],['Tech','Power adapters'],['Tech','eSIM or roaming plan set up'],['Money','No-foreign-fee card']].map(([cat,text])=>({cat,text,qty:1}))};
+fetch('packing-templates.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.types){TEMPL={types:{...TEMPL.types,...j.types},addons:j.addons||{},abroad:j.abroad||TEMPL.abroad};if(view.trip&&view.tab==='packing')render()}}).catch(()=>{});
 const ADDON_LBL={flying:'Flying','pool-beach':'Pool & beach','theme-park':'Theme park','hiking-day':'Day hikes','formal-night':'Formal night (cruise)','cold-weather':'Cold weather','disc-golf':'Disc golf'};
 const ADDON_NAME=k=>ADDON_LBL[k]||k.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
 const ADDON_ORDER=['flying','kids','pool-beach','snorkeling','theme-park','formal-night','hiking-day','cold-weather','running','pickleball','disc-golf'];
@@ -439,7 +446,7 @@ const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'applicatio
 // ---- State ----
 let S=load();
 function load(){let s=null;try{const r=localStorage.getItem(KEY);if(r)s=JSON.parse(r)}catch(e){}if(!s)s={v:1,trips:[sample()]};return migrate(s)}
-function normTrip(t){t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
+function normTrip(t){if(t.type==='international'){t.type='city';t.abroad=true}t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
 function migrate(s){s.loyalty=s.loyalty||[];s.theme=s.theme||'light';s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
@@ -468,8 +475,8 @@ const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id
 const SVGI={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  trips:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 12h18"/></svg>',
  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
-const TYPE_ICON={cruise:ICON.cruise,resort:'<path d="M12 3a7 7 0 017 7H5a7 7 0 017-7zm-1 8h2v10h-2zM4 21h16v-2H4z" fill="currentColor"/>',hiking:'<path d="M2 20l6-10 4 6 3-4 7 8z" fill="currentColor"/>',international:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',roadtrip:ICON.car,other:ICON.flight};
-const TYPE_SUB={cruise:'Ship, ports and excursions',resort:'All-inclusive and beach',hiking:'Trails and national parks',international:'Passports and new places',roadtrip:'Miles, stops and snacks',other:'Anything else'};
+const TYPE_ICON={themepark:'<circle cx="12" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v14M5 10h14M7 21l5-4 5 4" fill="none" stroke="currentColor" stroke-width="2"/>',city:'<path d="M3 21V10h5V4h6v6h4v-3h3v14z" fill="currentColor"/>',cruise:ICON.cruise,resort:'<path d="M12 3a7 7 0 017 7H5a7 7 0 017-7zm-1 8h2v10h-2zM4 21h16v-2H4z" fill="currentColor"/>',hiking:'<path d="M2 20l6-10 4 6 3-4 7 8z" fill="currentColor"/>',international:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',roadtrip:ICON.car,other:ICON.flight};
+const TYPE_SUB={themepark:'Rides, parks and long days',city:'Museums, food and walking',cruise:'Ship, ports and excursions',resort:'All-inclusive and beach',hiking:'Trails and national parks',international:'Passports and new places',roadtrip:'Miles, stops and snacks',other:'Anything else'};
 const TAB_LBL={today:'Today',plan:'Itinerary',ideas:'Ideas',packing:'Packing',info:'Trip info'};
 TAB_ICON.ideas='<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 6.5l1.1 2.3 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="currentColor"/>';
 TAB_ICON.plan='<path d="M6 4v16M6 6h11l-2 3 2 3H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>';
@@ -513,7 +520,7 @@ function evCard(b,o={}){const n=docCount(b.id);const tk=o.compact?'':ticket(b);
  ${b.address?`<div class="m" style="margin-top:6px">${esc(b.address)}</div>`:''}${pr?`<div class="m" style="margin-top:4px">Cost: <b style="color:var(--ink)">${esc(pr)}</b></div>`:''}${b.notes?`<div class="note">${esc(b.notes)}</div>`:''}
  <div class="acts">${b.phone?`<a class="btn" href="${esc(telHref(b.phone))}">Call</a>`:''}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button></div></div>`}
 const tmLabel=s=>{if(!hasT(s))return'';const p=parseLocal(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).split(' ');return esc(p[0])+(p[1]?'<small>'+esc(p[1])+'</small>':'')};
-const ENDW={hotel:['Check-in','Check-out'],cruise:['Embark','Disembark'],car:['Pick up','Drop off']};
+const ENDW={hotel:['Check-in','Check-out'],cruise:['Embark','Disembark'],car:['Pick up','Drop off'],parking:['Park','Pick up car']};
 // Build itinerary: map of date -> entries
 function itinerary(t){const days=new Map();const add=(d,e)=>{if(!days.has(d))days.set(d,[]);days.get(d).push(e)};
  for(const b of t.bookings){if(!b.start){add('',{b,sort:'',lab:''});continue}
@@ -593,7 +600,7 @@ function guideForm(id,title){const t=trip();const g=t.guide.find(x=>x.id===id)||
   if(isNew)t.guide.push({id:uid(),title:ti,body:d.querySelector('#g_b').value});else{g.title=ti;g.body=d.querySelector('#g_b').value}save();render()}}
 let QR='';
 function quickRef(t){const kinds=Object.keys(KINDS).filter(k=>t.bookings.some(b=>b.kind===k));if(!kinds.length)return'';if(!kinds.includes(QR))QR=kinds[0];
- const lab={flight:'Flights',hotel:'Stays',car:'Cars',train:'Trains',cruise:'Cruise',tour:'Activities',dining:'Dining',other:'Other'};
+ const lab={flight:'Flights',hotel:'Stays',car:'Cars',parking:'Parking',train:'Trains',cruise:'Cruise',tour:'Activities',dining:'Dining',other:'Other'};
  const l=t.bookings.filter(b=>b.kind===QR).sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  return `<h3>Quick reference</h3><div class="seg noprint" role="group" aria-label="Booking type">${kinds.map(k=>`<button data-qr="${k}" aria-pressed="${QR===k}">${lab[k]}</button>`).join('')}</div>
  <div class="list">${l.map(b=>{const s=STATUS[b.status];const refs=[b.conf&&{label:'Confirmation',value:b.conf},...(b.refs||[]).filter(r=>r.value)].filter(Boolean);
@@ -601,7 +608,10 @@ function quickRef(t){const kinds=Object.keys(KINDS).filter(k=>t.bookings.some(b=
 let APT=null,APTp=null;
 const loadApt=()=>APTp||(APTp=fetch('airports.json').then(r=>r.json()).then(d=>APT=d.map(a=>({c:a[0],n:a[1],m:a[2],k:a[3],r:a[4],w:(a[1]+' '+a[2]+' '+a[3]).toLowerCase().split(/[\s,()\/–-]+/).filter(Boolean)}))).catch(()=>{APTp=null;return null}));
 function aptFind(q){q=q.trim().toLowerCase();if(!APT||q.length<2)return[];const Q=q.toUpperCase();const sc=a=>a.c===Q?0:a.c.startsWith(Q)?1:a.m.toLowerCase().startsWith(q)?2:a.n.toLowerCase().startsWith(q)?3:a.w.some(w=>w.startsWith(q))?4:9;
- const out=[];for(const a of APT){const s=sc(a);if(s<9)out.push([s,a.r,a])}return out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).slice(0,8).map(x=>x[2])}
+ const out=[];for(const a of APT){const s=sc(a);if(s<9)out.push([s,a.r,a])}return out.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||bigRank(x[2].c)-bigRank(y[2].c)).slice(0,8).map(x=>x[2])}
+// Busiest airport first in cities with more than one (O'Hare before Midway)
+const BIG='ATL DFW DEN ORD LAX JFK LAS MCO MIA CLT SEA PHX EWR SFO IAH BOS FLL MSP LGA DTW PHL SLC DCA SAN BWI TPA AUS IAD BNA MDW HNL DAL HOU OAK SJC LHR LGW STN CDG ORY FRA MUC AMS MAD BCN FCO CIA MXP LIN IST DXB HND NRT YYZ YUL MEX CUN'.split(' ');
+const bigRank=c=>{const i=BIG.indexOf(c);return i<0?999:i};
 function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;const tag=document.createElement('div');tag.className='small';tag.style.marginTop='4px';inp.after(tag);
  const note=()=>{const v=inp.value.trim().toUpperCase();const a=on()&&APT&&v.length===3?APT.find(x=>x.c===v):null;tag.textContent=a?'✓ '+[a.n,a.m].filter(Boolean).join(', '):''};
  const close=()=>{box?.remove();box=null;idx=-1};
@@ -677,7 +687,7 @@ function render(){
  }else{
   bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(TAB_LBL[view.tab]),'<button class="link" id="editTrip">Edit</button>');
   tabs.innerHTML=Object.entries(TAB_LBL).map(([k,v])=>`<button data-tab="${k}" aria-current="${view.tab===k}"><svg viewBox="0 0 24 24">${TAB_ICON[k]}</svg>${v}</button>`).join('');
-  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.sample?' · sample':''}</div><h2>${esc(t.name)}</h2><div class="s">${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}</div>${t.start?`<span class="chip">${esc(status(t))}</span>`:''}</div></section>`;
+  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · Abroad':''}${t.sample?' · sample':''}</div><h2>${esc(t.name)}</h2><div class="s">${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}</div>${t.start?`<span class="chip">${esc(status(t))}</span>`:''}</div></section>`;
   app.innerHTML=cover+`<div class="wrap trip-body">${tripTab(t)}</div>`;
  }
 }
@@ -735,29 +745,30 @@ setInterval(()=>{for(const el of document.querySelectorAll('[data-cd]'))el.textC
 const splitNames=s=>[...new Set(s.split(',').map(x=>x.trim()).filter(Boolean))];
 // ---- Start planning wizard ----
 function wizard(){const d=document.getElementById('dlg');const W={step:1,type:'',name:'',dest:'',start:'',end:'',who:(S.lastTravelers||[]).join(', '),packs:new Set()};
- const draw=()=>{const addons=addonKeys();
+ const draw=()=>{const addons=addonKeys().filter(a=>!({themepark:'theme-park',hiking:'hiking-day'}[W.type]===a));
   d.innerHTML=`<form method="dialog" id="wz"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=W.step?'on':''}"></i>`).join('')}</div><div class="small">Step ${W.step} of 3</div>
   ${W.step===1?`<h2 style="margin-top:6px">What kind of trip?</h2><div class="types">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="wtype" id="wt_${k}" value="${k}" ${W.type===k?'checked':''}><label for="wt_${k}" class="t-${k}">${v}<small>${TYPE_SUB[k]}</small><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(k,true)}</svg></label></span>`).join('')}</div>`:''}
   ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2><label for="w_dest">Where are you going?</label><input id="w_dest" value="${esc(W.dest)}" placeholder="e.g. Eastern Caribbean" autocomplete="off">
    <label for="w_name">Trip name</label><input id="w_name" value="${esc(W.name)}" placeholder="${esc((W.dest||'New')+' '+(TYPES[W.type]||'trip').toLowerCase())}">
    <div class="grid2"><div><label for="w_start">Start date</label><input id="w_start" type="date" value="${esc(W.start)}"></div><div><label for="w_end">End date</label><input id="w_end" type="date" value="${esc(W.end)}"></div></div>
-   <label for="w_who">Who's going (separate names with commas)</label><input id="w_who" value="${esc(W.who)}" placeholder="e.g. Alex, Sam, Kid 1">`:''}
+   <label for="w_who">Who's going (separate names with commas)</label><input id="w_who" value="${esc(W.who)}" placeholder="e.g. Alex, Sam, Kid 1">
+   <label class="chk" style="margin-top:14px"><input type="checkbox" id="w_abroad" ${W.abroad?'checked':''}>Leaving the country</label><p class="small" style="margin:4px 0 0">Adds passports, entry rules, plug adapters and a phone plan to the list.${W.type==='cruise'?' Most cruises from the US stop in other countries.':''}</p>`:''}
   ${W.step===3?`<h2 style="margin-top:6px">Any activities?</h2><p class="small" style="margin-top:0">We'll add the right gear to the packing list for each traveler. You can change it later.</p><div class="packs">${addons.map(a=>`<label class="chk"><input type="checkbox" name="wpack" value="${esc(a)}" ${W.packs.has(a)?'checked':''}>${esc(ADDON_NAME(a))}</label>`).join('')||'<span class="small">No activity packs available.</span>'}</div>
-   <div class="card" style="margin-top:16px"><b>${esc(W.name||((W.dest||'New')+' '+(TYPES[W.type]||'trip').toLowerCase()))}</b><div class="small">${esc([TYPES[W.type],W.dest,W.start?fmtD(W.start)+(W.end?' – '+fmtD(W.end):''):'Dates later',W.who].filter(Boolean).join(' · '))}</div></div>`:''}
+   <div class="card" style="margin-top:16px"><b>${esc(W.name||((W.dest||'New')+' '+(TYPES[W.type]||'trip').toLowerCase()))}</b><div class="small">${esc([TYPES[W.type],W.abroad&&'Leaving the country',W.dest,W.start?fmtD(W.start)+(W.end?' – '+fmtD(W.end):''):'Dates later',W.who].filter(Boolean).join(' · '))}</div></div>`:''}
   <div class="acts"><button value="cancel" formnovalidate class="ghost">Cancel</button><span class="sp"></span>${W.step>1?'<button value="back" formnovalidate>Back</button>':''}<button class="${W.step===3?'cta':'pri'}" value="next">${W.step===3?'Create trip':'Next'}</button></div></form>`;
   const f=d.querySelector('#wz');
   f.oninput=e=>{if(e.target.id==='w_dest'){const n=d.querySelector('#w_name');n.placeholder=(e.target.value.trim()||'New')+' '+(TYPES[W.type]||'trip').toLowerCase()}};
   f.onchange=e=>{if(e.target.name==='wtype'){W.type=e.target.value;W.step=2;draw()}};
   f.onsubmit=e=>{const a=e.submitter?.value;
-   const keep=()=>{if(W.step===2){for(const k of ['dest','name','start','end','who'])W[k]=d.querySelector('#w_'+k).value.trim()}if(W.step===3){W.packs=new Set([...f.querySelectorAll('input[name=wpack]:checked')].map(i=>i.value))}};
+   const keep=()=>{if(W.step===2){for(const k of ['dest','name','start','end','who'])W[k]=d.querySelector('#w_'+k).value.trim();W.abroad=d.querySelector('#w_abroad').checked}if(W.step===3){W.packs=new Set([...f.querySelectorAll('input[name=wpack]:checked')].map(i=>i.value))}};
    if(a==='cancel')return;e.preventDefault();keep();
    if(a==='back'){W.step--;draw();return}
    if(W.step===1&&!W.type){toast('Pick a trip type');return}
    if(W.step===2&&W.start&&W.end&&W.end<W.start){toast('End date is before the start date');return}
    if(W.step<3){W.step++;draw();return}
    const travelers=splitNames(W.who);S.lastTravelers=travelers;
-   const nt={id:uid(),name:W.name||((W.dest||'New')+' '+TYPES[W.type].toLowerCase()),type:W.type,dest:W.dest,start:W.start,end:W.end||W.start,notes:'',travelers,bookings:[],contacts:[],packing:[]};
-   addItems(nt,TEMPL.types[W.type]||[]);for(const p of W.packs)addItems(nt,TEMPL.addons[p]);
+   const nt={id:uid(),name:W.name||((W.dest||'New')+' '+TYPES[W.type].toLowerCase()),type:W.type,abroad:!!W.abroad,dest:W.dest,start:W.start,end:W.end||W.start,notes:'',travelers,bookings:[],contacts:[],packing:[]};
+   addItems(nt,TEMPL.types[W.type]||[]);if(W.abroad)addItems(nt,TEMPL.abroad);for(const p of W.packs)addItems(nt,TEMPL.addons[p]);
    normTrip(nt);S.trips.push(nt);save();d.close();view={screen:'trip',trip:nt.id,tab:'plan'};DOCS=[];render();scrollTo(0,0);toast('Trip created. Next, add your bookings.')};
   setTimeout(()=>{const el=d.querySelector(W.step===2?'#w_dest':'input:checked,input');el&&el.focus&&W.step===2&&el.focus()},50)};
  draw();d.showModal()}
@@ -766,6 +777,7 @@ function tripForm(t){
  d.innerHTML=`<form method="dialog" id="tf"><h2 style="margin-top:0">Edit trip</h2>
  <label for="f_name">Trip name</label><input id="f_name" required value="${esc(t.name)}">
  <label>Trip type</label><div class="types compact">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="ftype" id="ft_${k}" value="${k}" ${t.type===k?'checked':''}><label for="ft_${k}" class="t-${k}">${v}</label></span>`).join('')}</div>
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="f_abroad" ${t.abroad?'checked':''}>Leaving the country (passports, adapters, phone plan)</label>
  <label for="f_dest">Destination</label><input id="f_dest" value="${esc(t.dest)}">
  <label for="f_who">Who's going (separate names with commas)</label><input id="f_who" value="${esc(t.travelers.join(', '))}" placeholder="e.g. Alex, Sam, Kid 1">
  <div class="grid2"><div><label for="f_start">Start</label><input id="f_start" type="date" value="${esc(t.start)}"></div><div><label for="f_end">End</label><input id="f_end" type="date" value="${esc(t.end)}"></div></div>
@@ -774,12 +786,13 @@ function tripForm(t){
  d.showModal();
  d.querySelector('#tf').onsubmit=e=>{if(e.submitter?.value!=='ok')return;
   const v=id=>d.querySelector(id).value.trim();
-  const data={name:v('#f_name'),type:(d.querySelector('input[name=ftype]:checked')||{}).value||'other',dest:v('#f_dest'),start:v('#f_start'),end:v('#f_end')||v('#f_start'),notes:v('#f_notes'),travelers:splitNames(v('#f_who'))};
+  const data={name:v('#f_name'),type:(d.querySelector('input[name=ftype]:checked')||{}).value||'other',dest:v('#f_dest'),start:v('#f_start'),end:v('#f_end')||v('#f_start'),notes:v('#f_notes'),travelers:splitNames(v('#f_who')),abroad:d.querySelector('#f_abroad').checked};const goAbroad=data.abroad&&!t.abroad;
   if(!data.name){e.preventDefault();return}
   if(data.start&&data.end&&data.end<data.start){e.preventDefault();toast('End date is before the start date');return}
   S.lastTravelers=data.travelers;
   const added=data.travelers.filter(w=>!t.travelers.includes(w));Object.assign(t,data);delete t.sample;
   if(added.length){const per=(TEMPL.types[t.type]||[]).filter(i=>i.perPerson);const keep=t.travelers;t.travelers=added;const c=addItems(t,per);t.travelers=keep;if(c)toast(`Added ${c} packing items for ${added.join(', ')}`)}
+  if(goAbroad){const c=addItems(t,TEMPL.abroad);if(c)toast(`Added ${c} items for leaving the country`)}
   save();render()};
 }
 function dupTripForm(t){
@@ -801,7 +814,7 @@ const passportLike=s=>/passport/i.test(s)&&/\d{6,}/.test(s);
 function bookingForm(id,draft){
  const t=trip();const d=document.getElementById('dlg');const b=draft||t.bookings.find(x=>x.id===id)||{kind:'flight',title:'',provider:'',conf:'',phone:'',address:'',start:'',end:'',notes:'',status:'confirmed',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]};
  const isNew=!t.bookings.includes(b);
- const DEF={flight:['09:00',180],train:['09:00',120],car:['10:00',0,'10:00'],hotel:['15:00',0,'11:00'],cruise:['13:00',0,'08:00'],tour:['10:00',180],dining:['19:00',90],other:['12:00',60]};
+ const DEF={flight:['09:00',180],train:['09:00',120],car:['10:00',0,'10:00'],parking:['06:00',0,'20:00'],hotel:['15:00',0,'11:00'],cruise:['13:00',0,'08:00'],tour:['10:00',180],dining:['19:00',90],other:['12:00',60]};
  const li=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
  const defs=k=>{if(!t.start)return null;const x=DEF[k]||DEF.other;let sd=t.start;if(k==='hotel'){const last=t.bookings.filter(o=>o.kind==='hotel'&&o.end&&o.status!=='cancelled').map(o=>dOnly(o.end)).sort().pop();if(last&&last>sd&&last<(t.end||t.start))sd=last}const s=sd+'T'+x[0];return {start:s,end:x[2]?(t.end||t.start)+'T'+x[2]:li(addMin(s,x[1]))}};
  let auto=null;if(isNew&&!b.start&&t.start){auto=defs(b.kind);Object.assign(b,auto)}
@@ -842,9 +855,9 @@ function bookingForm(id,draft){
    const n=bf.querySelectorAll('input[name=bwho]:checked').length||t.travelers.length||2;const cy=encodeURIComponent(C);const gd=s=>parseLocal(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}).replace(',','');
    box.innerHTML=`<div class="small" style="margin-bottom:6px">Search ${esc(C)}, ${esc(fmtD(d1))} to ${esc(fmtD(d2))}, ${n} adult${n===1?'':'s'}. Then come back and add what you book.</div><div class="acts" style="margin-top:0">${a('https://www.booking.com/searchresults.html?ss='+cy+'&checkin='+d1+'&checkout='+d2+'&group_adults='+n+'&no_rooms=1','Booking.com')}${a('https://www.expedia.com/Hotel-Search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Expedia')}${a('https://www.hotels.com/Hotel-Search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Hotels.com')}${a('https://www.kayak.com/hotels/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+d2+'/'+n+'adults','Kayak')}${a('https://www.google.com/travel/search?q='+encodeURIComponent('hotels in '+C+' from '+gd(d1)+' to '+gd(d2)+' for '+n+' adults'),'Google Hotels')}${a('https://www.airbnb.com/s/'+cy+'/homes?checkin='+d1+'&checkout='+d2+'&adults='+n,'Airbnb')}${a('https://www.vrbo.com/search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Vrbo')}</div>`}
   else box.hidden=true};
- const TITLE_LBL={flight:['Flight','Fills in from From and To','Airline and flight number'],train:['Train','e.g. Rome to Florence','Rail company and train number'],hotel:['Hotel or rental name','e.g. Hotel Artemide','Booked through (optional)'],car:['Rental car','e.g. Midsize SUV at FCO','Rental company'],cruise:['Cruise','e.g. 7-night Eastern Caribbean','Cruise line and ship'],tour:['Tour or activity','e.g. Vatican tour, show tickets','Company'],dining:['Restaurant','e.g. Trattoria da Enzo','Booked through (optional)'],other:['What','e.g. Airport parking','Company']};
- const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],cruise:['Embark','Disembark']};
- const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=bf.querySelector('#tixd').hidden=!['flight','train'].includes(k);const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
+ const TITLE_LBL={flight:['Flight','Fills in from From and To','Airline and flight number'],train:['Train','e.g. Rome to Florence','Rail company and train number'],hotel:['Hotel or rental name','e.g. Hotel Artemide','Booked through (optional)'],car:['Rental car','e.g. Midsize SUV at FCO','Rental company'],cruise:['Cruise','e.g. 7-night Eastern Caribbean','Cruise line and ship'],tour:['Tour or activity','e.g. Vatican tour, show tickets','Company'],dining:['Restaurant','e.g. Trattoria da Enzo','Booked through (optional)'],parking:['Parking','e.g. O\'Hare Economy Lot E','Company or lot (optional)'],other:['What','e.g. Airport parking','Company']};
+ const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],parking:['Drop off car','Pick up car'],cruise:['Embark','Disembark']};
+ const kf=()=>{const k=bf.querySelector('#b_kind').value;const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=bf.querySelector('#tixd').hidden=!['flight','train'].includes(k);const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location',parking:'Lot address'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
  bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),srch);
  for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value.trim().toUpperCase(),T=bf.querySelector('#b_to').value.trim().toUpperCase();if(/^[A-Z]{3}$/.test(F)&&/^[A-Z]{3}$/.test(T)&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/i.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
@@ -889,7 +902,7 @@ function importData(txt){
  let d;try{d=JSON.parse(txt)}catch(e){toast('That file is not a trip export');return}
  const list=Array.isArray(d.trips)?d.trips:[];let added=0,updated=0;const str=v=>String(v??'');
  for(const t of list){if(!t||typeof t!=='object'||!t.id||!t.name)continue;
-  const clean={id:str(t.id),name:str(t.name),type:TYPES[t.type]?t.type:'other',dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
+  const clean={id:str(t.id),name:str(t.name),type:TYPES[t.type]||t.type==='international'?str(t.type):'other',abroad:!!t.abroad,dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
    bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
    contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone)})),
    ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done})),

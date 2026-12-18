@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "types": {
   "cruise": [
    {
@@ -1946,6 +1946,595 @@
     "qty": 1,
     "perPerson": false
    }
+  ],
+  "themepark": [
+   {
+    "cat": "Before you leave",
+    "text": "Hold mail and pause deliveries",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Tell card companies about travel",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Pet, plant, and house-check plan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Thermostat, locks, trash out",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Download tickets and confirmations",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Download offline maps, shows, music",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Buy park tickets and link them in the park app",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Book ride reservations or skip-the-line passes",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Make dining reservations",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true,
+    "guess": true
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Driver's license or REAL ID",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Health insurance cards",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Credit cards (two, in different bags)",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Some cash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Travel insurance details",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Phone and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Tech",
+    "text": "Battery pack (carry-on only)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Earbuds or headphones",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Prescription meds (carry-on)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Pain reliever, allergy meds, bandages",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Toothbrush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Toothpaste and floss",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Deodorant, shampoo, hair care",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Sunscreen and lip balm",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses or contacts and solution",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Blister bandages and moleskin",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Underwear",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Socks",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Shirts",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Pants or shorts",
+    "perDay": 0.5,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sleepwear",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Light jacket or hoodie",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Comfortable walking shoes",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Hat and sunglasses",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Change of clothes for water rides",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain poncho",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Reusable water bottle",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Snacks for travel day",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Laundry bag",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Autograph book and pen",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Stroller or rental plan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Gear",
+    "text": "Small park backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Gear",
+    "text": "Cooling towel or handheld fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Gear",
+    "text": "Ziploc bags for phones on water rides",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   }
+  ],
+  "city": [
+   {
+    "cat": "Before you leave",
+    "text": "Hold mail and pause deliveries",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Tell card companies about travel",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Pet, plant, and house-check plan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Thermostat, locks, trash out",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Download tickets and confirmations",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Download offline maps, shows, music",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Book timed tickets for museums and tours",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Before you leave",
+    "text": "Set up transit card or app",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "todo": true
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Driver's license or REAL ID",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Health insurance cards",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Credit cards (two, in different bags)",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Some cash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "Travel insurance details",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Phone and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Tech",
+    "text": "Battery pack (carry-on only)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Earbuds or headphones",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Prescription meds (carry-on)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Pain reliever, allergy meds, bandages",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Toothbrush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Toothpaste and floss",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Deodorant, shampoo, hair care",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Sunscreen and lip balm",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses or contacts and solution",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Blister bandages",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Underwear",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Socks",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Shirts",
+    "perDay": 1,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Pants or shorts",
+    "perDay": 0.5,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sleepwear",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Light jacket or hoodie",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Comfortable walking shoes",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Nicer outfit for dinner",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true,
+    "guess": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Reusable water bottle",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Snacks for travel day",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Laundry bag",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Gear",
+    "text": "Small crossbody or anti-theft bag",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Gear",
+    "text": "Compact umbrella or rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   }
   ]
  },
  "addons": {
@@ -2352,5 +2941,134 @@
     "perPerson": false
    }
   ]
- }
+ },
+ "abroad": [
+  {
+   "cat": "Before you leave",
+   "text": "Passports valid 6+ months past return",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Check entry rules and visas on travel.state.gov",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Enroll in STEP (State Dept alerts)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Set up eSIM or international plan",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Check CDC health notices and vaccines",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Download offline language for translation app",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Documents & money",
+   "text": "Passport",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": true
+  },
+  {
+   "cat": "Documents & money",
+   "text": "Visa or entry authorization (if required)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": true
+  },
+  {
+   "cat": "Documents & money",
+   "text": "Paper copy of passport (separate bag)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": true
+  },
+  {
+   "cat": "Documents & money",
+   "text": "No-foreign-fee credit card",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false
+  },
+  {
+   "cat": "Documents & money",
+   "text": "Debit card for ATM cash",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false
+  },
+  {
+   "cat": "Documents & money",
+   "text": "Child travel consent letter (one parent traveling alone)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "guess": true
+  },
+  {
+   "cat": "Tech",
+   "text": "Plug adapter",
+   "perDay": 0,
+   "qty": 2,
+   "perPerson": false
+  },
+  {
+   "cat": "Tech",
+   "text": "Voltage converter (only if a device needs it)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false
+  },
+  {
+   "cat": "Clothes",
+   "text": "Modest outfit for religious sites",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": true,
+   "guess": true
+  },
+  {
+   "cat": "Misc",
+   "text": "Small luggage locks",
+   "perDay": 0,
+   "qty": 2,
+   "perPerson": false
+  },
+  {
+   "cat": "Misc",
+   "text": "Pen for customs forms",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false
+  }
+ ]
 }
