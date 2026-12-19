@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "types": {
   "cruise": [
    {
@@ -343,6 +343,176 @@
     "qty": 1,
     "perPerson": true,
     "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Documents & money",
+    "text": "$1 bills for tips",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Card or board games",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "resort": [
@@ -654,8 +824,148 @@
     "text": "Card or board game for evenings",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
     "perPerson": false,
     "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "hiking": [
@@ -1057,6 +1367,133 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "international": [
@@ -1411,6 +1848,154 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "roadtrip": [
@@ -1718,6 +2303,162 @@
     "qty": 1,
     "perPerson": false,
     "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Card or board games",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "other": [
@@ -1942,6 +2683,154 @@
    {
     "cat": "Misc",
     "text": "Laundry bag",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
     "perDay": 0,
     "qty": 1,
     "perPerson": false
@@ -2262,6 +3151,161 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "$1 bills for tips",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "city": [
@@ -2534,6 +3578,161 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Body wash",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Shaver or razor",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Daily vitamins and pills",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Stomach meds (laxative, antacid)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Moisturizing cream",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Itch brush",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Glasses case, sunglasses case, cleaning cloth",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Tablet and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Tech",
+    "text": "Headphone cable",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sweatpants",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Jeans",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Baseball cap",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Rain jacket",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Clothes",
+    "text": "Sandals",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Sleep",
+    "text": "Sound machine",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Bed fan",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Sleep",
+    "text": "Pillow",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Backpack",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Misc",
+    "text": "Garbage bags",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Misc",
+    "text": "Gum and mints",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Documents & money",
+    "text": "$1 bills for tips",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ]
  },
@@ -2573,6 +3772,21 @@
     "text": "Tracker tag in each checked bag",
     "perDay": 0,
     "qty": 2,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Carry-on",
+    "text": "Boarding passes (phone or printed)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Carry-on",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 1,
     "perPerson": false,
     "guess": true
    }
@@ -2649,6 +3863,20 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Formal night",
+    "text": "Dress pants and dress shirts",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Formal night",
+    "text": "Belt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
    }
   ],
   "hiking-day": [
@@ -2712,7 +3940,7 @@
    },
    {
     "cat": "Pool & beach",
-    "text": "Beach towel (if not provided)",
+    "text": "Beach towel",
     "perDay": 0,
     "qty": 1,
     "perPerson": true
@@ -2738,6 +3966,55 @@
     "qty": 1,
     "perPerson": false,
     "guess": true
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Swim goggles",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Swim shirt",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Beach hat",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Water sandals (like Keens)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Waterproof bag for wet swimsuits",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Aloe",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Pool & beach",
+    "text": "Bug spray",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "cold-weather": [
@@ -2821,6 +4098,20 @@
     "qty": 1,
     "perPerson": false,
     "guess": true
+   },
+   {
+    "cat": "Kids",
+    "text": "Throw-up bags for the car",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Kids",
+    "text": "Kids' sunglasses",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
    }
   ],
   "running": [
@@ -2834,7 +4125,7 @@
    },
    {
     "cat": "Running",
-    "text": "Running outfit",
+    "text": "Running outfit (shorts and shirt)",
     "perDay": 0.5,
     "qty": 0,
     "perPerson": true,
@@ -2843,6 +4134,42 @@
    {
     "cat": "Running",
     "text": "Watch and charger",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true,
+    "guess": true
+   },
+   {
+    "cat": "Running",
+    "text": "Running socks",
+    "perDay": 0.5,
+    "qty": 0,
+    "perPerson": true
+   },
+   {
+    "cat": "Running",
+    "text": "Running tights",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Running",
+    "text": "Running headband",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
+   },
+   {
+    "cat": "Running",
+    "text": "Anti-chafe glide or Vaseline",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Running",
+    "text": "Open-ear running headphones",
     "perDay": 0,
     "qty": 1,
     "perPerson": true,
@@ -2878,7 +4205,7 @@
   "disc-golf": [
    {
     "cat": "Disc golf",
-    "text": "Disc bag",
+    "text": "Discs and small travel disc bag",
     "perDay": 0,
     "qty": 1,
     "perPerson": true,
@@ -2900,6 +4227,13 @@
     "perPerson": false,
     "guess": true,
     "todo": true
+   },
+   {
+    "cat": "Disc golf",
+    "text": "Disc golf shoes",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": true
    }
   ],
   "theme-park": [
@@ -2936,6 +4270,67 @@
    {
     "cat": "Theme park",
     "text": "Blister bandages",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   }
+  ],
+  "beach-gear": [
+   {
+    "cat": "Beach gear",
+    "text": "Beach chairs",
+    "perDay": 0,
+    "qty": 2,
+    "perPerson": false
+   },
+   {
+    "cat": "Beach gear",
+    "text": "Beach umbrella",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Beach gear",
+    "text": "Boogie boards (check if the rental has them)",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "guess": true
+   },
+   {
+    "cat": "Beach gear",
+    "text": "Beach balls and toys",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   }
+  ],
+  "rental-house": [
+   {
+    "cat": "Rental house",
+    "text": "Extension cord",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Rental house",
+    "text": "Coffee mugs",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Rental house",
+    "text": "Board games",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Rental house",
+    "text": "Extra garbage bags",
     "perDay": 0,
     "qty": 1,
     "perPerson": false
