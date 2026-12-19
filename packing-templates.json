@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "types": {
   "cruise": [
    {
@@ -381,17 +381,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -491,14 +497,6 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
-   },
-   {
-    "cat": "Toiletries & health",
-    "text": "Throw-up bags",
-    "perDay": 0,
-    "qty": 2,
-    "perPerson": false,
-    "guess": true
    },
    {
     "cat": "Documents & money",
@@ -863,17 +861,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -1405,17 +1409,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -1886,17 +1896,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -2341,17 +2357,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -2444,14 +2466,6 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
-   },
-   {
-    "cat": "Toiletries & health",
-    "text": "Throw-up bags",
-    "perDay": 0,
-    "qty": 2,
-    "perPerson": false,
-    "guess": true
    },
    {
     "cat": "Misc",
@@ -2724,17 +2738,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -3189,17 +3209,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -3616,17 +3642,23 @@
    },
    {
     "cat": "Toiletries & health",
-    "text": "Itch brush",
+    "text": "Dry skin brush",
     "perDay": 0,
     "qty": 1,
-    "perPerson": false,
-    "guess": true
+    "perPerson": false
    },
    {
     "cat": "Toiletries & health",
     "text": "Glasses case, sunglasses case, cleaning cloth",
     "perDay": 0,
     "qty": 1,
+    "perPerson": false
+   },
+   {
+    "cat": "Toiletries & health",
+    "text": "Throw-up bags",
+    "perDay": 0,
+    "qty": 2,
     "perPerson": false
    },
    {
@@ -3781,14 +3813,6 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
-   },
-   {
-    "cat": "Carry-on",
-    "text": "Throw-up bags",
-    "perDay": 0,
-    "qty": 1,
-    "perPerson": false,
-    "guess": true
    }
   ],
   "snorkeling": [
@@ -4101,13 +4125,6 @@
    },
    {
     "cat": "Kids",
-    "text": "Throw-up bags for the car",
-    "perDay": 0,
-    "qty": 2,
-    "perPerson": false
-   },
-   {
-    "cat": "Kids",
     "text": "Kids' sunglasses",
     "perDay": 0,
     "qty": 1,
@@ -4234,6 +4251,13 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": true
+   },
+   {
+    "cat": "Disc golf",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "text": "Glitch (catch disc)"
    }
   ],
   "theme-park": [
@@ -4304,6 +4328,13 @@
     "perDay": 0,
     "qty": 1,
     "perPerson": false
+   },
+   {
+    "cat": "Beach gear",
+    "perDay": 0,
+    "qty": 1,
+    "perPerson": false,
+    "text": "Glitch (catch disc)"
    }
   ],
   "rental-house": [

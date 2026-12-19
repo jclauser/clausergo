@@ -372,7 +372,7 @@ const mapHref=a=>'https://maps.google.com/?q='+encodeURIComponent(a);
 // ---- Packing templates: loaded from packing-templates.json (cached offline), built-in fallback below ----
 let TEMPL={types:Object.fromEntries(Object.keys(TYPES).map(k=>[k,BASE.concat(PACK[k]||[]).map(([cat,text])=>({cat,text,qty:1}))])),addons:{},abroad:[['Documents','Passports (check 6+ months validity)'],['Documents','Visas / entry forms'],['Tech','Power adapters'],['Tech','eSIM or roaming plan set up'],['Money','No-foreign-fee card']].map(([cat,text])=>({cat,text,qty:1}))};
 fetch('packing-templates.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.types){TEMPL={types:{...TEMPL.types,...j.types},addons:j.addons||{},abroad:j.abroad||TEMPL.abroad};if(view.trip&&view.tab==='packing')render()}}).catch(()=>{});
-const ADDON_LBL={flying:'Flying','pool-beach':'Pool & beach','theme-park':'Theme park','hiking-day':'Day hikes','formal-night':'Formal night (cruise)','cold-weather':'Cold weather','disc-golf':'Disc golf','beach-gear':'Beach gear','rental-house':'Rental house'};
+const ADDON_LBL={flying:'Flying','pool-beach':'Pool & beach','theme-park':'Theme park','hiking-day':'Day hikes','formal-night':'Dress clothes / formal night','cold-weather':'Cold weather','disc-golf':'Disc golf','beach-gear':'Beach gear','rental-house':'Rental house'};
 const ADDON_NAME=k=>ADDON_LBL[k]||k.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
 const ADDON_ORDER=['flying','kids','pool-beach','beach-gear','rental-house','snorkeling','theme-park','formal-night','hiking-day','cold-weather','running','pickleball','disc-golf'];
 const addonKeys=()=>Object.keys(TEMPL.addons||{}).sort((a,b)=>(ADDON_ORDER.indexOf(a)+1||99)-(ADDON_ORDER.indexOf(b)+1||99));
