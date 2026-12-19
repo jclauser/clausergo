@@ -68,6 +68,7 @@ h3{font-size:12px;margin:24px 0 8px;color:var(--brand);font-weight:750;letter-sp
 .tag.sug{background:color-mix(in srgb,var(--cta) 14%,transparent);border-color:transparent}
 .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(140deg,var(--g1),var(--g2))}
 .ico svg{width:22px;height:22px}
+.conf.msk::after{display:none}
 .chev{color:var(--mute);font-size:22px;line-height:1}
 
 /* home hero */
@@ -307,6 +308,21 @@ dialog form>.acts:last-child{position:sticky;bottom:0;z-index:2;margin:14px -20p
 details.bmore{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:0 14px}details.bmore>summary{cursor:pointer;padding:12px 0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;list-style:none}details.bmore>summary::-webkit-details-marker{display:none}details.bmore>summary b{color:var(--brand)}details.bmore>summary b::after{content:' ›'}details.bmore[open]>summary b::after{content:' ⌄'}details.bmore[open]{padding-bottom:14px}
 details.addpk>summary{cursor:pointer;list-style:none;color:var(--brand)}details.addpk>summary::-webkit-details-marker{display:none}details.addpk[open]>summary{margin-bottom:10px}
 .chips2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nchip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-weight:600}.nchip button{min-height:30px;min-width:30px;padding:0;border:0;background:none;color:var(--mute);border-radius:99px}.nadd{display:flex;gap:8px;flex:1 1 220px}.nadd input{flex:1}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2))}.av.big{width:58px;height:58px;font-size:20px}
+.chev{color:var(--mute);font-size:22px;line-height:1}
+.prof{display:flex;align-items:center;gap:14px}
+.idc+.idc{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sec{display:flex;flex-direction:column;margin-top:8px}.secrow{display:flex;align-items:center;gap:8px}.secrow .conf{margin-top:2px}.secrow .link.sm{font-size:14px;min-height:36px}
+.kv{display:flex;flex-direction:column;margin-top:8px}.kv b{font-weight:650}
+.ecrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+.ecrow+.ecrow{border-top:1px solid var(--line);padding-top:8px}
+@media(max-width:520px){.ecrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.ecrow input[type=tel]{grid-column:1/3}}
+h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.tag.bad2{background:color-mix(in srgb,#d92d20 13%,transparent);border-color:transparent;color:light-dark(#b42318,#ff8a80)}
+.tag.warn2{background:color-mix(in srgb,#f59e0b 16%,transparent);border-color:transparent;color:light-dark(#92400e,#fcd34d)}
+.ppw{border-color:#d92d20;background:color-mix(in srgb,#d92d20 9%,var(--card));margin:14px 0 0}.ppw div{margin-top:4px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.pick .small{margin-right:2px}
+.who button{font-size:12px;font-weight:650;padding:2px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);min-height:28px;color:var(--brand)}
 .toast.undo{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}.toast.undo button{min-height:36px;border-radius:99px;padding:4px 14px;font-weight:700;background:var(--brand);color:#fff;border:0}
 .a2hs{border:1px solid var(--brand);margin-top:16px}
 html.big #app,html.big #dlg{zoom:1.14}
@@ -694,7 +710,7 @@ function render(){
  tabs.hidden=!t;document.body.className=t?'t-'+(TYPES[t.type]?t.type:'other'):'';
  const barHtml=(l,title,r)=>`<div class="wrap"><div class="side">${l}</div><h1>${title}</h1><div class="side r">${r}</div></div>`;
  if(view.screen==='home'){
-  bar.innerHTML=`<div class="wrap"><a class="brandmk" href="#" data-go="home">${LOGO}ClauserGo</a><span class="sp"></span><button class="link" data-go="more">Settings</button></div>`;
+  bar.innerHTML=`<div class="wrap"><a class="brandmk" href="#" data-go="home">${LOGO}ClauserGo</a><span class="sp"></span><button class="link" data-go="people">Travelers</button><button class="link" data-go="more">Settings</button></div>`;
   const ts=sortTrips(S.trips);const live=ts.filter(x=>tripState(x)==='now');const up=ts.filter(x=>tripState(x)==='upcoming');const feat=live[0]||up[0];
   app.innerHTML=`<section class="hero"><svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="330" cy="60" r="90" fill="#fff" opacity=".05"/><circle cx="330" cy="60" r="50" fill="#fff" opacity=".05"/><path d="M-10 210 C 90 160, 170 60, 380 40" stroke="#fff" stroke-width="2" stroke-dasharray="3 7" fill="none" opacity=".35"/><path d="M378 34l14 6-12 8z" fill="#ff6b4a"/><path d="M0 260 L0 228 Q100 210 200 222 T400 214 L400 260Z" fill="#fff" opacity=".06"/></svg><div class="wrap"><div class="hello">${greeting()}</div><h2>Where are we going next?</h2>
   <div class="actions"><button class="act main" id="startPlan"><span class="ai">${SVGI.plus}</span><b>Start planning</b><span>Create a new trip in three quick steps</span></button><button class="act" data-go="trips"><span class="ai">${SVGI.trips}</span><b>Manage trips</b><span>${S.trips.length} saved trip${S.trips.length===1?'':'s'}${live.length?' · 1 in progress':''}</span></button></div></div></section>
@@ -709,12 +725,19 @@ function render(){
   app.innerHTML=`<div class="wrap" style="padding-top:14px"><div class="search">${SVGI.search}<input id="tq" type="search" placeholder="Search trips" value="${esc(view.q||'')}" aria-label="Search trips"></div>
   <div class="seg" role="group" aria-label="Show"><button data-seg="upcoming" aria-pressed="${seg!=='past'}">Current and upcoming</button><button data-seg="past" aria-pressed="${seg==='past'}">Past</button></div>
   ${groups.filter(g=>g[1].length).map(([h,l])=>`<h3>${h}</h3><div class="list">${l.map(tripRow).join('')}</div>`).join('')||`<div class="empty">${q?'No trips match your search.':seg==='past'?'No past trips yet.':'No trips yet.'}<div style="margin-top:12px"><button class="cta" id="startPlan">Start planning</button></div></div>`}</div>`;
+ }else if(view.screen==='people'){
+  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Travelers','<button class="link" data-newperson="">+ Add</button>');
+  app.innerHTML=peopleScreen();
+ }else if(view.screen==='person'){
+  const p=P.people.find(x=>x.id===view.pid);if(!p){view={screen:'people'};return render()}
+  const bk=view.back||{screen:'people'};const bl=bk.screen==='trip'?'‹ Trip':bk.screen==='people'?'‹ Travelers':'‹ Back';
+  bar.innerHTML=barHtml(`<button class="link" data-back>${bl}</button>`,esc(p.name),'');
+  app.innerHTML=personScreen(p);
  }else if(view.screen==='more'){
   bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Settings','');
-  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Match phone']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Loyalty and memberships</h2>${loyaltyList(true)}
+  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Match phone']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
   <form id="addL" class="card noprint"><b>Add a number</b><div class="grid2"><div><label for="lProg">Program</label><input id="lProg" placeholder="Airline, hotel, Global Entry" required></div><div><label for="lNum">Number</label><input id="lNum" required autocomplete="off"></div></div><label for="lWho">Whose</label><input id="lWho" placeholder="Optional"><div class="acts"><button class="pri">Add</button></div></form>
-  <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this phone and work without signal. To share, export a file and send it; the other person taps Import file on their phone.</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div>
-  <p class="small">Tip: avoid storing full passport numbers. Last 4 digits are enough to tell passports apart.</p></div>`;
+  <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this phone and work without signal. To share, export a file and send it; the other person taps Import file on their phone.</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><label class="chk"><input type="checkbox" id="expProf">Include traveler profiles (full passport and license numbers). Only tick this for your own backup, never for a file you share.</label><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div></div>`;
  }else{
   bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(BAR_LBL[view.tab]||''),'');
   tabs.innerHTML=Object.entries(TAB_LBL).map(([k,v])=>`<button data-tab="${k}" aria-current="${view.tab===k||(k==='info'&&view.tab==='ideas')}"><svg viewBox="0 0 24 24">${TAB_ICON[k]}</svg>${v}</button>`).join('');
@@ -739,7 +762,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   const todays=it.find(([d])=>d===td);
   return `${hero?`<div class="next"><div class="k">Next up</div><div class="t">${esc(hero.title)}</div><div class="cd" data-cd="${esc(hero.start)}">${esc(until(parseLocal(hero.start)))}</div><div class="m">${esc(fmtD(hero.start))}${hero.who?.length?' · '+esc(hero.who.join(', ')):''}</div><div class="acts"><button data-editb="${esc(hero.id)}">Edit</button>${hero.conf?`<button data-copy="${esc(hero.conf)}">Copy ${esc(hero.conf)}</button>`:''}${hero.phone?`<a class="btn" href="${esc(telHref(hero.phone))}">Call</a>`:''}${hero.address?`<a class="btn" href="${esc(mapHref(hero.address))}" target="_blank" rel="noopener">Directions</a>`:''}</div></div>`:`<div class="card"><b>${st==='past'?'This trip is complete':live.length?'Nothing else coming up':'Nothing booked yet'}</b><div class="small">${st==='past'?'Duplicate it from the Guide tab to plan a similar one.':'Add flights, hotels, cars and tours.'}</div>${st==='past'?'':'<div class="acts"><button class="pri" data-editb="">+ Booking</button></div>'}</div>`}
   <div class="stat"><div><b>${t.start?esc(st==='upcoming'?daysTo(t.start):st==='now'?status(t).split(' of ')[0].replace('Day ',''):'✓'):'–'}</b><span>${st==='upcoming'?'Days to go':st==='now'?'Trip day':'Status'}</span></div><div><b>${live.length}</b><span>Bookings</span></div>${st==='now'?`<div><b>${(t.todos||[]).filter(x=>!x.done).length}</b><span>To-dos left</span></div>`:`<div><b>${left}</b><span>Left to pack</span></div>`}</div>
-  ${st!=='now'&&st!=='past'?getReady(t,todo):''}
+  ${ppAlerts(t)}${st!=='now'&&st!=='past'?getReady(t,todo):''}
   ${st==='now'?`<h3>Today</h3>${todays?dayBlock(t,todays[0],todays[1],now).replace('<div class="day">','<div class="day" style="margin-top:0">'):'<div class="card small">Nothing booked today.</div>'}${dayNotes(t,td)}`:''}
   ${rems.length?'<h3>Reminders</h3><div class="card">'+rems.map(r=>`<div class="rem"><b>${esc(r.label)}</b>${r.b.todo?`<button class="link ed2" data-edittd="${esc(r.b.id)}">Edit</button>`:`<button class="link ed2" data-editb="${esc(r.b.id)}">Edit</button>`}<span class="small">${esc(fmtDT(r.at))} · ${esc(until(r.at))}</span></div>`).join('')+'</div>':''}
   ${st==='now'||(st==='past'&&t.todos.length)?todoCard(t):''}
@@ -749,7 +772,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
  if(view.tab==='ideas')return moreSeg+ideasTab(t);
  if(view.tab==='bookings')return bookingsTab(t);
  if(view.tab==='plan'){
-  return `${setupFor(t)}<div class="row noprint" style="margin-top:14px"><span class="sp"></span><button id="icsTrip">Add to calendar</button><button class="pri" data-editb="">+ Booking</button></div>${it.length>1?'<div class="row noprint" style="margin-top:6px"><h3 class="sp" style="margin:12px 0 0">Day by day</h3><button id="dayAll" class="link" style="font-size:14px">'+(it.every(([d])=>dayOpen(t,d))?'Collapse all':'Expand all')+'</button></div>':''}
+  return `${ppAlerts(t)}${setupFor(t)}<div class="row noprint" style="margin-top:14px"><span class="sp"></span><button id="icsTrip">Add to calendar</button><button class="pri" data-editb="">+ Booking</button></div>${it.length>1?'<div class="row noprint" style="margin-top:6px"><h3 class="sp" style="margin:12px 0 0">Day by day</h3><button id="dayAll" class="link" style="font-size:14px">'+(it.every(([d])=>dayOpen(t,d))?'Collapse all':'Expand all')+'</button></div>':''}
   ${it.length?it.map(([d,es],i)=>dayFold(t,d,es,now,i)).join(''):'<div class="empty">No bookings yet. Add flights, hotels, cars and tours here.</div>'}`;
  }
  if(view.tab==='packing'){
@@ -767,7 +790,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   <details class="card addpk noprint" id="addPk" ${PF.add?'open':''}><summary><b>+ Add an item</b></summary><form id="addP" class="addp"><input id="pText" placeholder="Add an item" required><input id="pCat" placeholder="Group (e.g. Clothes)" list="cats" aria-label="Group"><input id="pQty" type="number" min="1" value="1" aria-label="How many" data-sel><select id="pWho" aria-label="For">${[['','Shared'],...t.travelers.map(w=>[w,w])].map(([k,v])=>`<option value="${esc(k)}" ${PF.who===k?'selected':''}>${esc(v)}</option>`).join('')}</select><button class="pri">Add</button><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></form></details><div class="acts"><button id="uncheck">Uncheck all (for the trip home)</button></div>`;
  }
  const tripDocs=DOCS.filter(d=>d.owner==='trip:'+t.id).length;const sorted=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
- return moreSeg+`<div class="card"><div class="row"><span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[t.type]||ICON.other}</svg></span><span class="sp"><b>${esc(t.name)}</b><br><span class="small">${esc([TYPES[t.type],t.dest].filter(Boolean).join(' · '))}</span></span></div>${t.travelers.length?`<div class="who" style="margin-top:10px">${t.travelers.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}${t.notes?`<p style="white-space:pre-wrap;margin-bottom:0">${esc(t.notes)}</p>`:''}<div class="acts"><button id="dupTrip">Duplicate trip</button><button data-docs="trip:${esc(t.id)}">Trip documents${tripDocs?' · '+tripDocs:''}</button></div></div>
+ return moreSeg+`<div class="card"><div class="row"><span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[t.type]||ICON.other}</svg></span><span class="sp"><b>${esc(t.name)}</b><br><span class="small">${esc([TYPES[t.type],t.dest].filter(Boolean).join(' · '))}</span></span></div>${t.travelers.length?`<div class="who" style="margin-top:10px">${t.travelers.map(w=>`<button data-personname="${esc(w)}" aria-label="${esc(w)}'s traveler profile">${esc(w)} ›</button>`).join('')}</div><div class="small" style="margin-top:4px">Tap a name for passport, IDs and emergency contacts.</div>`:''}${t.notes?`<p style="white-space:pre-wrap;margin-bottom:0">${esc(t.notes)}</p>`:''}<div class="acts"><button id="dupTrip">Duplicate trip</button><button data-docs="trip:${esc(t.id)}">Trip documents${tripDocs?' · '+tripDocs:''}</button></div></div>
   ${staysCard(t)}${guideCard(t)}
   <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(c.phone)}</span></span>${c.phone?`<a class="btn sm" href="${esc(telHref(c.phone))}">Call</a>`:''}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
   <form id="addC" class="row noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" style="flex:2"><input id="cPhone" placeholder="Phone" type="tel" style="flex:1"><button>Add</button></form>
@@ -781,12 +804,97 @@ setInterval(()=>{for(const el of document.querySelectorAll('[data-cd]'))el.textC
 // Names as chips: type a name, tap Add (or Enter). Keeps the hidden comma list in the original input.
 function chipify(inp){if(!inp)return;inp.type='hidden';const box=document.createElement('div');box.className='chips2';inp.after(box);
  const draw=()=>{const l=splitNames(inp.value);box.innerHTML=l.map((n,i)=>`<span class="nchip">${esc(n)}<button type="button" data-rmn="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join('')+`<span class="nadd"><input type="text" placeholder="${l.length?'Add another name':'Type a name'}" aria-label="Add a person" autocomplete="off" enterkeyhint="done"><button type="button" class="sm">Add</button></span>`;
+  const sug=P.people.map(p=>p.name).filter(n=>!l.some(x=>x.toLowerCase()===n.toLowerCase())).sort();
+  if(sug.length)box.insertAdjacentHTML('beforeend',`<div class="pick" style="flex-basis:100%"><span class="small">From your travelers:</span>${sug.map(n=>`<button type="button" class="sm" data-pickn="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`);
+  box.querySelectorAll('[data-pickn]').forEach(b=>b.onclick=()=>{inp.value=splitNames(inp.value+','+b.dataset.pickn).join(', ');draw()});
   const ti=box.querySelector('input');const add=()=>{const v=ti.value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.length)return false;inp.value=splitNames([...l,...v].join(',')).join(', ');draw();box.querySelector('input').focus();return true};
   ti.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();add()}});ti.addEventListener('blur',()=>setTimeout(()=>{if(ti.isConnected&&ti.value.trim())add()},120));
   box.querySelector('.nadd button').onclick=add;box.querySelectorAll('[data-rmn]').forEach(b=>b.onclick=()=>{const k=splitNames(inp.value);k.splice(+b.dataset.rmn,1);inp.value=k.join(', ');draw()})};
  draw();inp.flush=()=>{const ti=box.querySelector('input');if(ti&&ti.value.trim()){inp.value=splitNames(inp.value+','+ti.value).join(', ');ti.value=''}}}
 const placeName=v=>String(v||'').split(',')[0].trim();
 const splitNames=s=>[...new Set(s.split(',').map(x=>x.trim()).filter(Boolean))];
+// ---- Traveler profiles ----
+// Kept under their own storage key, apart from trips, so they never ride along in trip exports or undo snapshots.
+// Stored as an envelope {v, enc, data}: a later passphrase lock only has to turn `data` into ciphertext and set `enc`.
+const PKEY='clausergo.profiles.v1';
+const blankPerson=()=>({id:uid(),name:'',birthday:'',pp:{num:'',country:'',exp:''},dl:{num:'',state:'',exp:''},ktn:'',redress:'',ec:[],seat:'',meal:'',allergies:'',meds:'',notes:''});
+function normPerson(p){const b=blankPerson();const s=v=>String(v??'');const o={...b,...p};o.id=s(o.id||uid());for(const k of ['name','birthday','ktn','redress','seat','meal','allergies','meds','notes'])o[k]=s(o[k]);
+ o.pp={...b.pp,...(p.pp||{})};o.dl={...b.dl,...(p.dl||{})};for(const g of [o.pp,o.dl])for(const k in g)g[k]=s(g[k]);
+ o.ec=(Array.isArray(p.ec)?p.ec:[]).filter(Boolean).map(c=>({name:s(c.name),rel:s(c.rel),phone:s(c.phone)})).filter(c=>c.name||c.phone);return o}
+function loadProfiles(){let e=null;try{e=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(_){}
+ if(e&&e.enc)return{people:[],locked:true}; // written by a newer, locked version: leave it untouched
+ return{people:(e?.data?.people||[]).map(normPerson)}}
+function saveProfiles(){if(P.locked)return;try{localStorage.setItem(PKEY,JSON.stringify({v:1,enc:null,updated:new Date().toISOString(),data:{people:P.people}}))}catch(_){toast('Could not save on this device')}}
+let P=loadProfiles();const REV=new Set();
+const personOf=n=>{n=String(n||'').trim().toLowerCase();return n?P.people.find(p=>p.name.trim().toLowerCase()===n):null};
+const last4=v=>String(v||'').replace(/\s/g,'').slice(-4);
+const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const addMonths=(s,m)=>{const d=parseLocal(s);d.setMonth(d.getMonth()+m);return d};
+const fmtLong=s=>s?parseLocal(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+function ageOf(s){if(!s)return'';const b=parseLocal(s),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a>=0&&a<130?a:''}
+// Passport check: most countries want 6 months of validity left after you leave, so compare against the trip's last day.
+function ppIssue(p,t){if(!p||!t.abroad)return null;const end=t.end||t.start;if(!end)return null;
+ if(!p.pp.exp)return{lvl:'info',msg:`No passport expiration saved for ${p.name}.`};
+ const exp=parseLocal(p.pp.exp);if(exp<parseLocal(t.start||end))return{lvl:'bad',msg:`${p.name}'s passport expires ${fmtLong(p.pp.exp)}, before this trip starts.`};
+ if(exp<addMonths(end,6))return{lvl:'bad',msg:`${p.name}'s passport expires ${fmtLong(p.pp.exp)}, less than 6 months after you get home. Many countries will refuse entry; renew it now.`};return null}
+function ppAlerts(t){if(!t.abroad||tripState(t)==='past')return'';const l=t.travelers.map(w=>ppIssue(personOf(w),t)).filter(Boolean);const bad=l.filter(x=>x.lvl==='bad');
+ if(!bad.length)return'';return `<div class="warn ppw"><b>Passport check</b>${bad.map(x=>`<div>${esc(x.msg)}</div>`).join('')}<div class="small" style="margin-top:4px">Rules vary by country. Check the State Department page for your destination.</div></div>`}
+// General expiry status for the profile page, independent of any trip.
+function expTag(s){if(!s)return'';const d=daysTo(s);if(d<0)return'<span class="tag bad2">Expired</span>';if(d<183)return`<span class="tag bad2">Expires in ${d<62?d+' days':Math.round(d/30.4)+' months'}</span>`;if(d<365)return'<span class="tag warn2">Under 1 year left</span>';return'<span class="tag ok2">Valid</span>'}
+// A masked ID number: tap to show it for 30 seconds, tap again to copy.
+function secret(key,label,val){if(!val)return'';const on=REV.has(key);
+ return `<div class="sec"><span class="small">${esc(label)}</span><span class="secrow"><button class="conf mono${on?'':' msk'}" ${on?`data-copy="${esc(val)}" aria-label="Copy ${esc(label)}"`:`data-reveal="${esc(key)}" aria-label="Show ${esc(label)}"`}>${on?esc(val):'•••• '+esc(last4(val))}</button><button class="link sm" data-reveal="${esc(key)}">${on?'Hide':'Show'}</button></span></div>`}
+function reveal(k){if(REV.has(k)){REV.delete(k);render();return}REV.add(k);render();setTimeout(()=>{if(REV.delete(k))render()},30000)}
+const tripsWith=n=>sortTrips(S.trips).filter(t=>tripState(t)!=='past'&&t.travelers.some(w=>w.toLowerCase()===n.toLowerCase()));
+const avatar=(n,big)=>`<span class="av${big?' big':''}" aria-hidden="true">${esc(initials(n))}</span>`;
+function peopleScreen(){const orphans=[...new Set(S.trips.flatMap(t=>t.sample?[]:t.travelers))].filter(n=>!personOf(n));
+ return `<div class="wrap" style="padding-top:8px"><p class="small" style="margin-top:0">Save each person's IDs and preferences once. New trips can pick them, and numbers stay masked until you tap Show.</p>
+ ${P.locked?'<div class="warn">Profiles were locked by a newer version of ClauserGo. Update the app to open them.</div>':''}
+ ${P.people.length?'<div class="list">'+[...P.people].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const bits=[p.pp.num&&'Passport •••• '+last4(p.pp.num),p.ktn&&'Known Traveler',p.ec.length&&p.ec.length+' emergency contact'+(p.ec.length>1?'s':'')].filter(Boolean);const pd=p.pp.exp?daysTo(p.pp.exp):null;
+  return `<button class="trow" data-person="${esc(p.id)}">${avatar(p.name)}<span class="sp"><span class="tt">${esc(p.name)}</span><br><span class="tm">${esc(bits.join(' · ')||'Tap to add details')}</span></span>${pd!==null&&pd<183?'<span class="tag bad2">Passport</span>':''}<span class="chev" aria-hidden="true">›</span></button>`}).join('')+'</div>':'<div class="card"><b>No travelers yet</b><p class="small" style="margin:4px 0 0">Add yourself and the people you travel with.</p></div>'}
+ <div class="acts"><button class="pri" data-newperson="">+ Add traveler</button></div>
+ ${orphans.length?`<h3>On your trips, no profile yet</h3><div class="chips2">${orphans.map(n=>`<button class="sm" data-newperson="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}
+ <div class="card" style="margin-top:22px"><b>Where this is kept</b><p class="small" style="margin:4px 0 0">Only on this phone, and never inside trip exports. Anyone who can unlock this phone can open it, so keep a passcode and Face ID on. Backups include profiles only if you tick the box in Settings.</p></div></div>`}
+function personScreen(p){const a=ageOf(p.birthday);const ts=tripsWith(p.name);const loy=S.loyalty.filter(l=>(l.who||'').toLowerCase()===p.name.toLowerCase());
+ const row=(l,v)=>v?`<div class="kv"><span class="small">${esc(l)}</span><b>${esc(v)}</b></div>`:'';
+ const ids=[p.pp.num||p.pp.exp?`<div class="idc"><div class="row"><b class="sp">Passport</b>${expTag(p.pp.exp)}</div>${secret(p.id+'|pp','Passport number',p.pp.num)}${row('Country',p.pp.country)}${row('Expires',fmtLong(p.pp.exp))}</div>`:'',
+  p.dl.num||p.dl.exp?`<div class="idc"><div class="row"><b class="sp">Driver's license</b>${expTag(p.dl.exp)}</div>${secret(p.id+'|dl','License number',p.dl.num)}${row('State',p.dl.state)}${row('Expires',fmtLong(p.dl.exp))}</div>`:'',
+  p.ktn||p.redress?`<div class="idc"><b>TSA</b>${secret(p.id+'|ktn','Known Traveler (PreCheck, Global Entry)',p.ktn)}${secret(p.id+'|rd','Redress number',p.redress)}</div>`:''].filter(Boolean).join('');
+ return `<div class="wrap" style="padding-top:12px"><div class="card prof">${avatar(p.name,true)}<div class="sp"><h2 style="margin:0">${esc(p.name)}</h2><div class="small">${p.birthday?'Born '+esc(fmtLong(p.birthday))+(a!==''?' · age '+a:''):'No birthday saved'}</div></div><button data-editperson="${esc(p.id)}">✎ Edit</button></div>
+ <h3>IDs</h3>${ids?`<div class="card">${ids}</div>`:`<div class="card small">No IDs saved. <button class="link sm" data-editperson="${esc(p.id)}">Add passport or license</button></div>`}
+ ${p.seat||p.meal?`<h3>Preferences</h3><div class="card">${row('Seat',p.seat)}${row('Meal',p.meal)}</div>`:''}
+ ${p.allergies||p.meds?`<h3>Health</h3><div class="card">${p.allergies?`<div class="kv"><span class="small">Allergies</span><b style="white-space:pre-wrap">${esc(p.allergies)}</b></div>`:''}${p.meds?`<div class="kv"><span class="small">Medications</span><b style="white-space:pre-wrap">${esc(p.meds)}</b></div>`:''}</div>`:''}
+ <h3>Emergency contacts</h3>${p.ec.length?'<div class="list">'+p.ec.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span>${c.rel?` <span class="tm">· ${esc(c.rel)}</span>`:''}<br><span class="tm">${esc(c.phone)}</span></span>${c.phone?`<a class="btn sm" href="${esc(telHref(c.phone))}">Call</a>`:''}</div>`).join('')+'</div>':`<div class="card small">None yet. <button class="link sm" data-editperson="${esc(p.id)}">Add one</button></div>`}
+ <h3>Loyalty and memberships</h3>${loy.length?'<div class="list">'+loy.map(l=>`<div class="trow"><span class="sp"><span class="tt">${esc(l.program)}</span><br><button class="conf" style="margin-top:4px" data-copy="${esc(l.number)}">${esc(l.number)}</button></span><button class="ghost sm ed2" data-editl="${esc(l.id)}" aria-label="Edit ${esc(l.program)}">✎</button></div>`).join('')+'</div>':''}<div class="acts" style="margin-top:${loy.length?10:0}px"><button data-addloyfor="${esc(p.name)}">+ Add a number</button></div>
+ ${p.notes?`<h3>Notes</h3><div class="card" style="white-space:pre-wrap">${esc(p.notes)}</div>`:''}
+ ${ts.length?`<h3>Upcoming trips</h3><div class="list">${ts.map(tripRow).join('')}</div>`:''}
+ <div class="acts" style="margin-top:26px"><button data-delperson="${esc(p.id)}" style="color:#d92d20">Delete profile</button></div></div>`}
+// Rename a person everywhere their name is used (trips, bookings, packing, loyalty).
+function renameTraveler(a,b){if(!a||a===b)return;const m=x=>x===a?b:x;
+ for(const t of S.trips){t.travelers=t.travelers.map(m);for(const bk of t.bookings){bk.who=(bk.who||[]).map(m);for(const r of bk.refs||[])r.who=m(r.who)}for(const p of t.packing)p.who=m(p.who||'')}
+ for(const l of S.loyalty)l.who=m(l.who||'');S.lastTravelers=(S.lastTravelers||[]).map(m);save()}
+function personForm(id,name){if(P.locked){toast('Profiles are locked');return}const d=document.getElementById('dlg');const x=P.people.find(p=>p.id===id)||{...blankPerson(),name:name||''};const isNew=!P.people.includes(x);
+ const ecRow=c=>`<div class="ecrow"><input placeholder="Name" value="${esc(c.name)}" aria-label="Contact name"><input placeholder="Relationship" value="${esc(c.rel)}" aria-label="Relationship"><input placeholder="Phone" type="tel" value="${esc(c.phone)}" aria-label="Phone"><button type="button" class="ghost" data-rmec aria-label="Remove contact">✕</button></div>`;
+ const f=(id,l,v,extra='')=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" ${extra}></div>`;
+ d.innerHTML=`<form method="dialog" id="pf"><h2 style="margin-top:0">${isNew?'Add traveler':'Edit '+esc(x.name)}</h2>
+ <div class="grid2">${f('p_name','Name',x.name,'required')}${f('p_bday','Birthday',x.birthday,'type="date"')}</div>
+ <h3 class="fh">Passport</h3><div class="grid2">${f('p_ppnum','Passport number',x.pp.num,'autocapitalize="characters" spellcheck="false"')}${f('p_ppexp','Expires',x.pp.exp,'type="date"')}</div>${f('p_ppc','Issuing country',x.pp.country,'placeholder="United States"')}
+ <h3 class="fh">Driver's license</h3><div class="grid2">${f('p_dlnum','License number',x.dl.num,'autocapitalize="characters" spellcheck="false"')}${f('p_dlexp','Expires',x.dl.exp,'type="date"')}</div>${f('p_dls','State',x.dl.state,'placeholder="Illinois"')}
+ <h3 class="fh">TSA</h3><div class="grid2">${f('p_ktn','Known Traveler number',x.ktn,'inputmode="text" spellcheck="false" placeholder="PreCheck / Global Entry"')}${f('p_rd','Redress number',x.redress,'spellcheck="false" placeholder="Optional"')}</div>
+ <h3 class="fh">Preferences</h3><div class="grid2"><div><label for="p_seat">Seat</label><select id="p_seat">${['','Window','Aisle','Middle','Exit row'].map(o=>`<option value="${o}" ${x.seat===o?'selected':''}>${o||'No preference'}</option>`).join('')}</select></div>${f('p_meal','Meal',x.meal,'list="p_meals" placeholder="e.g. Vegetarian"')}</div><datalist id="p_meals">${['Vegetarian','Vegan','Gluten-free','Dairy-free','Kosher','Halal','Child meal','Low sodium'].map(o=>`<option value="${o}">`).join('')}</datalist>
+ <h3 class="fh">Health</h3><label for="p_all">Allergies</label><textarea id="p_all" rows="2" placeholder="e.g. Peanuts (EpiPen in backpack)">${esc(x.allergies)}</textarea><label for="p_meds">Medications</label><textarea id="p_meds" rows="2" placeholder="Name, dose, when">${esc(x.meds)}</textarea>
+ <h3 class="fh">Emergency contacts</h3><div id="ecs">${(x.ec.length?x.ec:[{name:'',rel:'',phone:''}]).map(ecRow).join('')}</div><button type="button" class="sm" id="addEc">+ Another contact</button>
+ <label for="p_notes">Notes</label><textarea id="p_notes" rows="2">${esc(x.notes)}</textarea>
+ <p class="small">Saved only on this phone. ID numbers show masked until you tap Show.</p>
+ <div class="acts"><span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
+ d.showModal();const fm=d.querySelector('#pf');
+ fm.addEventListener('click',e=>{if(e.target.id==='addEc'){d.querySelector('#ecs').insertAdjacentHTML('beforeend',ecRow({name:'',rel:'',phone:''}));d.querySelector('#ecs .ecrow:last-child input').focus()}else if(e.target.closest('[data-rmec]'))e.target.closest('.ecrow').remove()});
+ fm.onsubmit=e=>{if(e.submitter?.value!=='ok')return;const v=id=>d.querySelector('#'+id).value.trim();const nm=v('p_name');if(!nm){e.preventDefault();return}
+  const dup=personOf(nm);if(dup&&dup!==x){e.preventDefault();toast('There is already a profile for '+nm);return}
+  const old=x.name;Object.assign(x,{name:nm,birthday:v('p_bday'),pp:{num:v('p_ppnum'),country:v('p_ppc'),exp:v('p_ppexp')},dl:{num:v('p_dlnum'),state:v('p_dls'),exp:v('p_dlexp')},ktn:v('p_ktn'),redress:v('p_rd'),seat:v('p_seat'),meal:v('p_meal'),allergies:v('p_all'),meds:v('p_meds'),notes:v('p_notes'),
+   ec:[...d.querySelectorAll('.ecrow')].map(r=>{const [a,b,c]=[...r.querySelectorAll('input')].map(i=>i.value.trim());return{name:a,rel:b,phone:c}}).filter(c=>c.name||c.phone)});
+  if(isNew)P.people.push(x);else if(old!==nm)renameTraveler(old,nm);saveProfiles();
+  if(isNew){view={screen:'person',pid:x.id,back:view.screen==='person'?view.back:{...view}}}render();scrollTo(0,0);toast(isNew?'Profile saved':'Saved')}}
 // ---- Start planning wizard ----
 function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg');const W={step:1,type:'',name:'',dest:'',start:'',end:'',who:(S.lastTravelers||[]).join(', '),packs:new Set()};
  const draw=()=>{const addons=addonKeys().filter(a=>!({themepark:'theme-park',hiking:'hiking-day'}[W.type]===a));
@@ -915,7 +1023,7 @@ function bookingForm(id,draft){
  bf.querySelector('#addRem').onclick=()=>{bf.querySelector('#rems').insertAdjacentHTML('beforeend',remRow({label:'',at:bf.querySelector('#b_start').value||''}))};
  bf.querySelector('#addRef').onclick=()=>bf.querySelector('#refs').insertAdjacentHTML('beforeend',refRow({label:'',value:'',who:''}));
  bf.addEventListener('click',e=>{if(e.target.closest('[data-rmrow]'))e.target.closest('.remrow').remove();if(e.target.closest('[data-rmref]'))e.target.closest('.refrow').remove()});
- bf.oninput=()=>{const all=[...bf.querySelectorAll('input,textarea')].map(i=>i.value).join(' ');d.querySelector('#pw').innerHTML=passportLike(all)?'<div class="warn">This looks like a full passport number. Consider saving only the last 4 digits; anyone who unlocks this phone can read it.</div>':''};
+ bf.oninput=()=>{const all=[...bf.querySelectorAll('input,textarea')].map(i=>i.value).join(' ');d.querySelector('#pw').innerHTML=passportLike(all)?'<div class="warn">This looks like a passport number. Save it in the traveler profile instead, where it stays masked and out of trip exports.</div>':''};
  const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'])nb[k]=d.querySelector('#b_'+k).value.trim();S.cur=nb.cur;
   nb.refs=[...bf.querySelectorAll('.refrow')].map(r=>{const [l,v]=r.querySelectorAll('input');return {label:l.value.trim(),value:v.value.trim(),who:r.querySelector('select').value}}).filter(r=>r.value);if(['flight'].includes(nb.kind)){nb.from=nb.from.length===3?nb.from.toUpperCase():nb.from;nb.to=nb.to.length===3?nb.to.toUpperCase():nb.to}
   nb.who=[...bf.querySelectorAll('input[name=bwho]:checked')].map(i=>i.value);nb.auto=bf.querySelector('#b_auto').checked;
@@ -960,7 +1068,8 @@ function importData(txt){
    packing:(t.packing||[]).map(p=>({id:str(p.id||uid()),cat:str(p.cat||'Misc'),text:str(p.text),qty:Math.max(1,parseInt(p.qty)||1),who:str(p.who),done:!!p.done,guess:!!p.guess,todo:!!p.todo}))};
   normTrip(clean);const i=S.trips.findIndex(x=>x.id===clean.id);if(i>=0){S.trips[i]=clean;updated++}else{S.trips.push(clean);added++}}
  for(const l of Array.isArray(d.loyalty)?d.loyalty:[]){if(!l||!l.number)continue;const c={id:str(l.id||uid()),program:str(l.program),number:str(l.number),who:str(l.who)};const i=S.loyalty.findIndex(x=>x.id===c.id);if(i>=0)S.loyalty[i]=c;else S.loyalty.push(c)}
- save();render();toast(`Imported: ${added} new, ${updated} updated`)}
+ let np=0;if(Array.isArray(d.profiles)&&!P.locked){for(const x of d.profiles){if(!x||typeof x!=='object'||!x.name)continue;const c=normPerson(x);const i=P.people.findIndex(p=>p.id===c.id||p.name.toLowerCase()===c.name.toLowerCase());if(i>=0)P.people[i]=c;else P.people.push(c);np++}saveProfiles()}
+ save();render();toast(`Imported: ${added} new, ${updated} updated`+(np?`, ${np} traveler profile${np===1?'':'s'}`:''))}
 
 // ---- Drag to reorder / regroup packing items (works with touch) ----
 let drag=null;
@@ -1021,7 +1130,15 @@ document.addEventListener('click',e=>{
  else if(el.id==='icsTrip'){const bs=[...t.bookings.filter(b=>b.start&&b.status!=='cancelled'),...todoEvents(t)];if(!bs.length){toast('Add booking dates first');return}t.calSent=new Date().toISOString();save();render();calExport(slug(t.name)+'.ics',icsFor(bs,t),bs.length)}
  else if(el.id==='pdf'){try{window.print()}catch(_){toast('Printing is not available here')}}
  else if(el.id==='expOne')download(slug(t.name)+'.trip.json',{v:1,trips:[t],loyalty:S.loyalty});
- else if(el.id==='expAll'){S.lastBackup=new Date().toISOString();save();render();download('trips-backup.json',{v:1,trips:S.trips,loyalty:S.loyalty})}
+ else if(el.id==='expAll'){const inc=document.getElementById('expProf')?.checked&&P.people.length;S.lastBackup=new Date().toISOString();save();render();download('trips-backup.json',inc?{v:1,trips:S.trips,loyalty:S.loyalty,profiles:P.people}:{v:1,trips:S.trips,loyalty:S.loyalty})}
+ else if(el.dataset.back!==undefined){view=view.back||{screen:'home'};render();scrollTo(0,0)}
+ else if(el.dataset.person){view={screen:'person',pid:el.dataset.person,back:{...view}};render();scrollTo(0,0)}
+ else if(el.dataset.personname!==undefined){const p=personOf(el.dataset.personname);if(p){view={screen:'person',pid:p.id,back:{...view}};render();scrollTo(0,0)}else personForm(null,el.dataset.personname)}
+ else if(el.dataset.newperson!==undefined)personForm(null,el.dataset.newperson);
+ else if(el.dataset.editperson)personForm(el.dataset.editperson);
+ else if(el.dataset.reveal)reveal(el.dataset.reveal);
+ else if(el.dataset.addloyfor)miniForm('Add a number for '+el.dataset.addloyfor,[['program','Program (airline, hotel, rental car)'],['number','Number']],{},n=>{if(n.program&&n.number)S.loyalty.push({id:uid(),program:n.program,number:n.number,who:el.dataset.addloyfor})});
+ else if(el.dataset.delperson){const x=P.people.find(p=>p.id===el.dataset.delperson);if(x)confirmBox(`Delete ${x.name}'s profile from this phone? Their trips stay as they are.`,()=>{const snap=JSON.stringify(P.people);P.people=P.people.filter(p=>p!==x);saveProfiles();view=view.back||{screen:'people'};render();undoToast('Profile deleted','{}');UNDO=()=>{P.people=JSON.parse(snap).map(normPerson);saveProfiles()}})}
  else if(el.dataset.big!==undefined){S.big=el.dataset.big==='1';save();applyTheme();render()}
  else if(el.id==='addLoy')miniForm('Add a number',[['program','Program (airline, hotel, Global Entry)'],['number','Number'],['who','Whose (optional)']],{},n=>{if(n.program&&n.number)S.loyalty.push({id:uid(),program:n.program,number:n.number,who:n.who})});
  else if(el.id==='a2hsX'){S.a2hs=1;save();render()}
