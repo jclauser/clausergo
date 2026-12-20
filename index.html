@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ClauserGo</title>
 <meta name="description" content="Offline-first trip planner: bookings, packing lists, documents and reminders in one place.">
-<meta name="theme-color" content="#0b2a5b">
+<meta name="theme-color" content="#E6D6B8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 @font-face{font-family:"Jakarta";src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Work Sans";src:url(fonts/worksans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Caveat";src:url(fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Two looks ("skins"): Scrapbook (default) and Ocean (original). See DESIGN.md. The Ocean rules below are the base; the Scrapbook block near the end of this style sheet overrides them. */
 /* VOICE: a confident, premium travel companion; calm surfaces, vivid trip colours, nothing fussy.
    IDEA: a travel itinerary booklet: a cover per trip, then a day-by-day timeline with hanging times.
    PICTURE: home hero with a dotted flight path over a horizon; trip covers keep their type scene.
@@ -325,6 +328,112 @@ h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06
 .who button{font-size:12px;font-weight:650;padding:2px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);min-height:28px;color:var(--brand)}
 .toast.undo{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}.toast.undo button{min-height:36px;border-radius:99px;padding:4px 14px;font-weight:700;background:var(--brand);color:#fff;border:0}
 .a2hs{border:1px solid var(--brand);margin-top:16px}
+/* ===== SKIN: Scrapbook (default). Kraft paper, paper cards with tape, handwritten headings (Caveat), clean body text (Work Sans).
+   Data people read in a hurry (times, gates, confirmation numbers, phone numbers) stays in Work Sans or monospace on purpose. ===== */
+:root[data-skin=scrap]{--bg:light-dark(#E6D6B8,#1E1A15);--card:light-dark(#FFFDF6,#2B251E);--soft:light-dark(#F6EFDF,#241F19);--ink:light-dark(#2B2620,#F1E8D8);--mute:light-dark(#6B5F4E,#B9AC95);--line:light-dark(#D9CBB0,#43392D);--brand:light-dark(#1B5E9E,#86B8EA);--cta:light-dark(#C8283C,#E2566B);--ok:light-dark(#2F7A48,#6CC08A);--red:light-dark(#C8283C,#E2566B);--tape:light-dark(rgba(246,226,150,.85),rgba(214,190,110,.55));--hand:"Caveat","Bradley Hand","Segoe Print",cursive;--sh:0 1px 1px rgba(60,40,10,.06),0 6px 14px light-dark(rgba(60,40,10,.12),rgba(0,0,0,.35));--sh2:0 10px 26px light-dark(rgba(60,40,10,.2),rgba(0,0,0,.5));--r:4px}
+:root[data-skin=scrap] body{font-family:"Work Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:where(:root[data-skin=scrap]) h2{font:700 30px/1.1 var(--hand);letter-spacing:0;margin:24px 0 10px}
+:where(:root[data-skin=scrap]) h3{font:700 25px/1.1 var(--hand);letter-spacing:0;text-transform:none;color:var(--ink);margin:22px 0 8px}
+:root[data-skin=scrap] h3.fh{font:700 22px/1.1 var(--hand);text-transform:none;letter-spacing:0;color:var(--mute)}
+:where(:root[data-skin=scrap]) label{font:700 20px/1.1 var(--hand);color:var(--brand);margin:14px 0 6px}
+:root[data-skin=scrap] label.chk,:root[data-skin=scrap] .chk{font:600 14px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+/* app bar */
+:root[data-skin=scrap] .bar{background:light-dark(rgba(230,214,184,.92),rgba(30,26,21,.92));border-bottom:2px dashed var(--line)}
+:root[data-skin=scrap] .brandmk{font:700 30px/1 var(--hand);color:var(--red);letter-spacing:0}
+:root[data-skin=scrap] .brandmk svg{display:none}
+:root[data-skin=scrap] .bar h1{font:700 26px/1 var(--hand);letter-spacing:0}
+:root[data-skin=scrap] .link{font:700 21px/1 var(--hand);color:var(--brand)}
+/* buttons and fields */
+:where(:root[data-skin=scrap]) button,:where(:root[data-skin=scrap]) .btn{border:2px solid var(--ink);background:var(--card);font-weight:600}
+:where(:root[data-skin=scrap]) :is(button,.btn):is(.pri,.cta){background:var(--red);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);font:700 22px/1 var(--hand);padding:8px 20px}
+:where(:root[data-skin=scrap]) :is(button,.btn):is(.pri,.cta).sm{font:700 15px/1 "Work Sans",system-ui,sans-serif}
+:where(:root[data-skin=scrap]) button.ghost{border-color:transparent;background:transparent}
+:where(:root[data-skin=scrap]) button.link{border:0;background:none;box-shadow:none}
+:where(:root[data-skin=scrap]) :is(input,select,textarea){background:var(--card);border:2px solid var(--ink);border-radius:8px;font-weight:600}
+:where(:root[data-skin=scrap]) :is(input,select,textarea):focus{border-color:var(--brand)}
+:root[data-skin=scrap] input[type=checkbox]{accent-color:var(--red)}
+:root[data-skin=scrap] .seg button{border-width:2px}:root[data-skin=scrap] .seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:root[data-skin=scrap] .tag{border:1.5px solid var(--ink);background:var(--card)}
+:root[data-skin=scrap] .tag.live,:root[data-skin=scrap] .tag.ok2{border:0;background:var(--ok);color:#fff}
+/* cards: paper with a slight tilt */
+:root[data-skin=scrap] .card,:root[data-skin=scrap] .list,:root[data-skin=scrap] .ev,:root[data-skin=scrap] .stat div,:root[data-skin=scrap] details.dayx>summary,:root[data-skin=scrap] .gsec>summary,:root[data-skin=scrap] .pack ul,:root[data-skin=scrap] .dnote,:root[data-skin=scrap] details.setupx>summary{border:0;border-radius:var(--r)}
+:root[data-skin=scrap] .gsec .gb{border:0;border-top:1.5px dashed var(--line)}
+:root[data-skin=scrap] .list>*+*,:root[data-skin=scrap] .pack li,:root[data-skin=scrap] .tdr,:root[data-skin=scrap] .step,:root[data-skin=scrap] .rem,:root[data-skin=scrap] .stay,:root[data-skin=scrap] .qr{border-top-style:dashed}
+:root[data-skin=scrap] .wrap>.list:nth-of-type(odd),:root[data-skin=scrap] .stat div:nth-child(2){transform:rotate(-.5deg)}
+:root[data-skin=scrap] .wrap>.list:nth-of-type(even),:root[data-skin=scrap] .stat div:nth-child(odd){transform:rotate(.4deg)}
+:root[data-skin=scrap] .trow .tt{font-weight:700}
+:root[data-skin=scrap] .ico{border-radius:50%}
+/* home */
+:root[data-skin=scrap] .hero{background:none;color:var(--ink)}
+:root[data-skin=scrap] .hero .art{display:none}
+:root[data-skin=scrap] .hello{font:700 22px/1.1 var(--hand);color:var(--red);opacity:1}
+:root[data-skin=scrap] .hero h2{color:var(--ink);font:700 clamp(40px,11vw,54px)/1 var(--hand);margin:2px 0 18px}
+:root[data-skin=scrap] .act{background:var(--card);border:0;color:var(--ink);box-shadow:var(--sh);border-radius:var(--r);backdrop-filter:none;-webkit-backdrop-filter:none;transform:rotate(.6deg)}
+:root[data-skin=scrap] .act.main{background:var(--card);color:var(--ink);transform:rotate(-.8deg);box-shadow:var(--sh2)}
+:root[data-skin=scrap] .act .ai{background:none;border:2px solid var(--ink);border-radius:50%;color:var(--ink)}
+:root[data-skin=scrap] .act.main .ai{background:var(--red);border-color:var(--red);color:#fff}
+:root[data-skin=scrap] .act b{font:700 27px/1 var(--hand);letter-spacing:0}
+:root[data-skin=scrap] .act span{opacity:1;color:var(--mute)}
+:root[data-skin=scrap] .act::before,:root[data-skin=scrap] .feat::before,:root[data-skin=scrap] .next::before,:root[data-skin=scrap] .cover .wrap::before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;background:var(--tape);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:2;pointer-events:none}
+:root[data-skin=scrap] .act:not(.main)::before{display:none}
+/* polaroid trip photo (home feature card and trip cover) */
+:root[data-skin=scrap] .feat{background:linear-gradient(135deg,var(--g1),var(--g2));overflow:visible;border:10px solid var(--card);border-bottom-width:12px;border-radius:2px;transform:rotate(-1deg);margin:22px 2px 16px}
+:root[data-skin=scrap] .feat .t{font:700 34px/1 var(--hand);letter-spacing:0}
+:root[data-skin=scrap] .feat .chips span,:root[data-skin=scrap] .cover .chip{border-radius:3px}
+:root[data-skin=scrap] .cover{background:none;color:var(--ink);overflow:visible;padding:14px max(4vw,12px) 4px}
+:root[data-skin=scrap] .cover .wrap{--bg:var(--card);background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:10px solid var(--card);border-radius:2px;box-shadow:var(--sh2);transform:rotate(-.6deg);padding-top:16px;padding-bottom:62px;padding-left:16px;padding-right:16px}
+:root[data-skin=scrap] .cover .scene{display:none}
+:root[data-skin=scrap] .cover .wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--scene-bg,none)}
+:root[data-skin=scrap] .cover h2{font:700 clamp(36px,10vw,46px)/1 var(--hand);letter-spacing:0}
+:root[data-skin=scrap] .cover .k{display:inline-block;background:var(--red);color:#fff;opacity:1;font:700 12px/1 "Work Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;transform:rotate(-1.5deg);margin-bottom:6px}
+:root[data-skin=scrap] .cover .edbtn{border-radius:99px;border:1.5px solid rgba(255,255,255,.6)}
+:root[data-skin=scrap] .trip-body{margin-top:6px}
+/* today */
+:root[data-skin=scrap] .next{background:var(--card);color:var(--ink);border-radius:var(--r);border-left:4px double light-dark(#E7A0A8,#7A3A44);background-image:repeating-linear-gradient(transparent 0 31px,light-dark(#E3EAF2,#33302A) 31px 32px);transform:rotate(.5deg);margin-top:8px}
+:root[data-skin=scrap] .next .k{display:inline-block;background:var(--red);color:#fff;opacity:1;font:700 12px/1 "Work Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;transform:rotate(-1.5deg)}
+:root[data-skin=scrap] .next .t{font:700 30px/1.05 var(--hand);letter-spacing:0;margin-top:6px}
+:root[data-skin=scrap] .next .cd{font:700 40px/1 var(--hand);color:var(--red);letter-spacing:0}
+:root[data-skin=scrap] .next .m{opacity:1;color:var(--mute)}
+:root[data-skin=scrap] .next .acts .btn,:root[data-skin=scrap] .next .acts button{background:var(--card);border-color:var(--ink);color:var(--ink)}
+:root[data-skin=scrap] .stat b{font:700 36px/1 var(--hand);color:var(--red)}
+:root[data-skin=scrap] .stat div:nth-child(2) b{color:var(--brand)}:root[data-skin=scrap] .stat div:nth-child(3) b{color:var(--ok)}
+/* plan */
+:root[data-skin=scrap] .tl .tm{color:var(--red)}
+:root[data-skin=scrap] .ev::before{background:var(--red)}
+:root[data-skin=scrap] .ev.now{box-shadow:0 0 0 2px var(--red),var(--sh)}
+:root[data-skin=scrap] details.dayx>summary .dt b,:root[data-skin=scrap] .dayh b{font:700 24px/1 var(--hand);letter-spacing:0}
+:root[data-skin=scrap] details.dayx[open]>summary{box-shadow:0 0 0 2px var(--ink),var(--sh)}
+:root[data-skin=scrap] .tix{border:0;border-radius:var(--r);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+:root[data-skin=scrap] .tix .bt{border-top-color:var(--line)}
+:root[data-skin=scrap] .tix .mid{color:var(--red)}:root[data-skin=scrap] .tix .mid i{background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 10px)}
+:root[data-skin=scrap] .conf{border:1.5px dashed var(--ink);background:var(--card)}
+/* packing */
+:root[data-skin=scrap] .pack input[type=checkbox],:root[data-skin=scrap] .tdr input[type=checkbox]{accent-color:var(--red)}
+:root[data-skin=scrap] .step.done .dot{background:var(--red);border-color:var(--red)}
+/* bottom tab bar: a paper strip with handwritten labels */
+:root[data-skin=scrap] nav.tabs{left:0;right:0;transform:none;bottom:0;width:100%;border-radius:0;border:0;border-top:2px solid var(--ink);background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;padding:2px 4px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(60,40,10,.1)}
+:root[data-skin=scrap] nav.tabs button{border:0;font:700 21px/1 var(--hand);color:var(--ink);min-height:56px;border-radius:0;background:none;box-shadow:none}
+:root[data-skin=scrap] nav.tabs svg{width:20px;height:20px;opacity:.75}
+:root[data-skin=scrap] nav.tabs button[aria-current=true]{color:var(--red);background:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+:root[data-skin=scrap] nav.tabs button[aria-current=true] svg{opacity:1}
+:root[data-skin=scrap] body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* dialogs and new-trip wizard */
+:root[data-skin=scrap] dialog{border-radius:6px;background:var(--card);border:2px solid var(--ink)}
+:root[data-skin=scrap] dialog h2{font-size:34px}
+:root[data-skin=scrap] .steps i{border-radius:2px}:root[data-skin=scrap] .steps i.on{background:var(--red)}
+:root[data-skin=scrap] .types label{background:var(--soft);color:light-dark(var(--g1),var(--g2));border:2px solid var(--line);border-radius:4px;font:700 25px/1 var(--hand);padding:14px 12px 14px;min-height:84px}
+:root[data-skin=scrap] .types label small{font:500 12px/1.3 "Work Sans",system-ui,sans-serif;color:var(--mute);opacity:1;margin-top:4px}
+:root[data-skin=scrap] .types label svg{display:none}
+:root[data-skin=scrap] .types input:checked+label{border-color:var(--ink);background:var(--card);box-shadow:3px 3px 0 var(--ink);transform:rotate(-1deg)}
+:root[data-skin=scrap] .types.compact label{font-size:20px}
+:root[data-skin=scrap] .av{background:var(--card);color:var(--red);border:2px solid currentColor;font:700 22px/1 var(--hand)}
+:root[data-skin=scrap] .av.big{font-size:30px}
+:root[data-skin=scrap] .toast{border-radius:6px}
+:root[data-skin=scrap] .warn{border-radius:6px;border-width:2px}
+:root[data-skin=scrap] .a2hs{border:2px dashed var(--red)}
+:root[data-skin=scrap] .doc{border:0;background:var(--card);box-shadow:var(--sh);border-radius:var(--r)}
+:root[data-skin=scrap] .acl{border:2px solid var(--ink);border-radius:8px}
+@media(prefers-reduced-motion:no-preference){:root[data-skin=scrap] .card,:root[data-skin=scrap] .ev,:root[data-skin=scrap] .list{animation:none}}
 html.big #app,html.big #dlg{zoom:1.14}
 .print-only{display:none}
 @media(prefers-reduced-motion:no-preference){.card,.ev,.feat,.list{animation:rise .3s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
@@ -481,7 +590,8 @@ function normTrip(t){if(t.sample&&t.notes)t.notes=t.notes.replace(/Delete it fro
 function migrate(s){s.loyalty=s.loyalty||[];s.theme=s.theme||'light';s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
-const applyTheme=()=>{const m=S.theme;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#0a0d13':'#0b2a5b';document.documentElement.classList.toggle('big',!!S.big)};applyTheme();
+const SKINS={scrap:{name:'Scrapbook',bar:['#E6D6B8','#1E1A15']},ocean:{name:'Ocean (original)',bar:['#0b2a5b','#0a0d13']}};
+const applyTheme=()=>{const m=S.theme;const sk=SKINS[S.skin]?S.skin:'scrap';document.documentElement.dataset.skin=sk;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=SKINS[sk].bar[dk?1:0];document.documentElement.classList.toggle('big',!!S.big)};applyTheme();
 
 function sample(){
  const t=new Date();const add=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -735,7 +845,7 @@ function render(){
   app.innerHTML=personScreen(p);
  }else if(view.screen==='more'){
   bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Settings','');
-  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Match phone']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
+  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Style</h2><div class="seg" role="group" aria-label="Style">${Object.entries(SKINS).map(([k,v])=>`<button data-skin-set="${k}" aria-pressed="${(SKINS[S.skin]?S.skin:'scrap')===k}">${v.name}</button>`).join('')}</div><h2>Light or dark</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Match phone']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
   <form id="addL" class="card noprint"><b>Add a number</b><div class="grid2"><div><label for="lProg">Program</label><input id="lProg" placeholder="Airline, hotel, Global Entry" required></div><div><label for="lNum">Number</label><input id="lNum" required autocomplete="off"></div></div><label for="lWho">Whose</label><input id="lWho" placeholder="Optional"><div class="acts"><button class="pri">Add</button></div></form>
   <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this phone and work without signal. To share, export a file and send it; the other person taps Import file on their phone.</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><label class="chk"><input type="checkbox" id="expProf">Include traveler profiles (full passport and license numbers). Only tick this for your own backup, never for a file you share.</label><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div></div>`;
  }else{
@@ -1125,6 +1235,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.unskip){t.skip={...t.skip,[el.dataset.unskip]:false};save();render()}
  else if(el.dataset.checkin){const b=t.bookings.find(x=>x.id===el.dataset.checkin);if(b){b.checkedIn=!b.checkedIn;save();render()}}
  else if(el.id==='dayAll'){const ds=itinerary(t).map(([d])=>d);const any=ds.some(d=>!dayOpen(t,d));ds.forEach(d=>OPEN.set(t.id+'|'+d,any));render()}
+ else if(el.dataset.skinSet){S.skin=el.dataset.skinSet;save();applyTheme();render()}
  else if(el.dataset.themeSet){S.theme=el.dataset.themeSet;save();applyTheme();render()}
  else if(el.id==='uncheck'){t.packing.forEach(p=>p.done=false);save();render()}
  else if(el.id==='icsTrip'){const bs=[...t.bookings.filter(b=>b.start&&b.status!=='cancelled'),...todoEvents(t)];if(!bs.length){toast('Add booking dates first');return}t.calSent=new Date().toISOString();save();render();calExport(slug(t.name)+'.ics',icsFor(bs,t),bs.length)}
