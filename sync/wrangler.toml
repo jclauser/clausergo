@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "clausergo-trips"
-database_id = "set-when-deploying"
+database_id = "7dd78a6a-b5a5-40d4-80a7-af1e35cec13f"

@@ -610,7 +610,7 @@ html.big #app,html.big #dlg{zoom:1.14}
 {
 const KEY='tripfolio.v1';
 // Address of the trip storage service (sync/worker.js). Not a secret. Empty = private trip links are hidden.
-const SYNC_URL='';
+const SYNC_URL='https://clausergo-sync.jeffclauser.workers.dev';
 const TYPES={cruise:'Cruise',resort:'Resort',themepark:'Theme park',city:'City & sightseeing',hiking:'Hiking',roadtrip:'Road trip',other:'Other'};
 const KINDS={flight:'Flight',hotel:'Hotel',dining:'Dining',car:'Rental car',parking:'Parking',train:'Train',cruise:'Cruise',tour:'Tour or activity',other:'Other'};
 const ICON={
@@ -1922,7 +1922,7 @@ async function linkTrip(id){const s=TripSync.newSecret(),t=S.trips.find(x=>x.id=
  delete S.trips.find(x=>x.id===id).sample;S.sync[id]={s,rev,base:doc,mt:{},loc:{}};SYNC.at.set(id,Date.now());save();return s}
 const syncErr=e=>e.code==='offline'?'No connection. Try again when you have signal.':(SYNC_ST[e.code]||SYNC_ST.busy)+'.';
 function shareDlg(){const t=trip();if(!t||!SYNC_URL)return;const d=document.getElementById('dlg'),l=S.sync[t.id],off=l?.st==='ended',url=l?linkOf(l.s):'';
- d.innerHTML=`<form method="dialog" id="shf"><h2 style="margin-top:0">${l&&!off?'Private trip link':'Share this trip'}</h2>
+ d.innerHTML=`<form method="dialog" id="lnkf"><h2 style="margin-top:0">${l&&!off?'Private trip link':'Share this trip'}</h2>
  ${off?'<div class="warn">This trip\'s link was turned off. The trip is still on this device, but it no longer syncs.</div>':''}
  ${l&&!off?`<p style="margin-top:0">Open this link on your other devices, or send it to people you travel with. Changes show up on all of them.</p>
  <input id="shUrl" readonly value="${esc(url)}" aria-label="Private link"><div class="acts">${navigator.share?'<button type="button" class="pri" data-sh="send">Send link</button><button type="button" data-sh="copy">Copy</button>':'<button type="button" class="pri" data-sh="copy">Copy link</button>'}</div>
@@ -1936,10 +1936,10 @@ function shareDlg(){const t=trip();if(!t||!SYNC_URL)return;const d=document.getE
  <div class="acts"><button type="button" class="pri" data-sh="make">Create private link</button></div>`}
  <div class="acts"><span class="sp"></span><button value="close">Done</button></div></form>`;
  if(!d.open)d.showModal();const id=t.id;
- d.querySelector('#shf').onclick=async e=>{const b=e.target.closest('[data-sh]'),a=b?.dataset.sh;if(!a)return;
+ d.querySelector('#lnkf').onclick=async e=>{const b=e.target.closest('[data-sh]'),a=b?.dataset.sh;if(!a)return;
   if(a==='copy'){try{await navigator.clipboard.writeText(url);b.textContent='✓ Copied'}catch(_){d.querySelector('#shUrl').select();toast('Press and hold the link to copy it')}return}
   if(a==='send'){navigator.share({title:t.name,text:'Our trip in ClauserGo: '+t.name,url}).catch(()=>{});return}
-  const again=()=>{render();shareDlg()};const go=async f=>{b.disabled=true;try{await f();if(d.open&&d.querySelector('#shf'))again();else render()}catch(x){b.disabled=false;toast(syncErr(x))}};
+  const again=()=>{render();shareDlg()};const go=async f=>{b.disabled=true;try{await f();if(d.open&&d.querySelector('#lnkf'))again();else render()}catch(x){b.disabled=false;toast(syncErr(x))}};
   if(a==='make')return go(async()=>{delete S.sync[id];await linkTrip(id)});
   const unlink=()=>{freshen();delete S.sync[id];save()};const old=l.s;
   // Ending a link that has already ended is fine.
