@@ -1863,13 +1863,13 @@ function importData(txt){
  save();render();toast(`Imported: ${added} new, ${updated} updated`+(kept?`, ${kept} skipped because a private link keeps ${kept===1?'it':'them'} up to date`:'')+(np?`, ${np} traveler profile${np===1?'':'s'}`:''))}
 
 // ---- Private trip links ----
-// S.sync[tripId] = {s: link secret, tid: the trip's id on the device that made the link, rev, base: the trip as last synced, mt: when each detail changed, loc: details changed here since, at, st}.
+// S.sync[tripId] = {s: link secret, tid: the trip's id on the device that made the link, rev, base: the trip as last synced, mt: when each detail changed, loc: details changed here since, st: why it isn't syncing}.
 // It lives inside S so a trip and its base are always saved together. The merge rules are in sync.js.
 // Never synced: photos and PDFs, traveler profiles, loyalty numbers, and whether the trip is in this device's calendar.
 const syncDoc=t=>{const c=cleanTrip(t);delete c.id;return c};
 const sameDoc=(a,b)=>TripSync.plain(a)===TripSync.plain(b);
 const linkOf=s=>location.origin+location.pathname+'#t='+s;
-const SYNC={run:new Map(),again:new Set(),timer:0,fails:0};
+const SYNC={run:new Map(),again:new Set(),at:new Map(),timer:0,fails:0};
 const linkedTrip=id=>S.sync[id]&&S.trips.find(t=>t.id===id);
 const syncDirty=(t,l)=>!sameDoc(syncDoc(t),l.base);
 function syncStamp(){for(const id in S.sync){const t=linkedTrip(id);if(!t)continue;const l=S.sync[id];l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc)}}
@@ -1884,7 +1884,7 @@ function dropUndo(){UNDO=null;document.querySelectorAll('.toast.undo').forEach(x
 const SYNC_ST={offline:'Waiting for signal',busy:'Trip storage isn\'t answering. We\'ll keep trying',big:'This trip is too big to sync. Shorten long notes',full:'Trip storage is full or busy. Try again tomorrow',bad:'The stored copy can\'t be read',old:'Update the app to keep syncing: close it and open it again'};
 function syncLabel(t){const l=S.sync[t.id];if(!l)return'Share';if(l.st==='ended')return'! Link is off';if(l.st&&l.st!=='offline')return'! Not syncing';return syncDirty(t,l)?(l.st==='offline'?'Waiting for signal':'Syncing…'):'✓ Synced'}
 function syncShow(){const t=view.screen==='trip'&&trip();if(!t)return;for(const el of document.querySelectorAll('[data-syncst]'))el.textContent=syncLabel(t);const n=document.getElementById('syncNote');if(n)n.textContent=syncNote(t)}
-function syncNote(t){const l=S.sync[t.id];if(!l)return'';if(l.st)return(SYNC_ST[l.st]||SYNC_ST.busy)+'.'+(syncDirty(t,l)?' Your changes are saved on this device.':'');if(syncDirty(t,l))return'Sending your changes…';return'Up to date. Last checked '+new Date(l.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.'}
+function syncNote(t){const l=S.sync[t.id];if(!l)return'';if(l.st)return(SYNC_ST[l.st]||SYNC_ST.busy)+'.'+(syncDirty(t,l)?' Your changes are saved on this device.':'');if(syncDirty(t,l))return'Sending your changes…';const at=SYNC.at.get(t.id);if(!at)return'Checking for changes…';return'Up to date. Last checked '+new Date(at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.'}
 function syncTrip(id){if(!SYNC_URL)return Promise.resolve();if(SYNC.run.has(id)){SYNC.again.add(id);return SYNC.run.get(id)}
  const p=syncOnce(id).catch(e=>{const l=S.sync[id];if(e.code!=='wait'){SYNC.fails++;if(l&&l.st!==(e.code||'busy')){l.st=e.code||'busy';store()}}if(!e.code)console.error(e)}).finally(()=>{SYNC.run.delete(id);syncShow();if(SYNC.again.delete(id))syncTrip(id)});
  SYNC.run.set(id,p);return p}
@@ -1903,15 +1903,15 @@ async function syncOnce(id){
    const m=TripSync.merge(l.base,before,got.trip,Object.fromEntries(Object.entries(l.loc).map(([k,v])=>[k,v[1]])),got.mt);
    l.base=got.trip;l.mt=m.mt;l.rev=r.rev;const next=syncDoc({...m.doc,id});
    if(!sameDoc(next,before)){Object.assign(t,next);normTrip(t);dropUndo()}
-   l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc);l.at=Date.now();delete l.st;store();
+   l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc);SYNC.at.set(id,Date.now());delete l.st;store();
    if(!sameDoc(next,before)&&!syncBusy()){const y=scrollY;render();scrollTo(0,y);if(view.trip===id)toast('Updated from another device')}}
-  const doc=syncDoc(t);if(sameDoc(doc,l.base)&&!(r&&r.rev===l.rev&&asked>l.rev)){l.at=Date.now();delete l.st;SYNC.fails=0;store();return}
+  const doc=syncDoc(t);if(sameDoc(doc,l.base)&&!(r&&r.rev===l.rev&&asked>l.rev)){SYNC.at.set(id,Date.now());SYNC.fails=0;if(l.st){delete l.st;store()}return} // no save when nothing changed: another tab may be saving right now
   const mt={...l.mt};for(const k in l.loc)mt[k]=l.loc[k][1];const sent=l.rev;let rev;
   try{rev=await TripSync.put(SYNC_URL,s,sent,{f:TripSync.FORMAT,tid:l.tid||id,trip:doc,mt})}catch(e){if(e.code==='changed')continue;throw e}
   // Storage now holds doc. If another tab moved this trip on meanwhile, the next check sorts it out.
   if(!freshen())wait();
   l=S.sync[id];t=linkedTrip(id);if(!l||!t||l.s!==s)return;if(l.rev!==sent)continue;
-  l.base=doc;l.rev=rev;l.mt=mt;l.loc=TripSync.stamp(doc,syncDoc(t),l.loc);l.at=Date.now();delete l.st;SYNC.fails=0;store();
+  l.base=doc;l.rev=rev;l.mt=mt;l.loc=TripSync.stamp(doc,syncDoc(t),l.loc);SYNC.at.set(id,Date.now());delete l.st;SYNC.fails=0;store();
   if(!syncDirty(t,l))return}
  wait()}
 // What came from storage was written by anyone with the link, so it gets the same checks as an imported file.
@@ -1919,7 +1919,7 @@ function readShared(d){const now=Date.now(),mt={};for(const [k,v] of Object.entr
  if(!d.trip||typeof d.trip!=='object'||!d.trip.name)throw Object.assign(new Error('bad'),{code:'bad'});return{trip:syncDoc({...d.trip,id:'x'}),mt,tid:/^[\w-]{1,40}$/.test(d.tid)?d.tid:''}}
 async function linkTrip(id){const s=TripSync.newSecret(),t=S.trips.find(x=>x.id===id);const doc=syncDoc(t);
  const rev=await TripSync.put(SYNC_URL,s,0,{f:TripSync.FORMAT,tid:id,trip:doc,mt:{}});freshen();if(!S.trips.some(x=>x.id===id))return '';
- delete S.trips.find(x=>x.id===id).sample;S.sync[id]={s,rev,base:doc,mt:{},loc:{},at:Date.now()};save();return s}
+ delete S.trips.find(x=>x.id===id).sample;S.sync[id]={s,rev,base:doc,mt:{},loc:{}};SYNC.at.set(id,Date.now());save();return s}
 const syncErr=e=>e.code==='offline'?'No connection. Try again when you have signal.':(SYNC_ST[e.code]||SYNC_ST.busy)+'.';
 function shareDlg(){const t=trip();if(!t||!SYNC_URL)return;const d=document.getElementById('dlg'),l=S.sync[t.id],off=l?.st==='ended',url=l?linkOf(l.s):'';
  d.innerHTML=`<form method="dialog" id="shf"><h2 style="margin-top:0">${l&&!off?'Private trip link':'Share this trip'}</h2>
@@ -1966,7 +1966,7 @@ async function joinTrip(s){const d=document.getElementById('dlg');const openIt=i
  <div class="acts"><button value="cancel">Not now</button><span class="sp"></span>${here?'<button value="swap">Replace mine</button><button class="pri" value="add">Keep both</button>':'<button class="pri" value="add">Add trip</button>'}</div>`);
  d.querySelector('#jt').onsubmit=e=>{const a=e.submitter?.value;if(a!=='add'&&a!=='swap')return;setTimeout(()=>{freshen();const cur=got.tid&&S.trips.find(x=>x.id===got.tid);let id;
   if(a==='swap'&&cur){id=cur.id;Object.assign(cur,t);delete cur.sample}else{id=cur||!got.tid?uid():got.tid;S.trips.push(normTrip({...structuredClone(t),id}))}
-  dropUndo();S.sync[id]={s,tid:got.tid,rev:r.rev,base:t,mt:got.mt,loc:{},at:Date.now()};save();openIt(id);toast('Trip added. It will stay in sync.')},0)}}
+  dropUndo();S.sync[id]={s,tid:got.tid,rev:r.rev,base:t,mt:got.mt,loc:{}};SYNC.at.set(id,Date.now());save();openIt(id);toast('Trip added. It will stay in sync.')},0)}}
 function joinFromUrl(){const s=TripSync.secretIn(location.hash);if(!s)return;history.replaceState(null,'',location.pathname+location.search);const d=document.getElementById('dlg');if(d.open)d.close();if(SYNC_URL)joinTrip(s);else toast('Trip links aren\'t available yet')}
 // Check when the app opens or comes back, when signal returns, and every 30 seconds while it's on screen (less often if storage isn't answering).
 function syncStart(){joinFromUrl();addEventListener('hashchange',joinFromUrl);if(!SYNC_URL)return;syncAll();
