@@ -74,3 +74,10 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 - **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.
 - **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`. Compare place names with `placeKey()`, never raw text, so St./Saint, Ft./Fort, Mt./Mount, hyphens and apostrophes all match.
 - **Dates:** any start and end pair should use `linkDates(start, end)`, so the end calendar opens at the start date.
+
+## Itinerary tab (`plan` in the code)
+
+- Two views, saved in `S.planView`: Summary (default, `agenda()`) and Details (`'det'`, `dayFold()`). To change the default, change the `S.planView==='det'` test in `tripTab()`.
+- Summary shows one row per item (`agRow()`), wrapped and never cut off. It leaves out cancelled bookings, meals with nothing planned, booking notes and dining ideas not pinned to that day. Tapping a booking opens `bookPeek()`; tapping a day header opens that day in Details.
+- To-dos sit on their due date. Ones due outside the listed days go under "Before the trip" or "After the trip" (`looseTodos()`).
+- Any idea can have a day (`x.day`). Ideas with a meal show under that meal; the rest come from `pinnedIdeas()`. Ideas are always tagged "Idea", so they never look booked.
