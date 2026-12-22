@@ -55,3 +55,12 @@ ClauserGo has three looks ("skins"). The look is picked in **Settings › Style*
 2. Add `KEY:{name,bar:[light,dark]}` to `SKINS`. The optional `trip:[light,dark]` sets the status-bar colour on trip screens.
 3. Bump `CACHE` in `sw.js`, and add any new font file to its `FILES`.
 4. To change the default look, change the `'scrap'` fallback in `applyTheme()` and in the Settings Style picker.
+
+## Country facts (`country-facts.json`)
+
+Shown in the Guide tab for international trips. `help` = State Department page name (`s`), emergency numbers (`e`), embassy city and phones (`c`, `p`, after-hours `a`).
+
+- **Emergency numbers:** list one only if the country's travel.state.gov page and Google's libphonenumber `ShortNumberMetadata.xml` agree. If they don't, leave it out; the app then tells people to check the official page.
+- **Embassy phones:** from the same travel.state.gov pages. Update `checked` when you re-check them.
+- **Entry rules:** never store them, only link.
+- **Plugs:** worldstandards.eu and worldpopulationreview.com. **Driving side:** worldstandards.eu. **Currencies:** Unicode CLDR.

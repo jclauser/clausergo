@@ -322,6 +322,9 @@ details.addpk>summary{cursor:pointer;list-style:none;color:var(--brand)}details.
 .phf{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 84px;gap:6px}
 .phf .phn{grid-column:1/-1;overflow-wrap:anywhere}.phf .phn:empty{display:none}
 @media(max-width:480px){.phf{grid-template-columns:minmax(0,1fr) 84px}.phf select{grid-column:1/-1}}
+.gsec.cf .gb{white-space:normal}
+.cfr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);white-space:normal}.cfr:first-child{border-top:0;padding-top:2px}
+.cfe b{font-size:20px;margin-right:4px}.cfp{display:flex;align-items:center;gap:10px;margin-top:4px}.cfp>span:first-child{flex:1;font-weight:600}
 .addc{display:grid;gap:6px}.addc button{justify-self:start}
 .swt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
 .swt .sp{min-width:0}.swt b{display:block;font-size:17px}.swt .small{display:block;font-weight:400;margin-top:2px}
@@ -786,7 +789,7 @@ const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'applicatio
 // ---- State ----
 let S=load();
 function load(){let s=null;try{const r=localStorage.getItem(KEY);if(r)s=JSON.parse(r)}catch(e){}if(!s)s={v:1,trips:[sample()]};return migrate(s)}
-function normTrip(t){if(t.sample&&t.notes)t.notes=t.notes.replace(/Delete it from (More|Trip info)\./,'Delete it from the Guide tab.');if(t.type==='international'){t.type='city';t.abroad=true}t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
+function normTrip(t){if(t.sample&&t.notes)t.notes=t.notes.replace(/Delete it from (More|Trip info)\./,'Delete it from the Guide tab.');if(t.type==='international'){t.type='city';t.abroad=true}t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.intl={add:[],hide:[],...t.intl};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
 function migrate(s){s.loyalty=s.loyalty||[];if(!s.themeV2){if(s.theme!=='dark')s.theme='auto';s.themeV2=1}s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
@@ -1102,7 +1105,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
  }
  const tripDocs=DOCS.filter(d=>d.owner==='trip:'+t.id).length;const sorted=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  return moreSeg+`<div class="card"><div class="row"><span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[t.type]||ICON.other}</svg></span><span class="sp"><b>${esc(t.name)}</b><br><span class="small">${esc([TYPES[t.type],t.dest].filter(Boolean).join(' · '))}</span></span></div>${t.travelers.length?`<div class="who" style="margin-top:10px">${t.travelers.map(w=>`<button data-personname="${esc(w)}" aria-label="${esc(w)}'s traveler profile">${esc(w)} ›</button>`).join('')}</div><div class="small" style="margin-top:4px">Tap a name for passport, IDs and emergency contacts.</div>`:''}${t.notes?`<p style="white-space:pre-wrap;margin-bottom:0">${esc(t.notes)}</p>`:''}<div class="acts"><button id="dupTrip">Duplicate trip</button><button data-docs="trip:${esc(t.id)}">Trip documents${tripDocs?' · '+tripDocs:''}</button></div></div>
-  ${staysCard(t)}${guideCard(t)}
+  ${staysCard(t)}${countryCard(t)}${guideCard(t)}
   <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(phoneTxt(c.phone,c.ext))}</span></span>${callBtn(c.phone,'sm',c.ext)}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
   <form id="addC" class="addc noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" aria-label="Contact name">${phoneField('cPhone','','',{likely:countriesIn(t.dest),hint:t.abroad})}<button>Add contact</button></form>
   <h3>Loyalty and memberships</h3>${loyaltyList(true)}<div class="acts noprint"><button id="addLoy">+ Add a number</button></div>
@@ -1206,6 +1209,48 @@ function personForm(id,name){if(P.locked){toast('Profiles are locked');return}co
    ec:[...d.querySelectorAll('.ecrow')].map(r=>{const [a,b]=[...r.querySelectorAll('input')].map(i=>i.value.trim());return{name:a,rel:b,...readPhone(r.querySelector('[data-phf]'))}}).filter(c=>c.name||c.phone)});
   if(isNew)P.people.push(x);else if(old!==nm)renameTraveler(old,nm);saveProfiles();
   if(isNew){view={screen:'person',pid:x.id,back:view.screen==='person'?view.back:{...view}}}render();scrollTo(0,0);toast(isNew?'Profile saved':'Saved')}}
+// ---- Country facts (Guide tab, international trips) ----
+// country-facts.json: emergency numbers are listed only where the State Department page and Google's phone data agree. See DESIGN.md before editing.
+let FACTS=null;fetch('country-facts.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.help){FACTS=j;if(view.screen==='trip'&&view.tab==='info'&&!document.getElementById('dlg').open)render()}}).catch(()=>{});
+const aptISO=c=>{const a=APT?.find(x=>x.c===String(c||'').trim().toUpperCase());return a?CNAMES[normC(a.k)]||'':''};
+// Named in the destination or on a stay, car or tour; failing that, where the flights land.
+function tripCountries(t){let l=[...countriesIn(t.dest),...t.bookings.filter(b=>b.status!=='cancelled').flatMap(b=>countriesIn(b.city))];const away=()=>l.some(i=>!HOME_ISO.has(i));
+ if(!away()){const c=cityISO(t.dest);if(c)l.push(c)}
+ if(!away())l.push(...t.bookings.filter(b=>b.kind==='flight'&&b.status!=='cancelled').map(b=>routeOf(b)?.[1]).map(aptISO));
+ const x=t.intl;return[...new Set([...l,...x.add])].filter(i=>i&&CC[i]&&!HOME_ISO.has(i)&&!x.hide.includes(i))}
+// Hours between home (where the first flight leaves from, else this device) and the country, on the trip's first day.
+function timeDiff(iso,t){if(!APT||!ZONES)return'';const fl=t.bookings.filter(b=>b.kind==='flight'&&b.status!=='cancelled'&&hasT(b.start)&&routeOf(b)).sort((a,b)=>a.start<b.start?-1:1);
+ const home=(fl.length&&aptZone(routeOf(fl[0])[0]))||Intl.DateTimeFormat().resolvedOptions().timeZone;const at=(t.start?parseLocal(t.start):new Date()).getTime()+432e5;
+ const land=fl.map(b=>routeOf(b)[1]).filter(c=>aptISO(c)===iso).map(aptZone).filter(Boolean);
+ const zs=land.length?land:APT.filter(a=>CNAMES[normC(a.k)]===iso).map(a=>aptZone(a.c)).filter(Boolean);if(!zs.length||!home)return'';
+ const ds=[...new Set(zs.map(z=>offAt(z,at)-offAt(home,at)))].sort((a,b)=>a-b);const hr=m=>{const h=Math.abs(m)/60;return(h%1?h.toFixed(h*2%1?2:1):h)+' hour'+(h===1?'':'s')};const hn=home.split('/').pop().replace(/_/g,' ');
+ const one=m=>m===0?'the same time as':hr(m)+(m>0?' ahead of':' behind');
+ if(ds.length>1){const w=m=>m===0?'the same time':hr(m)+(m>0?' ahead':' behind');return'Depends on the region: '+w(ds[0])+' to '+w(ds[ds.length-1])+', compared with '+hn}
+ // Clocks change on different dates in different countries, so the gap can shift during a trip.
+ const at2=parseLocal(t.end||t.start||todayStr()).getTime()+432e5,d2=t.start?offAt(zs[0],at2)-offAt(home,at2):ds[0];
+ return one(ds[0]).replace(/^./,c=>c.toUpperCase())+' '+hn+(d2!==ds[0]?', then '+one(d2)+' '+hn+' by the end of the trip because the clocks change':'')}
+const curName=c=>{if(c==='XCG')return'Caribbean guilder';try{return new Intl.DisplayNames(['en'],{type:'currency'}).of(c)}catch(e){return c}};
+const STATE='https://travel.state.gov/en/international-travel/travel-advisories';
+function countryBody(i,t){const h=FACTS.help[i]||{},pl=FACTS.plug[i],cu=(FACTS.cur[i]||[]).filter(c=>c!=='USD'),usd=(FACTS.cur[i]||[]).includes('USD');const row=(k,v)=>v?`<div class="cfr"><span class="small">${k}</span><div>${v}</div></div>`:'';
+ const em=h.e||[],lab=em.map(x=>x[0]).join(' '),gap=!/emergenc/i.test(lab)&&!(/police/i.test(lab)&&/ambulance|medical/i.test(lab));
+ const emH=em.map(([k,n])=>`<div class="cfe"><b>${esc(n)}</b> ${esc(k)}</div>`).join('')+(gap?`<div class="small">${em.length?'For anything else, check':'We couldn\'t confirm these numbers. Check'} the State Department page below before you go, and save them under Key contacts.</div>`:'');
+ const v=pl?pl[1]:'',ab=pl&&/[AB]/.test(pl[0]),hi=/2[0-9]{2}/.test(v);
+ const plH=pl?`${ab&&!hi?'Same plugs as home':ab?'Some outlets take US plugs, but bring an adapter':'Bring an adapter'}: type ${pl[0].split('').join(', ')}, ${v} volts.${hi?'<div class="small">Phone and laptop chargers usually work (look for "100-240V"). A US hair dryer or curling iron usually won\'t.</div>':ab?'<div class="small">Older outlets may not take three-prong plugs.</div>':''}`:'';
+ const L=FACTS.left.includes(i);
+ return `${row('Emergency',emH)}${row('US embassy',h.p?`${esc(h.c)}<div class="cfp"><span>${esc(h.p)}</span>${callBtn(h.p,'sm')}</div>${h.a?`<div class="cfp"><span>${esc(h.a)}<br><span class="small">Emergencies after hours</span></span>${callBtn(h.a,'sm')}</div>`:''}`:'')}
+ ${row('Money',[...cu,...(usd?['USD']:[])].map(c=>`${esc(curName(c))} (${esc(c)})`).join(' and ')+(cu[0]?` <a href="https://www.google.com/search?q=${encodeURIComponent('1 USD to '+cu[0])}" target="_blank" rel="noopener">Today's rate</a>`:''))}
+ ${row('Time',esc(timeDiff(i,t))+(t.type==='cruise'&&timeDiff(i,t)?'<div class="small">Ships can keep their own time. Go by the ship\'s clock.</div>':''))}${row('Plugs',plH)}${row('Driving',L?'<b>On the left</b>, the opposite of home. Look right first when you cross a street.':'On the right, same as home.')}
+ ${row('Entry rules',`<a href="${h.s?STATE+'/'+h.s+'.html':STATE+'.html'}" target="_blank" rel="noopener">${esc(h.s?ccName(i)+' on travel.state.gov':'Find it on travel.state.gov')}</a><div class="small">Passport, visa and safety rules change, so check the live page.</div>`)}`}
+function countryCard(t){if(!t.abroad||!FACTS)return'';if(!APT)loadApt().then(a=>{if(a&&view.tab==='info'&&!document.getElementById('dlg').open)render()});
+ const l=tripCountries(t);if(!l.length&&!CITY&&t.dest)loadCity().then(c=>{if(c&&view.tab==='info'&&!document.getElementById('dlg').open)render()});
+ const all=Object.keys(CC).filter(i=>!HOME_ISO.has(i)&&!l.includes(i)).sort((a,b)=>ccName(a).localeCompare(ccName(b)));
+ return `<h3>Country facts</h3>${l.map((i,n)=>`<details class="gsec cf" data-cf="${i}" ${(OPEN.has('cf'+t.id+i)?OPEN.get('cf'+t.id+i):l.length===1)?'open':''}><summary><span class="sp">${esc(ccName(i))}</span><button class="link noprint" style="min-height:32px;font-size:14px" data-cfhide="${i}">Remove</button><span class="chev">›</span></summary><div class="gb">${countryBody(i,t)}</div></details>`).join('')}
+ <div class="card noprint"><label for="cfAdd" style="margin-top:0">${l.length?'Going somewhere else too?':'Add the countries you\'ll visit'}</label><select id="cfAdd" autocomplete="trip-place"><option value="">Add a country${t.type==='cruise'?' or port stop':''}</option>${all.map(i=>`<option value="${i}">${esc(ccName(i))}</option>`).join('')}</select></div>
+ ${l.length?`<div class="card small"><b>Can't reach the embassy?</b> Call the State Department: <div class="cfp"><span>+1 202 501 4444<br><span class="small">From outside the US and Canada</span></span>${callBtn('+1 202 501 4444','sm')}</div><div style="margin-top:8px">Embassy numbers are from travel.state.gov. Emergency numbers are shown only where a second source, Google's phone data, agrees. Checked ${esc(FACTS.checked)}. Ask your hotel or ship to confirm the emergency number when you arrive.</div></div>`:''}`}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.cf;if(k&&view.trip)OPEN.set('cf'+view.trip+k,e.target.open)},true);
+addEventListener('beforeprint',()=>document.querySelectorAll('details.cf').forEach(x=>x.open=true));
+document.addEventListener('change',e=>{if(e.target.id!=='cfAdd'||!e.target.value)return;const t=trip(),i=e.target.value;t.intl.hide=t.intl.hide.filter(x=>x!==i);if(!t.intl.add.includes(i))t.intl.add.push(i);OPEN.set('cf'+t.id+i,true);save();render()});
+
 // ---- Start planning wizard ----
 const intlSwitch=(id,on,sub)=>`<label class="swt"><span class="sp"><b>International trip</b><span class="small">${sub}</span></span><input type="checkbox" role="switch" id="${id}" ${on?'checked':''}></label>`;
 function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg');const W={step:1,type:'',name:'',dest:'',start:'',end:'',who:(S.lastTravelers||[]).join(', '),packs:new Set()};
@@ -1320,7 +1365,7 @@ function bookingForm(id,draft){
  <div id="tixd"><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
  ${t.travelers.length?`<label>Who's on this booking</label><div class="seg">${t.travelers.map(w=>`<label class="chk"><input type="checkbox" name="bwho" value="${esc(w)}" ${b.who.includes(w)?'checked':''}>${esc(w)}</label>`).join('')}</div>`:''}
  <div class="grid2" id="meetw"><div>${f('arrive','Arrive by','time')}</div><div>${f('meet','Meeting point')}</div></div>
- <div class="grid2"><div>${f('price','Cost','number','inputmode="decimal" step="0.01" min="0"')}</div><div><label for="b_cur">Currency</label><select id="b_cur">${[...new Set([b.cur||S.cur||'USD',...CUR])].map(c=>`<option ${c===(b.cur||S.cur||'USD')?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <div class="grid2"><div>${f('price','Cost','number','inputmode="decimal" step="0.01" min="0"')}</div><div><label for="b_cur">Currency</label><select id="b_cur">${[...new Set([b.cur||S.cur||'USD',...(t.abroad&&FACTS?tripCountries(t).flatMap(i=>FACTS.cur[i]||[]):[]),...CUR])].map(c=>`<option ${c===(b.cur||S.cur||'USD')?'selected':''}>${c}</option>`).join('')}</select></div></div>
  ${f('web','Website','text','inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off"')}
  <label for="b_notes">Notes (seats, cabin, pickup time)</label><textarea id="b_notes">${esc(b.notes)}</textarea>
  <label>Reminders</label><label class="chk" style="margin:0 0 6px"><input type="checkbox" id="b_auto" ${b.auto!==false?'checked':''}>Suggested reminders (check-in, leave for the airport, port time, car return)</label>
@@ -1395,6 +1440,7 @@ function importData(txt){
    ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done})),
    todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
    days:Object.fromEntries(Object.entries(t.days&&typeof t.days==='object'?t.days:{}).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,v])=>[k,Object.fromEntries(['breakfast','lunch','dinner','plan','log'].map(f=>[f,str(v?.[f])]))])),
+   intl:Object.fromEntries(['add','hide'].map(k=>[k,(Array.isArray(t.intl?.[k])?t.intl[k]:[]).filter(i=>CC[i])])),
    guide:(Array.isArray(t.guide)?t.guide:[]).map(g=>({id:str(g?.id||uid()),title:str(g?.title),body:str(g?.body)})),
    packing:(t.packing||[]).map(p=>({id:str(p.id||uid()),cat:str(p.cat||'Misc'),text:str(p.text),qty:Math.max(1,parseInt(p.qty)||1),who:str(p.who),done:!!p.done,guess:!!p.guess,todo:!!p.todo}))};
   normTrip(clean);const i=S.trips.findIndex(x=>x.id===clean.id);if(i>=0){S.trips[i]=clean;updated++}else{S.trips.push(clean);added++}}
@@ -1432,6 +1478,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.docs)docsDlg(el.dataset.docs);
  else if(el.dataset.pf!==undefined){PF.who=el.dataset.pf;render()}
  else if(el.dataset.hide!==undefined){PF.hide=!PF.hide;render()}
+ else if(el.dataset.cfhide){e.preventDefault();const i=el.dataset.cfhide,snap=JSON.stringify(S);t.intl.add=t.intl.add.filter(x=>x!==i);t.intl.hide.push(i);save();render();undoToast(ccName(i)+' removed',snap)}
  else if(el.dataset.addon==='@abroad')offerItems(t,missing(t,TEMPL.abroad),'Add international items?',()=>t.skip.abroad=1);
  else if(el.dataset.addon){const n=addItems(t,TEMPL.addons[el.dataset.addon]);save();render();toast(n?`Added ${n} item${n===1?'':'s'}`:'Already on your list')}
  else if(el.dataset.delp){undoToast('Removed',JSON.stringify(S));t.packing=t.packing.filter(p=>p.id!==el.dataset.delp);save();render()}
