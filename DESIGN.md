@@ -68,3 +68,9 @@ Shown in the Guide tab for international trips. `help` = State Department page n
 ## Flights with connections
 
 A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,term,gate,aterm,seats`). The booking's own `from`, `to`, `start`, `end` and `provider` are a summary made by `sumLegs()`; never edit them separately. Flights saved before this have no `legs` and are split only when edited (`legsFrom()`). Use `legsOf(b)` for one entry per flight, `calLegs(b)` for calendar events, `flightsOf(t)` for time zones. A return trip is its own booking.
+
+## Notes, places and linked dates
+
+- **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.
+- **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`.
+- **Dates:** any start and end pair should use `linkDates(start, end)`, so the end calendar opens at the start date.
