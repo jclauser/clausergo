@@ -1374,8 +1374,18 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='addL'){e.preventDefault();const g=id=>document.getElementById(id).value.trim();if(!g('lProg')||!g('lNum'))return;S.loyalty.push({id:uid(),program:g('lProg'),number:g('lNum'),who:g('lWho')});save();render()}
 });
 // Keep password managers (LastPass, 1Password, Bitwarden, Dashlane) from offering to fill trip fields.
-const noFill=()=>{for(const el of document.querySelectorAll('form:not([data-lpignore]),input:not([data-lpignore]),textarea:not([data-lpignore]),select:not([data-lpignore])')){if(el.type==='file'||el.type==='checkbox'||el.type==='radio')continue;el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','');el.setAttribute('data-bwignore','true');el.setAttribute('data-form-type','other');if(el.tagName!=='SELECT')el.setAttribute('autocomplete','off')}};
+// Chrome and Edge ignore autocomplete="off" on address-type fields and fill the user's HOME address; they do respect a value they don't recognize.
+const ADDRISH=/_(phone|address|city|dest)$|^c(Name|Phone)$/;
+const noFill=()=>{for(const el of document.querySelectorAll('form:not([data-lpignore]),input:not([data-lpignore]),textarea:not([data-lpignore]),select:not([data-lpignore])')){if(el.type==='file'||el.type==='checkbox'||el.type==='radio')continue;el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','');el.setAttribute('data-bwignore','true');el.setAttribute('data-form-type','other');if(el.tagName!=='SELECT')el.setAttribute('autocomplete',ADDRISH.test(el.id)?'trip-place':'off')}};
 new MutationObserver(noFill).observe(document.documentElement,{childList:true,subtree:true});noFill();
+// Second guard: picking one autofill suggestion can also fill other fields. Keep only the field being edited; put the rest back.
+const KEPT=new WeakMap(),isText=el=>el.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea');
+const autofilled=el=>{try{return el.matches(':autofill')}catch(e){try{return el.matches(':-webkit-autofill')}catch(e2){return false}}};
+const keepAll=()=>document.querySelectorAll('input,textarea').forEach(el=>{if(isText(el))KEPT.set(el,el.value)});
+document.addEventListener('focusin',keepAll);
+document.addEventListener('input',e=>{const el=e.target;if(!isText(el))return;
+ if(e.isTrusted&&el!==document.activeElement&&KEPT.has(el)&&autofilled(el)){if(el.value!==KEPT.get(el)){el.value=KEPT.get(el);toast('Kept your browser from filling in your own details')}return}
+ KEPT.set(el,el.value)},true);
 const net=()=>document.getElementById('off').hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
