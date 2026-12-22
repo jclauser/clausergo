@@ -10,6 +10,10 @@ const MAX_NEW_PER_DAY = 100;
 const MAX_TRIPS = 2000;
 const DAY = 864e5;
 
+// Makes the table the first time the service runs, so setting up needs no database commands. Same as schema.sql.
+let ready;
+const table = db => ready ||= db.prepare('CREATE TABLE IF NOT EXISTS trips (id TEXT PRIMARY KEY, auth TEXT NOT NULL, rev INTEGER NOT NULL, blob TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL)').run().catch(e => { ready = null; throw e; });
+
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 export default {
@@ -22,10 +26,16 @@ export default {
     if (origin && !allowed.includes(origin)) return send(403, { error: 'origin' });
 
     const url = new URL(req.url);
+    // Opening the address in a browser says whether setup worked.
+    if (url.pathname === '/' && req.method === 'GET') {
+      try { await table(env.DB); await env.DB.prepare('SELECT id FROM trips LIMIT 1').first(); return new Response('ClauserGo trip storage is ready.', { headers: head }); }
+      catch { return new Response('Almost there: the database is not connected yet. Add a D1 binding named DB.', { status: 503, headers: head }); }
+    }
     const id = /^\/v1\/t\/([0-9a-f]{32})$/.exec(url.pathname)?.[1];
     const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || '')?.[1];
     if (!id || !token) return send(404, { error: 'not found' });
     try {
+      await table(env.DB);
       const auth = await hash(token);
       const now = Date.now();
       const row = await env.DB.prepare('SELECT auth, rev, blob IS NULL AS ended FROM trips WHERE id = ?').bind(id).first();
