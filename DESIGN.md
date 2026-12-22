@@ -81,3 +81,11 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 - Summary shows one row per item (`agRow()`), wrapped and never cut off. It leaves out cancelled bookings, meals with nothing planned, booking notes and dining ideas not pinned to that day. Tapping a booking opens `bookPeek()`; tapping a day header opens that day in Details.
 - To-dos sit on their due date. Ones due outside the listed days go under "Before the trip" or "After the trip" (`looseTodos()`).
 - Any idea can have a day (`x.day`). Ideas with a meal show under that meal; the rest come from `pinnedIdeas()`. Ideas are always tagged "Idea", so they never look booked.
+
+## Private trip links (sync)
+
+- **Parts:** `sync.js` has the encryption, the calls to storage and the merge rules. The screens and timing are under "Private trip links" in `index.html`. `sync/` is the storage service: a Cloudflare Worker (`worker.js`) with one D1 table (`schema.sql`). `SYNC_URL` in `index.html` is its address; leave it empty to hide the feature.
+- **Adding a field to a trip, booking, packing item and so on:** add it to `cleanTrip()` or it will be dropped by imports and links, then raise `FORMAT` in `sync.js`. Copies of the app with a lower number stop syncing until they update, instead of erasing the new field. If fields only make sense together (like start and end), group them in `TOGETHER`.
+- **Changing a trip in code:** change it, then call `save()`. That is what marks the change for syncing.
+- **Stays on the device:** `calSent`, `S.loyalty`, traveler profiles and Docs. Don't add them to `cleanTrip()`.
+- **Deploying the service:** changing `sync/` here doesn't update Cloudflare. Paste `worker.js` into the Worker's editor there and deploy. No keys or tokens belong in this repo.

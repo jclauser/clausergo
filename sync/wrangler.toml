@@ -1,0 +1,9 @@
+# Only needed to run or deploy from a command line. No secrets belong in this file.
+name = "clausergo-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clausergo-trips"
+database_id = "set-when-deploying"
