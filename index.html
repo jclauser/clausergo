@@ -593,6 +593,8 @@ h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06
 :root[data-skin=sage] .a2hs{border:2px solid var(--mustard)}
 html.big #app,html.big #dlg{zoom:1.14}
 .print-only{display:none}
+#sheet{display:none}.shpv{margin-top:12px;max-height:46vh;overflow-y:auto;border:1px solid var(--line);background:#8883;padding:8px;border-radius:8px}.shpv img{display:block;width:100%;background:#fff}.shpv img+img{margin-top:8px}
+@media print{body.sheetp>*:not(#sheet){display:none!important}body.sheetp{padding:0!important;margin:0!important;background:#fff!important}body.sheetp #sheet{display:block}#sheet img{display:block;width:100%;max-height:99vh;object-fit:contain;break-inside:avoid}#sheet img+img{break-before:page}}
 @media(prefers-reduced-motion:no-preference){.card,.ev,.feat,.list{animation:rise .3s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
 @media print{details.dayx>summary{box-shadow:none}details.setupx{display:none}.bar,nav.tabs,.acts,.noprint,button:not(.conf),.off,.cover .scene{display:none!important}.print-only{display:block}body{padding:0;background:#fff;color:#000}.ev,.card{break-inside:avoid;box-shadow:none}.cover{color:#000;background:none}.cover h2{color:#000}.trip-body{margin:0}}
 </style>
@@ -1042,18 +1044,85 @@ function todoRow(x,showDay){const late=!x.done&&parseLocal(x.due)<new Date();con
  return agRow(tmTxt(x.due),`<input type="checkbox" data-todo="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.text)}">`,`data-edittd="${esc(x.id)}"`,`${esc(x.text)}<span class="tag">To-do</span>${sub?`<small class="${late?'late':''}">${esc(sub)}</small>`:''}`)}
 const ideaRow=(x,d,m)=>agRow('',svgOf((ICAT[x.cat]||ICAT.other)[2]),`data-peek="${esc(x.id)}" data-day="${esc(d)}" data-meal="${m||''}"`,`${m?DMEALS[m][0]+': ':''}${esc(x.name)}<span class="tag ${x.done?'ok2':'sug'}">${x.done?'✓ Been there':'Idea'}</span>`);
 // Everything on one day as short rows, in time order; things with no time go last.
-function agendaRows(t,d,es,now){const l=[];const put=(k,h)=>l.push([k,h]);const td=todayStr();
+function agendaItems(t,d,es,now){const l=[];const put=(k,h,o)=>l.push([k,h,o]);const td=todayStr();
  for(const e of es){const b=e.b;if(b.status==='cancelled')continue;const at=e.end?b.end:e.at||b.start;
-  if(e.stay){put(d+'T99',agRow('',svgOf(ICON[b.kind]||ICON.other),`data-bpeek="${esc(b.id)}"`,`<span style="color:var(--mute)">Staying: ${esc(b.title)}</span>`));continue}
+  if(e.stay){put(d+'T99',agRow('',svgOf(ICON[b.kind]||ICON.other),`data-bpeek="${esc(b.id)}"`,`<span style="color:var(--mute)">Staying: ${esc(b.title)}</span>`),{text:'Staying: '+b.title,quiet:1});continue}
   const st=b.status&&b.status!=='confirmed'&&STATUS[b.status];
-  put(e.sort||'',agRow(tmTxt(at),svgOf(ICON[b.kind]||ICON.other),`data-bpeek="${esc(b.id)}"`,`${e.prefix?esc(e.prefix)+': ':''}${esc(e.title||b.title)}${st?`<span class="tag ${st[1]}">${st[0]}</span>`:''}`,d&&d===td&&!e.end&&hasT(at)&&parseLocal(at)<=now&&parseLocal(e.to||b.end||at)>=now))}
+  put(e.sort||'',agRow(tmTxt(at),svgOf(ICON[b.kind]||ICON.other),`data-bpeek="${esc(b.id)}"`,`${e.prefix?esc(e.prefix)+': ':''}${esc(e.title||b.title)}${st?`<span class="tag ${st[1]}">${st[0]}</span>`:''}`,d&&d===td&&!e.end&&hasT(at)&&parseLocal(at)<=now&&parseLocal(e.to||b.end||at)>=now),{time:tmTxt(at),text:(e.prefix?e.prefix+': ':'')+(e.title||b.title),tag:st?st[0].toLowerCase():'',b,e})}
  if(d){const x=t.days[d]||{};
-  for(const [k,v] of MEALS)if(x[k])put(d+'T'+DMEALS[k][1],agRow('',svgOf(ICAT.food[2]),`data-editday="${esc(d)}"`,`${v}: ${esc(x[k])}`));
-  for(const k in DMEALS)for(const i of mealIdeas(t,d,k))if(i.day===d)put(d+'T'+DMEALS[k][1]+':01',ideaRow(i,d,k));
-  for(const i of todosOn(t,d))put(i.due,todoRow(i));
-  const pl=lines(x.plan);if(pl.length)put(d+'T97',agRow('',svgOf(NOTEI),`data-editday="${esc(d)}"`,pl.map(esc).join('<br>')));
-  for(const i of pinnedIdeas(t,d))put(d+'T98',ideaRow(i,d))}
- return l.sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]).join('')}
+  for(const [k,v] of MEALS)if(x[k])put(d+'T'+DMEALS[k][1],agRow('',svgOf(ICAT.food[2]),`data-editday="${esc(d)}"`,`${v}: ${esc(x[k])}`),{text:v+': '+x[k]});
+  for(const k in DMEALS)for(const i of mealIdeas(t,d,k))if(i.day===d)put(d+'T'+DMEALS[k][1]+':01',ideaRow(i,d,k),{text:DMEALS[k][0]+': '+i.name,tag:'idea'});
+  for(const i of todosOn(t,d))put(i.due,todoRow(i),{time:tmTxt(i.due),text:'To-do: '+i.text,todo:i});
+  const pl=lines(x.plan);if(pl.length)put(d+'T97',agRow('',svgOf(NOTEI),`data-editday="${esc(d)}"`,pl.map(esc).join('<br>')),{text:pl.join('\n')});
+  for(const i of pinnedIdeas(t,d))put(d+'T98',ideaRow(i,d),{text:i.name,tag:'idea'})}
+ return l.sort((a,b)=>a[0].localeCompare(b[0]))}
+const agendaRows=(t,d,es,now)=>agendaItems(t,d,es,now).map(x=>x[1]).join('');
+// ---- Print or share: a fixed copy of the summary ----
+// Confirmation numbers and to-dos stay out unless asked for: a number plus a last name can be enough to change a booking.
+function sheetData(t,o={}){const now=new Date();const days=[];
+ const codes=b=>[b.conf&&'Confirmation '+b.conf,...(b.refs||[]).filter(r=>r.value).map(r=>[r.label||'Number',r.who&&'('+r.who+')',r.value].filter(Boolean).join(' '))].filter(Boolean);
+ const row=x=>{if(x.todo)return o.todos?{time:x.time,text:x.text,tag:x.todo.done?'done':'',subs:[]}:null;const subs=[];const b=x.b,e=x.e;
+  if(b&&!e.end){const legs=e.legs?e.legs.map(i=>b.legs[i]):null;
+   if(['flight','train'].includes(b.kind)){const arr=e.to||b.end;const nm=legs?legs.map(legName).filter(Boolean).join(', '):b.provider;const s=[nm,hasT(arr)&&arr!==(e.at||b.start)&&'arrives '+tmTxt(arr)+(dOnly(arr)>dOnly(e.at||b.start)?' '+fmtD(dOnly(arr)):'')].filter(Boolean).join(' · ');if(s)subs.push(s)}
+   else if(['hotel','cruise'].includes(b.kind)){const s=[b.address,phoneTxt(b.phone,b.ext)].filter(Boolean).join(' · ');if(s)subs.push(s)}
+   if(o.conf&&!e.cont)subs.push(...codes(b))}
+  return{time:x.time||'',text:x.text,tag:x.tag||'',quiet:x.quiet,subs}};
+ for(const [d,es] of itinerary(t)){const rows=agendaItems(t,d,es,now).map(x=>row(x[2])).filter(Boolean);if(!d&&!rows.length)continue;
+  const dn=t.start&&d?Math.round((parseLocal(d)-parseLocal(t.start))/864e5)+1:0;
+  days.push({h:!d?'Not scheduled yet':dn>0?'Day '+dn:'',date:d?parseLocal(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'',rows})}
+ return{title:t.name,sub:[t.dest,dateRange(t)].filter(Boolean).join(' · '),who:t.travelers.join(', '),days,foot:'Copy made '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'. Later changes to the trip are not shown.'}}
+function sheetText(s){const l=[s.title,s.sub,s.who].filter(Boolean);for(const d of s.days){l.push('',[d.h,d.date].filter(Boolean).join(' · ').toUpperCase());if(!d.rows.length)l.push('Nothing planned yet');for(const r of d.rows){l.push((r.time?r.time+'  ':'')+r.text.replace(/\n/g,'; ')+(r.tag?' ('+r.tag+')':''));for(const x of r.subs)l.push('   '+x)}}
+ return l.concat('',s.foot).join('\n')}
+// Draws Letter-size pages (612 x 792 points). Shrinks a little if that makes it fit on one page.
+function sheetPages(s){const W=612,H=792,M=44,PX=3;const F='"Work Sans",system-ui,sans-serif';const mc=document.createElement('canvas').getContext('2d');
+ const wrap=(txt,font,w)=>{mc.font=font;const out=[];for(const para of String(txt).split('\n')){let cur='';for(let word of para.split(/\s+/).filter(Boolean)){if(mc.measureText(cur?cur+' '+word:word).width<=w){cur=cur?cur+' '+word:word;continue}if(cur)out.push(cur);while(mc.measureText(word).width>w){let n=word.length-1;while(n>1&&mc.measureText(word.slice(0,n)).width>w)n--;out.push(word.slice(0,n));word=word.slice(n)}cur=word}out.push(cur)}return out.filter((x,i)=>x||i)};
+ const lay=k=>{const pages=[[]];let y=M;const w=W-2*M,tx=M+66*k,bottom=H-M-16;const f=(wt,sz)=>`${wt} ${(sz*k).toFixed(2)}px ${F}`;
+  const put=(x,yy,txt,font,col)=>pages[pages.length-1].push({x,y:yy,txt,font,col});const page=()=>{pages.push([]);y=M};
+  for(const l of wrap(s.title,f(700,24),w)){y+=24*k;put(M,y,l,f(700,24),'#2B2620');y+=5*k}
+  for(const l of [s.sub,s.who].filter(Boolean).flatMap(x=>wrap(x,f(400,11),w))){y+=11*k;put(M,y,l,f(400,11),'#5f564b');y+=4*k}
+  y+=6*k;
+  for(const d of s.days){const rows=(d.rows.length?d.rows:[{time:'',text:'Nothing planned yet',quiet:1,tag:'',subs:[]}]).map(r=>{const m=wrap(r.text+(r.tag?' ('+r.tag+')':''),f(500,11),W-M-tx),sb=r.subs.flatMap(x=>wrap(x,f(400,9.5),W-M-tx));return{r,m,sb,h:(m.length*14.5+sb.length*12.5+4)*k}});
+   const head=c=>{y+=20*k;const a=d.h||d.date,b=d.h?d.date:'';put(M,y,a,f(700,13),'#C8283C');if(b){mc.font=f(700,13);const aw=mc.measureText(a).width;put(M+aw+8*k,y,b+(c?' (continued)':''),f(500,11),'#5f564b')}y+=5*k;pages[pages.length-1].push({line:y});y+=4*k};
+   if(y+29*k+rows[0].h>bottom)page();head();
+   for(const z of rows){if(y+z.h>bottom&&y>M+30*k){page();head(true)}
+    z.m.forEach((l,i)=>{y+=11*k;if(!i&&z.r.time)put(M,y,z.r.time,f(700,10.5),'#2B2620');put(tx,y,l,f(500,11),z.r.quiet?'#6d6357':'#2B2620');y+=3.5*k});
+    for(const l of z.sb){y+=9.5*k;put(tx,y,l,f(400,9.5),'#5f564b');y+=3*k}y+=4*k}}
+  return pages};
+ let pg;for(const k of [1,.94,.88,.82,.77]){const p=lay(k);if(!pg)pg=p;if(p.length===1){pg=p;break}}
+ return pg.map((items,n)=>{const c=document.createElement('canvas');c.width=W*PX;c.height=H*PX;const g=c.getContext('2d');g.scale(PX,PX);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  for(const i of items){if(i.line){g.strokeStyle='#d8ccb4';g.lineWidth=.8;g.beginPath();g.moveTo(M,i.line);g.lineTo(W-M,i.line);g.stroke();continue}g.font=i.font;g.fillStyle=i.col;g.fillText(i.txt,i.x,i.y)}
+  g.font=`400 8.5px ${F}`;g.fillStyle='#6d6357';g.fillText(s.foot,M,H-M+8);if(pg.length>1){g.textAlign='right';g.fillText(`Page ${n+1} of ${pg.length}`,W-M,H-M+8)}
+  const u=c.toDataURL('image/jpeg',.9);const o={url:u,w:c.width,h:c.height};c.width=c.height=0;return o})}
+// A PDF with one picture per page, so any alphabet prints the same everywhere.
+function pdfOf(pages){const enc=new TextEncoder(),out=[],off=[];let len=0;const add=x=>{const b=typeof x==='string'?enc.encode(x):x;out.push(b);len+=b.length};const obj=(n,...parts)=>{off[n]=len;add(n+' 0 obj\n');parts.forEach(add);add('\nendobj\n')};
+ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+ pages.forEach((p,i)=>{const n=3+i*3;const img=Uint8Array.from(atob(p.url.split(',')[1]),c=>c.charCodeAt(0));const cs='q 612 0 0 792 0 0 cm /I Do Q';
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);
+  obj(n+1,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`,img,'\nendstream');
+  obj(n+2,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`)});
+ const at=len,n=off.length;add(`xref\n0 ${n}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
+ return new Blob(out,{type:'application/pdf'})}
+const clearSheet=()=>{document.body.classList.remove('sheetp');document.getElementById('sheet')?.remove()};
+async function shareSheet(){const t=trip();const dlg=document.getElementById('dlg');const o={conf:false,todos:false};let S1,pages,blob;const name=slug(t.name)+'-itinerary.pdf';
+ try{await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 12px "Work Sans"')))}catch(_){}
+ const canSend=isMobile&&!!navigator.canShare&&(()=>{try{return navigator.canShare({files:[new File(['x'],name,{type:'application/pdf'})]})}catch(_){return false}})();
+ dlg.innerHTML=`<form method="dialog" id="shf"><h2 style="margin-top:0">Print or share</h2><p class="small" style="margin-top:0">A copy of this itinerary as it is right now. It won't update if you change the trip later.</p>
+ <label class="chk"><input type="checkbox" id="sh_conf">Include confirmation numbers</label><p class="small" id="sh_warn" style="margin:2px 0 6px" hidden>Anyone who sees this copy could use a number with a last name to change or cancel a booking.</p>
+ <label class="chk"><input type="checkbox" id="sh_todos">Include to-dos</label>
+ <div class="shpv" id="sh_pv"></div><p class="small" id="sh_n" style="text-align:center;margin:6px 0 0"></p>
+ <div class="acts"><button type="button" class="pri" id="sh_send">${canSend?'Share PDF':'Save PDF'}</button><button type="button" id="sh_print">Print</button><button type="button" id="sh_text">Copy as text</button><span class="sp"></span><button value="cancel">Close</button></div></form>`;
+ const q=x=>dlg.querySelector(x);
+ const make=()=>{S1=sheetData(t,o);pages=sheetPages(S1);blob=pdfOf(pages);q('#sh_warn').hidden=!o.conf;q('#sh_pv').innerHTML=pages.map((p,i)=>`<img src="${p.url}" alt="Preview of page ${i+1}">`).join('');q('#sh_n').textContent=pages.length===1?'1 page':pages.length+' pages';
+  clearSheet();const d=document.createElement('div');d.id='sheet';d.innerHTML=pages.map(p=>`<img src="${p.url}" alt="">`).join('');document.body.append(d)};
+ q('#sh_conf').onchange=e=>{o.conf=e.target.checked;make()};q('#sh_todos').onchange=e=>{o.todos=e.target.checked;make()};
+ q('#sh_send').onclick=async()=>{if(canSend){try{await navigator.share({files:[new File([blob],name,{type:'application/pdf'})]})}catch(e){if(e?.name!=='AbortError')toastIn(dlg,'Sharing did not work. Try Print or Copy as text.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toastIn(dlg,'Saved to your downloads')};
+ q('#sh_text').onclick=async()=>{try{await navigator.clipboard.writeText(sheetText(S1));toastIn(dlg,'Copied. Paste it into a message or email.')}catch(_){toastIn(dlg,'Copy not allowed here')}};
+ // The copy stays ready for the print window (iPhone opens it late) and is cleared on the next tap.
+ q('#sh_print').onclick=()=>{dlg.close();document.body.classList.add('sheetp');try{window.print()}catch(_){toast('Printing is not available here')}setTimeout(()=>document.addEventListener('pointerdown',clearSheet,{once:true}),500)};
+ dlg.addEventListener('close',()=>{if(!document.body.classList.contains('sheetp'))clearSheet()},{once:true});
+ make();dlg.showModal()}
+const toastIn=(dlg,m)=>{toast(m);const x=[...document.querySelectorAll('body>.toast')].pop();if(x&&dlg.open)dlg.append(x)};
 function agendaDay(t,d,es,now){const td=todayStr();const dn=t.start&&d?Math.round((parseLocal(d)-parseLocal(t.start))/864e5)+1:0;const rows=agendaRows(t,d,es,now);if(!d&&!rows)return'';
  const dt=d&&parseLocal(d);const h=d?`<button class="agh" data-dayview="${esc(d)}" aria-label="Open details for ${esc(fmtD(d))}"><b>${dn>0?'Day '+dn:esc(dt.toLocaleDateString(undefined,{weekday:'long'}))}</b><small>${esc(dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</small>${d===td?'<span class="td">Today</span>':''}<span class="chev" aria-hidden="true">›</span></button>`:'<div class="agh" style="padding:12px 14px 8px"><b>Not scheduled yet</b></div>';
  return `<div class="card agd">${h}${rows||'<div class="agn">Nothing planned yet</div>'}</div>`}
@@ -1371,7 +1440,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
  if(view.tab==='ideas')return moreSeg+ideasTab(t);
  if(view.tab==='bookings')return bookingsTab(t);
  if(view.tab==='plan'){const det=S.planView==='det';
-  return `${ppAlerts(t)}${setupFor(t)}<div class="row noprint" style="margin-top:14px"><span class="sp"></span><button id="icsTrip">Add to calendar</button><button class="pri" data-editb="">+ Booking</button></div><div class="row noprint"><div class="seg sp" role="group" aria-label="Show itinerary as"><button data-pv="sum" aria-pressed="${!det}">Summary</button><button data-pv="det" aria-pressed="${det}">Details</button></div>${det&&it.length>1?`<button id="dayAll" class="link" style="font-size:14px">${it.every(([d])=>dayOpen(t,d))?'Collapse all':'Expand all'}</button>`:''}</div>
+  return `${ppAlerts(t)}${setupFor(t)}<div class="row noprint" style="margin-top:14px"><span class="sp"></span><button id="icsTrip">Add to calendar</button><button class="pri" data-editb="">+ Booking</button></div><div class="row noprint"><div class="seg sp" role="group" aria-label="Show itinerary as"><button data-pv="sum" aria-pressed="${!det}">Summary</button><button data-pv="det" aria-pressed="${det}">Details</button></div>${it.length?'<button class="sm" id="shareIt">Print or share</button>':''}</div><div class="row noprint">${det&&it.length>1?`<span class="sp"></span><button id="dayAll" class="link" style="font-size:14px">${it.every(([d])=>dayOpen(t,d))?'Collapse all':'Expand all'}</button>`:''}</div>
   ${it.length?(det?looseTodos(t,it)+it.map(([d,es],i)=>dayFold(t,d,es,now,i)).join('')+looseTodos(t,it,true):agenda(t,it,now)):looseTodos(t,it)+'<div class="empty">No bookings yet. Add flights, hotels, cars and tours here.</div>'}`;
  }
  if(view.tab==='packing'){
@@ -1819,6 +1888,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.editg){e.preventDefault();guideForm(el.dataset.editg)}
  else if(el.dataset.newg!==undefined)guideForm(null,el.dataset.newg);
  else if(el.dataset.qr){QR=el.dataset.qr;render()}
+ else if(el.id==='shareIt')shareSheet();
  else if(el.dataset.pv){S.planView=el.dataset.pv;save();render()}
  else if(el.dataset.bpeek)bookPeek(el.dataset.bpeek);
  else if(el.dataset.dayview){const k=t.id+'|'+el.dataset.dayview;S.planView='det';OPEN.set(k,true);save();render();const x=document.querySelector(`details.dayx[data-day="${CSS.escape(k)}"]`);if(x)scrollTo(0,x.getBoundingClientRect().top+scrollY-(document.getElementById('bar').offsetHeight+10))}
