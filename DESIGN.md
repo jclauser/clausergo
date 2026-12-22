@@ -72,5 +72,5 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 ## Notes, places and linked dates
 
 - **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.
-- **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`.
+- **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`. Compare place names with `placeKey()`, never raw text, so St./Saint, Ft./Fort, Mt./Mount, hyphens and apostrophes all match.
 - **Dates:** any start and end pair should use `linkDates(start, end)`, so the end calendar opens at the start date.
