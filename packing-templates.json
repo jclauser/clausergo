@@ -1,5 +1,5 @@
 {
- "version": 5,
+ "version": 6,
  "types": {
   "cruise": [
    {
@@ -4418,6 +4418,31 @@
    "todo": true
   },
   {
+   "cat": "Before you leave",
+   "text": "Travel medical insurance (check what your health plan covers abroad)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "Ask your bank about ATM fees and limits abroad",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true
+  },
+  {
+   "cat": "Before you leave",
+   "text": "International Driving Permit (if renting a car)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false,
+   "todo": true,
+   "guess": true
+  },
+  {
    "cat": "Documents & money",
    "text": "Passport",
    "perDay": 0,
@@ -4454,11 +4479,25 @@
   },
   {
    "cat": "Documents & money",
+   "text": "Some local cash for arrival",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": false
+  },
+  {
+   "cat": "Documents & money",
    "text": "Child travel consent letter (one parent traveling alone)",
    "perDay": 0,
    "qty": 1,
    "perPerson": false,
    "guess": true
+  },
+  {
+   "cat": "Toiletries & health",
+   "text": "Prescriptions in original bottles (check they are allowed there)",
+   "perDay": 0,
+   "qty": 1,
+   "perPerson": true
   },
   {
    "cat": "Tech",

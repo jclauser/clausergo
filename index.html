@@ -319,9 +319,19 @@ details.addpk>summary{cursor:pointer;list-style:none;color:var(--brand)}details.
 .idc+.idc{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .sec{display:flex;flex-direction:column;margin-top:8px}.secrow{display:flex;align-items:center;gap:8px}.secrow .conf{margin-top:2px}.secrow .link.sm{font-size:14px;min-height:36px}
 .kv{display:flex;flex-direction:column;margin-top:8px}.kv b{font-weight:650}
-.ecrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+.phf{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 84px;gap:6px}
+.phf .phn{grid-column:1/-1;overflow-wrap:anywhere}.phf .phn:empty{display:none}
+@media(max-width:480px){.phf{grid-template-columns:minmax(0,1fr) 84px}.phf select{grid-column:1/-1}}
+.addc{display:grid;gap:6px}.addc button{justify-self:start}
+.swt{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
+.swt .sp{min-width:0}.swt b{display:block;font-size:17px}.swt .small{display:block;font-weight:400;margin-top:2px}
+.swt input{appearance:none;-webkit-appearance:none;flex:none;width:58px;height:34px;min-height:0;padding:0;margin:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 32%,transparent);position:relative;cursor:pointer;transition:background .15s}
+.swt input::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.swt input:checked{background:var(--ok)}.swt input:checked::after{transform:translateX(24px)}
+@media(prefers-reduced-motion:reduce){.swt input,.swt input::after{transition:none}}
+.ecrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto;gap:6px;margin-bottom:6px}
 .ecrow+.ecrow{border-top:1px solid var(--line);padding-top:8px}
-@media(max-width:520px){.ecrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.ecrow input[type=tel]{grid-column:1/3}}
+.ecrow .phf{grid-column:1/-1;grid-row:2}
 h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .tag.bad2{background:color-mix(in srgb,#d92d20 13%,transparent);border-color:transparent;color:light-dark(#b42318,#ff8a80)}
 .tag.warn2{background:color-mix(in srgb,#f59e0b 16%,transparent);border-color:transparent;color:light-dark(#92400e,#fcd34d)}
@@ -338,6 +348,8 @@ h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06
 :where(:root[data-skin=scrap]) h3{font:700 25px/1.1 var(--hand);letter-spacing:0;text-transform:none;color:var(--ink);margin:22px 0 8px}
 :root[data-skin=scrap] h3.fh{font:700 22px/1.1 var(--hand);text-transform:none;letter-spacing:0;color:var(--mute)}
 :where(:root[data-skin=scrap]) label{font:700 20px/1.1 var(--hand);color:var(--brand);margin:14px 0 6px}
+:root[data-skin=scrap] label.swt b{font:700 24px/1.1 "Caveat",cursive}:root[data-skin=scrap] label.swt .small,:root[data-skin=scrap] label.swt .small b{font:400 14px/1.4 "Work Sans",system-ui,sans-serif}:root[data-skin=scrap] label.swt .small b{font-weight:600}
+:root[data-skin=scrap] label.swt{border:2px solid var(--ink);border-radius:8px}
 :root[data-skin=scrap] label.chk,:root[data-skin=scrap] .chk{font:600 14px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink)}
 /* app bar */
 :root[data-skin=scrap] .bar{background:light-dark(rgba(230,214,184,.92),rgba(30,26,21,.92));border-bottom:2px dashed var(--line)}
@@ -587,10 +599,56 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth
 const parseLocal=s=>{if(!s)return null;const [d,t]=s.split('T');const [y,m,dd]=d.split('-').map(Number);const [h,mi]=(t||'0:0').split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0)};
 const fmtD=s=>{const d=parseLocal(s);if(!d)return'';const o={weekday:'short',month:'short',day:'numeric'};let r=d.toLocaleDateString(undefined,o);if(s.includes('T'))r+=', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});return r};
 const dOnly=s=>s?s.slice(0,10):'';
-const telHref=p=>'tel:'+String(p).replace(/[^\d+]/g,'');
+// ---- Countries and phone numbers ----
+// ISO + calling code [/ trunk prefix dropped when dialling from abroad] [~ leading digits that tell it apart from the main country sharing the code].
+// From Google's libphonenumber metadata. Italy has no trunk prefix on purpose: its leading 0 is part of the number.
+const CC=Object.fromEntries('AD376 AE971/0 AF93/0 AG1/1~268 AI1/1~264 AL355/0 AM374/0 AO244 AR54/0 AS1/1~684 AT43/0 AU61/0 AW297 AX358/0~18 AZ994/0 BA387/0 BB1/1~246 BD880/0 BE32/0 BF226 BG359/0 BH973 BI257 BJ229 BL590/0~ BM1/1~441 BN673 BO591/0 BQ599~[347] BR55/0 BS1/1~242 BT975 BW267 BY375/8 BZ501 CA1/1~ CC61/0~ CD243/0 CF236 CG242 CH41/0 CI225 CK682 CL56 CM237 CN86/0 CO57/0 CR506 CU53/0 CV238 CW599 CX61/0~ CY357 CZ420 DE49/0 DJ253 DK45 DM1/1~767 DO1/1~8001|8[024]9 DZ213/0 EC593/0 EE372 EG20/0 EH212/0~ ER291/0 ES34 ET251/0 FI358/0 FJ679 FK500 FM691 FO298 FR33/0 GA241 GB44/0 GD1/1~473 GE995/0 GF594/0 GG44/0~ GH233/0 GI350 GL299 GM220 GN224 GP590/0 GQ240 GR30 GT502 GU1/1~671 GW245 GY592 HK852 HN504 HR385/0 HT509 HU36/06 ID62/0 IE353/0 IL972/0 IM44/0~ IN91/0 IO246 IQ964/0 IR98/0 IS354 IT39 JE44/0~ JM1/1~658|876 JO962/0 JP81/0 KE254/0 KG996/0 KH855/0 KI686/0 KM269 KN1/1~869 KP850/0 KR82/0 KW965 KY1/1~345 KZ7/8~7 LA856/0 LB961/0 LC1/1~758 LI423/0 LK94/0 LR231/0 LS266 LT370/0 LU352 LV371 LY218/0 MA212/0 MC377/0 MD373/0 ME382/0 MF590/0~ MG261/0 MH692/1 MK389/0 ML223 MM95/0 MN976/0 MO853 MP1/1~670 MQ596/0 MR222 MS1/1~664 MT356 MU230 MV960 MW265/0 MX52 MY60/0 MZ258 NA264/0 NC687 NE227 NF672 NG234/0 NI505 NL31/0 NO47 NP977/0 NR674 NU683 NZ64/0 OM968 PA507 PE51/0 PF689 PG675 PH63/0 PK92/0 PL48 PM508/0 PR1/1~787|939 PS970/0 PT351 PW680 PY595/0 QA974 RE262/0 RO40/0 RS381/0 RU7/8 RW250/0 SA966/0 SB677 SC248 SD249/0 SE46/0 SG65 SH290 SI386/0 SJ47~79 SK421/0 SL232/0 SM378 SN221 SO252/0 SR597 SS211/0 ST239 SV503 SX1/1~721 SY963/0 SZ268 TC1/1~649 TD235 TG228 TH66/0 TJ992 TK690 TL670 TM993/8 TN216 TO676 TR90/0 TT1/1~868 TV688 TW886/0 TZ255/0 UA380/0 UG256/0 US1/1 UY598/0 UZ998 VA39~06698 VC1/1~784 VE58/0 VG1/1~284 VI1/1~340 VN84/0 VU678 WF681 WS685 XK383/0 YE967/0 YT262/0~ ZA27/0 ZM260/0 ZW263/0'.split(' ').map(x=>{const m=x.match(/^([A-Z]{2})(\d+)(?:\/(\d+))?(?:(~)(.*))?$/);return[m[1],{iso:m[1],code:m[2],nat:m[3]||'',main:!m[4],lead:m[5]?new RegExp('^(?:'+m[5]+')'):null}]}));
+const RN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
+const ccName=i=>({TR:'Turkey',AX:'Åland Islands',SJ:'Svalbard',MM:'Myanmar'})[i]||RN?.of(i)||i;
+const normC=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/\bst\.?\s/g,'saint ').replace(/[^a-z]+/g,' ').trim();
+const CNAMES=(()=>{const m={};for(const i in CC)m[normC(ccName(i))]=i;return Object.assign(m,{usa:'US',us:'US','u s':'US','u s a':'US',america:'US',uk:'GB','great britain':'GB',england:'GB',scotland:'GB',wales:'GB','northern ireland':'GB',holland:'NL','the netherlands':'NL',turkiye:'TR','czech republic':'CZ','the bahamas':'BS','hong kong':'HK',macau:'MO',burma:'MM','cote d ivoire':'CI','ivory coast':'CI','democratic republic of the congo':'CD','republic of the congo':'CG','bosnia and herzegovina':'BA','palestinian territory':'PS','trinidad and tobago':'TT','sao tome and principe':'ST','saint vincent and the grenadines':'VC','antigua and barbuda':'AG',antigua:'AG','saint lucia':'LC','saint kitts and nevis':'KN','saint pierre and miquelon':'PM','saint barthelemy':'BL','saint martin':'MF','turks and caicos islands':'TC','turks and caicos':'TC','wallis and futuna':'WF',uae:'AE','us virgin islands':'VI','vatican':'VA','western sahara disputed territory':'EH'})})();
+// US places where a US citizen doesn't need a passport.
+const HOME_ISO=new Set(['US','PR','VI','GU','MP']);
+// Countries named in free text such as "Rome, Italy" or "Paris + London, UK", in order. "Atlanta, Georgia" is the US state.
+function countriesIn(txt){const out=[];const parts=String(txt||'').split(/[,+;/]|\s[-–]\s/).map(normC).filter(Boolean);
+ const hit=x=>CNAMES[x]||'';parts.forEach((x,i)=>{for(const y of hit(x)?[x]:x.split(/\band\b/).map(z=>z.trim())){const c=hit(y);if(!c)continue;if(c==='GE'&&!/tbilisi|batumi|kutaisi|mestia/.test(parts[i-1]||''))continue;if(!out.includes(c))out.push(c)}});return out}
+// The country a city name most likely means: exact name, biggest city first. Only for trips known to be abroad.
+function cityISO(txt){if(!CITY)return'';for(const n of String(txt||'').split(/[,+&;/]|\band\b/).map(x=>fold2(x.trim())).filter(Boolean)){let best=null;for(const c of CITY)if(c.f===n&&c.k!=='United States'&&(!best||c.b>best.b))best=c;if(best){const i=CNAMES[normC(best.k)];if(i)return i}}return''}
+const tripISO=t=>countriesIn(t?.dest).find(i=>!HOME_ISO.has(i))||(t?.abroad?cityISO(t.dest):'');
+// "+39 06 123" -> Italy, "06 123". A number without "+" is left alone: no country is guessed.
+function splitPhone(p){p=String(p||'').trim();if(p[0]!=='+')return{iso:'',num:p};const dg=p.replace(/\D/g,'');
+ for(let n=3;n>0;n--){const l=Object.values(CC).filter(c=>c.code===dg.slice(0,n));if(!l.length)continue;const rest=dg.slice(n);const c=l.find(x=>x.lead&&x.lead.test(rest))||l.find(x=>x.main)||l[0];
+  let i=0,k=0;while(k<n){if(/\d/.test(p[i]))k++;i++}return{iso:c.iso,num:p.slice(i).replace(/^[\s.\-–]+/,'')}}
+ return{iso:'',num:p}}
+// Drop the digit(s) only used for calls inside the country: UK 020 becomes 20. Never touches Italy.
+function dropTrunk(num,c){if(!c.nat)return num;const dg=num.replace(/\D/g,'');
+ const yes=c.nat[0]==='0'?dg.startsWith(c.nat):c.nat==='1'?dg.length===11&&dg[0]==='1':dg.length===11&&dg.startsWith(c.nat);if(!yes)return num;
+ let k=0,i=0;while(k<c.nat.length){if(/\d/.test(num[i]))k++;i++}const head=num.slice(0,i).replace(/[\d\s.\-–]/g,'').replace('()','');let rest=num.slice(i);if(head==='('&&/^\s*\)/.test(rest))return rest.replace(/^\s*\)\s*/,'');return head+rest.replace(/^[\s.\-–]+/,'')}
+function joinPhone(iso,num){num=String(num||'').trim();if(!num)return'';if(num[0]==='+')return num;const c=CC[iso];if(!c)return num;if(/^00[1-9]/.test(num.replace(/[\s.\-]/g,'')))return'+'+num.replace(/^\D*0\D*0\D*/,'');return'+'+c.code+' '+dropTrunk(num,c)}
+const EXT_RE=/[\s,;]*(?:ext(?:ension|n)?\.?|x|#)\s*:?\s*(\d{1,7})\s*$/i;
+// The comma makes the phone pause before it dials the extension.
+function telHref(p,ext){let s=String(p||'').trim();const m=s.match(EXT_RE);if(m){ext=ext||m[1];s=s.slice(0,m.index)}
+ if(s[0]==='+'){const c=CC[splitPhone(s).iso];if(c&&c.nat==='0')s=s.replace(/\(0\)/,'')}
+ const e=String(ext||'').replace(/\D/g,'');return'tel:'+s.replace(/[^\d+]/g,'')+(e?','+e:'')}
+const phoneTxt=(p,ext)=>p?p+(ext?' ext. '+ext:''):'';
+// Country code + number + extension. opts: iso (preset for an empty number), likely (ISO codes listed first), hint (warn when no code is picked)
+function phoneField(id,phone,ext,opts={}){const s=splitPhone(phone);const iso=phone?s.iso:(opts.iso||'');const o=(i,sel)=>`<option value="${i}" ${sel?'selected':''}>${esc(ccName(i))} (+${CC[i].code})</option>`;
+ const likely=[...new Set([...(opts.likely||[]),'US'])].filter(i=>CC[i]);const all=Object.keys(CC).sort((a,b)=>ccName(a).localeCompare(ccName(b)));const inL=likely.includes(iso);
+ return `<div class="phf" data-phf data-orig="${esc(phone)}" data-iso="${iso}" data-num="${esc(s.num)}" ${opts.hint?'data-hint':''}><select id="${id}_cc" aria-label="Country code" autocomplete="trip-place"><option value="">No country code</option><optgroup label="Likely">${likely.map(i=>o(i,i===iso)).join('')}</optgroup><optgroup label="All countries">${all.map(i=>o(i,i===iso&&!inL)).join('')}</optgroup></select><input id="${id}" type="tel" value="${esc(s.num)}" placeholder="Phone" aria-label="Phone number"><input id="${id}_ext" class="ext" inputmode="numeric" value="${esc(ext)}" placeholder="Ext." aria-label="Extension"><div class="small phn" aria-live="polite"></div></div>`}
+// Unchanged fields give back exactly the text that was saved.
+function readPhone(w){const [n,x]=w.querySelectorAll('input'),iso=w.querySelector('select').value;const num=n.value.trim();const same=num===w.dataset.num.trim()&&(iso===w.dataset.iso);
+ return{phone:same&&w.dataset.orig?w.dataset.orig:joinPhone(iso,num),ext:num?x.value.trim():''}}
+function phoneNote(w){const n=w.querySelector('.phn'),iso=w.querySelector('select').value,num=w.querySelector('input').value.trim();if(!num){n.textContent='';return}
+ const r=readPhone(w);if(r.phone[0]!=='+'){n.textContent='hint' in w.dataset?'Pick a country so this number works from anywhere.':'';return}
+ const c=CC[iso],cut=r.phone!==w.dataset.orig&&c&&num[0]!=='+'&&dropTrunk(num,c)!==num;n.textContent='Calls '+phoneTxt(r.phone,r.ext)+(cut?`. The first ${c.nat} is left off because it's only for calls inside ${ccName(iso)}.`:'')}
+document.addEventListener('input',e=>{const w=e.target.closest?.('[data-phf]');if(w){if(e.target.tagName==='SELECT')w.dataset.touched='1';phoneNote(w)}});
+document.addEventListener('change',e=>{const w=e.target.closest?.('[data-phf]');if(!w)return;const [n,x]=w.querySelectorAll('input'),sel=w.querySelector('select');
+ if(e.target===n){const m=n.value.match(EXT_RE);if(m&&!x.value){x.value=m[1];n.value=n.value.slice(0,m.index)}
+  const v=n.value.trim();if(v[0]==='+'){const s=splitPhone(v);if(s.iso){sel.value=s.iso;n.value=s.num}}}
+ phoneNote(w)});
 // Computers can't usually dial, so they copy the number instead. (iPads report themselves as Macs, but with touch.)
 const CAN_CALL=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-const callBtn=(p,sm='')=>!p?'':CAN_CALL?`<a class="btn ${sm}" href="${esc(telHref(p))}">Call</a>`:`<button type="button" class="${sm}" data-copy="${esc(p)}">Copy number</button>`;
+const callBtn=(p,sm='',ext='')=>!p?'':CAN_CALL?`<a class="btn ${sm}" href="${esc(telHref(p,ext))}">Call${ext?' · ext. '+esc(ext):''}</a>`:`<button type="button" class="${sm}" data-copy="${esc(phoneTxt(p,ext))}">Copy number</button>`;
 const mapHref=a=>'https://maps.google.com/?q='+encodeURIComponent(a);
 
 // ---- Packing templates: loaded from packing-templates.json (cached offline), built-in fallback below ----
@@ -649,17 +707,34 @@ const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(
 const icsLocal=s=>{const d=parseLocal(s);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
 const icsDate=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l};
-function icsFor(bs,t){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClauserGo//EN','CALSCALE:GREGORIAN'];const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
- for(const b of bs){if(!b.start)continue;
+// Minutes a zone is ahead of UTC at a given instant.
+const OFFM={};
+function offAt(z,ms){const f=OFFM[z]||(OFFM[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+ const o={};for(const p of f.formatToParts(ms))o[p.type]=+p.value;return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-ms)/6e4)}
+const wallMs=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());
+// The real instant of a clock time in a zone (no zone: compare clock times as they are).
+function instant(d,z){const w=wallMs(d);if(!z)return w;let u=w-offAt(z,w)*6e4;return w-offAt(z,u)*6e4}
+// Calendar files must describe each zone they name. List its clock changes around the trip.
+function vtz(z,from,to){const off=m=>(m<0?'-':'+')+pad(Math.floor(Math.abs(m)/60))+pad(Math.abs(m)%60);const st=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15);
+ const y0=Date.UTC(new Date(from).getUTCFullYear()-1,0,1),y1=Date.UTC(new Date(to).getUTCFullYear()+2,0,1);const L=['BEGIN:VTIMEZONE','TZID:'+z];
+ const rule=(at,a,b)=>L.push('BEGIN:'+(b>a?'DAYLIGHT':'STANDARD'),'DTSTART:'+st(at+a*6e4),'TZOFFSETFROM:'+off(a),'TZOFFSETTO:'+off(b),'END:'+(b>a?'DAYLIGHT':'STANDARD'));
+ let o=offAt(z,y0);rule(y0,o,o);
+ for(let d=y0;d<y1;d+=864e5){const n=offAt(z,d+864e5);if(n===o)continue;let lo=d,hi=d+864e5;while(hi-lo>6e4){const m=lo+Math.floor((hi-lo)/12e4)*6e4;if(offAt(z,m)===o)lo=m;else hi=m}rule(hi,o,n);o=n}
+ L.push('END:VTIMEZONE');return L}
+function icsFor(bs,t){const L=[];const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const zones=new Map();
+ const dt=(k,s,z)=>{if(z){const x=zones.get(z)||[Infinity,-Infinity],m=wallMs(parseLocal(s));zones.set(z,[Math.min(x[0],m),Math.max(x[1],m)])}return k+(z?';TZID='+z:'')+':'+icsLocal(s)};
+ for(const b of bs){if(!b.start)continue;let z1='',z2='';
   L.push('BEGIN:VEVENT','UID:'+b.id+'@clausergo','DTSTAMP:'+now);
-  if(hasT(b.start)){L.push('DTSTART:'+icsLocal(b.start));L.push('DTEND:'+icsLocal(hasT(b.end)?b.end:b.start+(hasT(b.start)?'':'')))}
+  if(hasT(b.start)){const x=b.todo?{end:b.start,z1:'',z2:''}:spanOf(b,t);z1=x.z1;z2=x.z2;L.push(dt('DTSTART',b.start,z1),dt('DTEND',x.end,z2))}
   else{L.push('DTSTART;VALUE=DATE:'+icsDate(parseLocal(b.start)));const e=parseLocal(dOnly(b.end||b.start));e.setDate(e.getDate()+1);L.push('DTEND;VALUE=DATE:'+icsDate(e))}
   L.push('SUMMARY:'+icsEsc((b.todo?'To-do':KINDS[b.kind]||'')+': '+b.title));
   if(b.address)L.push('LOCATION:'+icsEsc(b.address));
-  L.push('DESCRIPTION:'+icsEsc([b.provider,b.conf&&'Confirmation: '+b.conf,b.phone&&'Phone: '+b.phone,b.who?.length&&'Travelers: '+b.who.join(', '),b.notes,t&&'Trip: '+t.name].filter(Boolean).join('\n')));
-  for(const r of remindersFor(b)){const mins=Math.round((r.at-parseLocal(b.start))/6e4);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.label),'TRIGGER:'+(mins<0?'-':'')+'PT'+Math.abs(mins)+'M','END:VALARM')}
+  L.push('DESCRIPTION:'+icsEsc([b.provider,b.conf&&'Confirmation: '+b.conf,b.phone&&'Phone: '+phoneTxt(b.phone,b.ext),...flightTimes(b),b.who?.length&&'Travelers: '+b.who.join(', '),b.notes,t&&'Trip: '+t.name].filter(Boolean).join('\n')));
+  const s0=parseLocal(b.start),t0=instant(s0,z1);
+  for(const r of remindersFor(b)){const mins=Math.round((instant(r.at,r.at<=s0?z1:z2)-t0)/6e4);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.label),'TRIGGER:'+(mins<0?'-':'')+'PT'+Math.abs(mins)+'M','END:VALARM')}
   L.push('END:VEVENT')}
- L.push('END:VCALENDAR');return L.map(fold).join('\r\n')}
+ const Z=[...zones].flatMap(([z,[a,b]])=>vtz(z,a,b));
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClauserGo//EN','CALSCALE:GREGORIAN',...Z,...L,'END:VCALENDAR'].map(fold).join('\r\n')}
 // ---- Add to Google Calendar: a link that opens Google's own event form filled in (no sign-in to ClauserGo) ----
 // airport-zones.json maps each time zone to its airport codes, run together ("ATLBOS..."), so flights keep local times at both ends.
 let ZONES=null;
@@ -668,17 +743,23 @@ const aptZone=c=>ZONES?.[String(c||'').trim().toUpperCase()]||'';
 // Where you are at local time s, judged by the trip's flights: the last one landed, else the first one's departure airport.
 function zoneAt(t,s){const fl=(t?.bookings||[]).filter(b=>b.kind==='flight'&&b.status!=='cancelled'&&hasT(b.start)&&routeOf(b)).sort((a,b)=>a.start<b.start?-1:1);
  let at=fl.length?routeOf(fl[0])[0]:'';for(const f of fl)if(s>=f.start&&s>=(hasT(f.end)?f.end:f.start))at=routeOf(f)[1];return aptZone(at)}
-function gcalUrl(b,t){if(!b.start)return'';const p=new URLSearchParams({action:'TEMPLATE',text:(KINDS[b.kind]||'Booking')+': '+b.title});const r=routeOf(b),fl=b.kind==='flight';const extra=[];
- if(hasT(b.start)){let end=hasT(b.end)?b.end:'';let z1=fl&&r?aptZone(r[0]):zoneAt(t,b.start),z2=fl&&r?aptZone(r[1]):zoneAt(t,end||b.start);
-  if(fl&&r){extra.push('Departs: '+fmtDT(parseLocal(b.start))+' ('+r[0]+' time)');if(end)extra.push('Arrives: '+fmtDT(parseLocal(end))+' ('+r[1]+' time)')}
-  // Without both zones, an arrival that looks earlier than the departure can't be placed: use one hour and leave the times in the notes.
-  if(!z1||!z2)z1=z2=z1||z2;
-  if(!end||(z1===z2&&end<=b.start)){const d=addMin(b.start,60);end=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());z2=z1}
-  p.set('dates',icsLocal(b.start)+'/'+icsLocal(end));if(z1){p.set('stz',z1);p.set('etz',z2)}}
+// Local start and end of a timed booking with the zone each one is in ('' when the trip's flights don't tell us).
+function spanOf(b,t){const r=routeOf(b),fl=b.kind==='flight'&&r;let end=hasT(b.end)?b.end:'';let z1,z2;
+ if(fl){z1=aptZone(r[0]);z2=aptZone(r[1])}
+ else{z2=zoneAt(t,end||b.start);
+  // A default 3 PM check-in can sit before the flight lands, so a stay or rental uses the zone it ends in.
+  z1=['hotel','car'].includes(b.kind)&&end?z2:zoneAt(t,b.start)}
+ // Without both zones, an arrival that looks earlier than the departure can't be placed: use one hour and leave the times in the notes.
+ if(!z1||!z2)z1=z2=z1||z2;
+ if(!end||(z1===z2&&end<=b.start)){const d=addMin(b.start,60);end=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());z2=z1}
+ return{end,z1,z2}}
+const flightTimes=b=>{const r=routeOf(b);if(b.kind!=='flight'||!r||!hasT(b.start))return[];return['Departs: '+fmtDT(parseLocal(b.start))+' ('+r[0]+' time)',hasT(b.end)&&'Arrives: '+fmtDT(parseLocal(b.end))+' ('+r[1]+' time)'].filter(Boolean)};
+function gcalUrl(b,t){if(!b.start)return'';const p=new URLSearchParams({action:'TEMPLATE',text:(KINDS[b.kind]||'Booking')+': '+b.title});const r=routeOf(b),fl=b.kind==='flight';const extra=flightTimes(b);
+ if(hasT(b.start)){const {end,z1,z2}=spanOf(b,t);p.set('dates',icsLocal(b.start)+'/'+icsLocal(end));if(z1){p.set('stz',z1);p.set('etz',z2)}}
  else{const a=dOnly(b.start),z=dOnly(b.end);const e=parseLocal(z>a?z:a);e.setDate(e.getDate()+1);p.set('dates',icsDate(parseLocal(a))+'/'+icsDate(e))}
  const loc=b.address||(r?r[0]+(fl?' airport':''):'');if(loc)p.set('location',loc);
  const notes=b.notes||'';
- p.set('details',[b.provider,b.conf&&'Confirmation: '+b.conf,...(b.refs||[]).filter(x=>x.value).map(x=>[x.label||'Number',x.who].filter(Boolean).join(', ')+': '+x.value),b.phone&&'Phone: '+b.phone,...extra,b.seats&&'Seats: '+b.seats,b.arrive&&'Arrive by: '+hm(b.arrive),b.meet&&'Meeting point: '+b.meet,b.who?.length&&'Travelers: '+b.who.join(', '),notes.length>1200?notes.slice(0,1200)+'…':notes,t&&'Trip: '+t.name].filter(Boolean).join('\n'));
+ p.set('details',[b.provider,b.conf&&'Confirmation: '+b.conf,...(b.refs||[]).filter(x=>x.value).map(x=>[x.label||'Number',x.who].filter(Boolean).join(', ')+': '+x.value),b.phone&&'Phone: '+phoneTxt(b.phone,b.ext),...extra,b.seats&&'Seats: '+b.seats,b.arrive&&'Arrive by: '+hm(b.arrive),b.meet&&'Meeting point: '+b.meet,b.who?.length&&'Travelers: '+b.who.join(', '),notes.length>1200?notes.slice(0,1200)+'…':notes,t&&'Trip: '+t.name].filter(Boolean).join('\n'));
  return'https://calendar.google.com/calendar/render?'+p.toString().replace(/\+/g,'%20')}
 function shareFile(name,text,type){const blob=new Blob([text],{type});const f=new File([blob],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}
@@ -788,7 +869,7 @@ function evCard(b,o={}){const n=docCount(b.id);const tk=o.compact?'':ticket(b);
  ${refH}${meet}
  ${b.who?.length?`<div class="who">${b.who.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
  ${b.address?`<div class="m" style="margin-top:6px">${esc(b.address)}</div>`:''}${pr?`<div class="m" style="margin-top:4px">Cost: <b style="color:var(--ink)">${esc(pr)}</b></div>`:''}${b.notes?`<div class="note">${esc(b.notes)}</div>`:''}
- <div class="acts">${callBtn(b.phone)}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button>${b.start&&b.status!=='cancelled'?`<a class="btn" data-gcal="${esc(b.id)}" href="${esc(gcalUrl(b,trip()))}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''}</div></div>`}
+ <div class="acts">${callBtn(b.phone,'',b.ext)}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button>${b.start&&b.status!=='cancelled'?`<a class="btn" data-gcal="${esc(b.id)}" href="${esc(gcalUrl(b,trip()))}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''}</div></div>`}
 const tmLabel=s=>{if(!hasT(s))return'';const p=parseLocal(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).split(' ');return esc(p[0])+(p[1]?'<small>'+esc(p[1])+'</small>':'')};
 const ENDW={hotel:['Check-in','Check-out'],cruise:['Embark','Disembark'],car:['Pick up','Drop off'],parking:['Park','Pick up car']};
 // Build itinerary: map of date -> entries
@@ -881,7 +962,7 @@ function quickRef(t){const kinds=Object.keys(KINDS).filter(k=>t.bookings.some(b=
  const l=t.bookings.filter(b=>b.kind===QR).sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  return `<h3>Quick reference</h3><div class="seg noprint" role="group" aria-label="Booking type">${kinds.map(k=>`<button data-qr="${k}" aria-pressed="${QR===k}">${lab[k]}</button>`).join('')}</div>
  <div class="list">${l.map(b=>{const s=STATUS[b.status];const refs=[b.conf&&{label:'Confirmation',value:b.conf},...(b.refs||[]).filter(r=>r.value)].filter(Boolean);
-  return `<div class="qr" ${b.status==='cancelled'?'style="opacity:.55"':''}><div class="qd">${b.start?`<b>${esc(parseLocal(b.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</b>${hasT(b.start)?esc(parseLocal(b.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}`:'No date'}</div><div><div class="row" style="gap:6px"><b class="sp">${esc(b.title)}</b>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:''}</div><div class="small">${esc([b.provider,b.arrive&&'Arrive by '+hm(b.arrive),b.meet,b.phone].filter(Boolean).join(' · '))}</div>${refs.length?`<div class="refs">${refs.map(r=>`<button class="conf" data-copy="${esc(r.value)}" aria-label="Copy ${esc(r.label)}"><small>${esc([r.label,r.who].filter(Boolean).join(' · '))}</small>${esc(r.value)}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>`}
+  return `<div class="qr" ${b.status==='cancelled'?'style="opacity:.55"':''}><div class="qd">${b.start?`<b>${esc(parseLocal(b.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</b>${hasT(b.start)?esc(parseLocal(b.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}`:'No date'}</div><div><div class="row" style="gap:6px"><b class="sp">${esc(b.title)}</b>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:''}</div><div class="small">${esc([b.provider,b.arrive&&'Arrive by '+hm(b.arrive),b.meet,phoneTxt(b.phone,b.ext)].filter(Boolean).join(' · '))}</div>${refs.length?`<div class="refs">${refs.map(r=>`<button class="conf" data-copy="${esc(r.value)}" aria-label="Copy ${esc(r.label)}"><small>${esc([r.label,r.who].filter(Boolean).join(' · '))}</small>${esc(r.value)}</button>`).join('')}</div>`:''}</div></div>`}).join('')}</div>`}
 let APT=null,APTp=null;
 const loadApt=()=>APTp||(APTp=fetch('airports.json').then(r=>r.json()).then(d=>APT=d.map(a=>({c:a[0],n:a[1],m:a[2],k:a[3],r:a[4],w:(a[1]+' '+a[2]+' '+a[3]).toLowerCase().split(/[\s,()\/–-]+/).filter(Boolean)}))).catch(()=>{APTp=null;return null}));
 function aptFind(q){q=q.trim().toLowerCase();if(!APT||q.length<2)return[];const Q=q.toUpperCase();const sc=a=>a.c===Q?0:a.c.startsWith(Q)?1:a.m.toLowerCase().startsWith(q)?2:a.n.toLowerCase().startsWith(q)?3:a.w.some(w=>w.startsWith(q))?4:9;
@@ -971,7 +1052,7 @@ function render(){
  }else{
   bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(BAR_LBL[view.tab]||''),GEAR);
   tabs.innerHTML=Object.entries(TAB_LBL).map(([k,v])=>`<button data-tab="${k}" aria-current="${view.tab===k||(k==='info'&&view.tab==='ideas')}"><svg viewBox="0 0 24 24">${TAB_ICON[k]}</svg>${v}</button>`).join('');
-  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · Abroad':''}${t.sample?' · sample':''}</div><h2><button data-edittrip>${esc(t.name)}</button></h2><button class="covd" data-edittrip>${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}${t.travelers.length?'<br>'+esc(t.travelers.join(', ')):''}</button><div class="crow">${t.start?`<span class="chip">${esc(status(t))}</span>`:''}<button class="edbtn" data-edittrip aria-label="Edit trip name, dates and people">✎ Edit trip</button></div></div></section>`;
+  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · International':''}${t.sample?' · sample':''}</div><h2><button data-edittrip>${esc(t.name)}</button></h2><button class="covd" data-edittrip>${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}${t.travelers.length?'<br>'+esc(t.travelers.join(', ')):''}</button><div class="crow">${t.start?`<span class="chip">${esc(status(t))}</span>`:''}<button class="edbtn" data-edittrip aria-label="Edit trip name, dates and people">✎ Edit trip</button></div></div></section>`;
   app.innerHTML=cover+`<div class="wrap trip-body">${tripTab(t)}</div>`;
  }
 }
@@ -990,13 +1071,13 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   const rems=t.bookings.filter(b=>b.status!=='cancelled').flatMap(remindersFor).filter(r=>r.at>now).sort((a,b)=>a.at-b.at).slice(0,4);
   const todo=t.packing.filter(p=>p.todo&&!p.done);const left=t.packing.filter(p=>!p.done&&!p.todo).length;
   const todays=it.find(([d])=>d===td);
-  return `${hero?`<div class="next"><div class="k">Next up</div><div class="t">${esc(hero.title)}</div><div class="cd" data-cd="${esc(hero.start)}">${esc(until(parseLocal(hero.start)))}</div><div class="m">${esc(fmtD(hero.start))}${hero.who?.length?' · '+esc(hero.who.join(', ')):''}</div><div class="acts"><button data-editb="${esc(hero.id)}">Edit</button>${hero.conf?`<button data-copy="${esc(hero.conf)}">Copy ${esc(hero.conf)}</button>`:''}${callBtn(hero.phone)}${hero.address?`<a class="btn" href="${esc(mapHref(hero.address))}" target="_blank" rel="noopener">Directions</a>`:''}</div></div>`:`<div class="card"><b>${st==='past'?'This trip is complete':live.length?'Nothing else coming up':'Nothing booked yet'}</b><div class="small">${st==='past'?'Duplicate it from the Guide tab to plan a similar one.':'Add flights, hotels, cars and tours.'}</div>${st==='past'?'':'<div class="acts"><button class="pri" data-editb="">+ Booking</button></div>'}</div>`}
+  return `${hero?`<div class="next"><div class="k">Next up</div><div class="t">${esc(hero.title)}</div><div class="cd" data-cd="${esc(hero.start)}">${esc(until(parseLocal(hero.start)))}</div><div class="m">${esc(fmtD(hero.start))}${hero.who?.length?' · '+esc(hero.who.join(', ')):''}</div><div class="acts"><button data-editb="${esc(hero.id)}">Edit</button>${hero.conf?`<button data-copy="${esc(hero.conf)}">Copy ${esc(hero.conf)}</button>`:''}${callBtn(hero.phone,'',hero.ext)}${hero.address?`<a class="btn" href="${esc(mapHref(hero.address))}" target="_blank" rel="noopener">Directions</a>`:''}</div></div>`:`<div class="card"><b>${st==='past'?'This trip is complete':live.length?'Nothing else coming up':'Nothing booked yet'}</b><div class="small">${st==='past'?'Duplicate it from the Guide tab to plan a similar one.':'Add flights, hotels, cars and tours.'}</div>${st==='past'?'':'<div class="acts"><button class="pri" data-editb="">+ Booking</button></div>'}</div>`}
   <div class="stat"><div><b>${t.start?esc(st==='upcoming'?daysTo(t.start):st==='now'?status(t).split(' of ')[0].replace('Day ',''):'✓'):'–'}</b><span>${st==='upcoming'?'Days to go':st==='now'?'Trip day':'Status'}</span></div><div><b>${live.length}</b><span>Bookings</span></div>${st==='now'?`<div><b>${(t.todos||[]).filter(x=>!x.done).length}</b><span>To-dos left</span></div>`:`<div><b>${left}</b><span>Left to pack</span></div>`}</div>
   ${ppAlerts(t)}${st!=='now'&&st!=='past'?getReady(t,todo):''}
   ${st==='now'?`<h3>Today</h3>${todays?dayBlock(t,todays[0],todays[1],now).replace('<div class="day">','<div class="day" style="margin-top:0">'):'<div class="card small">Nothing booked today.</div>'}${dayNotes(t,td)}`:''}
   ${rems.length?'<h3>Reminders</h3><div class="card">'+rems.map(r=>`<div class="rem"><b>${esc(r.label)}</b>${r.b.todo?`<button class="link ed2" data-edittd="${esc(r.b.id)}">Edit</button>`:`<button class="link ed2" data-editb="${esc(r.b.id)}">Edit</button>`}<span class="small">${esc(fmtDT(r.at))} · ${esc(until(r.at))}</span></div>`).join('')+'</div>':''}
   ${st==='now'||(st==='past'&&t.todos.length)?todoCard(t):''}
-  ${t.contacts.length?'<h3>Key contacts</h3><div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(c.phone)}</span></span>${callBtn(c.phone,'sm')}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button></div>`).join('')+'</div>':''}`;
+  ${t.contacts.length?'<h3>Key contacts</h3><div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(phoneTxt(c.phone,c.ext))}</span></span>${callBtn(c.phone,'sm',c.ext)}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button></div>`).join('')+'</div>':''}`;
  }
  const moreSeg=`<div class="seg noprint" role="group" aria-label="Show" style="margin-top:16px"><button data-tab="info" aria-pressed="${view.tab==='info'}">Trip info</button><button data-tab="ideas" aria-pressed="${view.tab==='ideas'}">Ideas${t.ideas?.length?' · '+t.ideas.length:''}</button></div>`;
  if(view.tab==='ideas')return moreSeg+ideasTab(t);
@@ -1014,7 +1095,7 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
   return `<div class="card ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct*163.4).toFixed(1)} 200" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${Math.round(pct*100)}%</text></svg><div><div style="font-size:20px;font-weight:800">Packing</div><div class="small">${done} of ${scope.length} packed${PF.who!=='*'?' · '+esc(PF.who||'Shared'):''}</div></div></div>
   <div class="seg noprint" role="group" aria-label="Show list for">${people.map(([k,v])=>`<button data-pf="${esc(k)}" aria-pressed="${PF.who===k}">${esc(v)}</button>`).join('')}<button data-hide aria-pressed="${PF.hide}">${PF.hide?'Show packed':'Hide packed'}</button></div>
   
-  ${addons.length?`<details class="card noprint"><summary><b>Add an activity pack</b> <span class="small">snorkeling, formal night, kids and more</span></summary><div class="acts">${addons.map(a=>`<button data-addon="${esc(a)}">+ ${esc(ADDON_NAME(a))}</button>`).join('')}</div></details>`:''}
+  ${t.abroad&&!t.skip.abroad&&missing(t,TEMPL.abroad).length?`<div class="card noprint row"><span class="sp"><b>International items</b><br><span class="small">${missing(t,TEMPL.abroad).length} suggestion${missing(t,TEMPL.abroad).length===1?'':'s'} not on your list, for example: ${esc(missing(t,TEMPL.abroad)[0].text)}.</span></span><button data-addon="@abroad">Review</button></div>`:''}${addons.length?`<details class="card noprint"><summary><b>Add an activity pack</b> <span class="small">snorkeling, formal night, kids and more</span></summary><div class="acts">${addons.map(a=>`<button data-addon="${esc(a)}">+ ${esc(ADDON_NAME(a))}</button>`).join('')}</div></details>`:''}
   <p class="small noprint">Tap ✎ to change or remove an item. Drag ⠿ to move it.</p>
   <div class="pack" id="pack">${cats.map(c=>{const its=vis.filter(p=>(p.cat||'Misc')===c);return its.length?`<h3>${esc(c)}</h3><ul data-cat="${esc(c)}">${its.map(p=>`<li class="${p.done?'done':''}" data-id="${esc(p.id)}"><span class="hdl" aria-hidden="true">⠿</span><input type="checkbox" id="p_${esc(p.id)}" data-tick="${esc(p.id)}" ${p.done?'checked':''}><label for="p_${esc(p.id)}" class="pl">${esc(p.text)}${p.qty>1?` <b class="q">×${p.qty}</b>`:''}${p.who?` <span class="tag">${esc(p.who)}</span>`:(PF.who&&PF.who!=='*'?' <span class="tag">Shared</span>':'')}${p.guess?' <span class="tag sug">suggested</span>':''}</label><button class="ghost ed2" data-editp="${esc(p.id)}" aria-label="Edit or remove ${esc(p.text)}">✎</button></li>`).join('')}</ul>`:''}).join('')||'<div class="empty">Nothing to show.</div>'}</div>
   <details class="card addpk noprint" id="addPk" ${PF.add?'open':''}><summary><b>+ Add an item</b></summary><form id="addP" class="addp"><input id="pText" placeholder="Add an item" required><input id="pCat" placeholder="Group (e.g. Clothes)" list="cats" aria-label="Group"><input id="pQty" type="number" min="1" value="1" aria-label="How many" data-sel><select id="pWho" aria-label="For">${[['','Shared'],...t.travelers.map(w=>[w,w])].map(([k,v])=>`<option value="${esc(k)}" ${PF.who===k?'selected':''}>${esc(v)}</option>`).join('')}</select><button class="pri">Add</button><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></form></details><div class="acts"><button id="uncheck">Uncheck all (for the trip home)</button></div>`;
@@ -1022,8 +1103,8 @@ function tripTab(t){const now=new Date(),td=todayStr();const it=itinerary(t);
  const tripDocs=DOCS.filter(d=>d.owner==='trip:'+t.id).length;const sorted=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  return moreSeg+`<div class="card"><div class="row"><span class="ico"><svg viewBox="0 0 24 24">${TYPE_ICON[t.type]||ICON.other}</svg></span><span class="sp"><b>${esc(t.name)}</b><br><span class="small">${esc([TYPES[t.type],t.dest].filter(Boolean).join(' · '))}</span></span></div>${t.travelers.length?`<div class="who" style="margin-top:10px">${t.travelers.map(w=>`<button data-personname="${esc(w)}" aria-label="${esc(w)}'s traveler profile">${esc(w)} ›</button>`).join('')}</div><div class="small" style="margin-top:4px">Tap a name for passport, IDs and emergency contacts.</div>`:''}${t.notes?`<p style="white-space:pre-wrap;margin-bottom:0">${esc(t.notes)}</p>`:''}<div class="acts"><button id="dupTrip">Duplicate trip</button><button data-docs="trip:${esc(t.id)}">Trip documents${tripDocs?' · '+tripDocs:''}</button></div></div>
   ${staysCard(t)}${guideCard(t)}
-  <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(c.phone)}</span></span>${callBtn(c.phone,'sm')}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
-  <form id="addC" class="row noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" style="flex:2"><input id="cPhone" placeholder="Phone" type="tel" style="flex:1"><button>Add</button></form>
+  <h3>Key contacts</h3>${t.contacts.length?'<div class="list">'+t.contacts.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span><br><span class="tm">${esc(phoneTxt(c.phone,c.ext))}</span></span>${callBtn(c.phone,'sm',c.ext)}<button class="ghost sm ed2" data-editc="${esc(c.id)}" aria-label="Edit contact">✎</button><button class="ghost sm" data-delc="${esc(c.id)}" aria-label="Remove contact">✕</button></div>`).join('')+'</div>':''}
+  <form id="addC" class="addc noprint" style="margin-top:10px"><input id="cName" placeholder="Name (e.g. travel insurance)" aria-label="Contact name">${phoneField('cPhone','','',{likely:countriesIn(t.dest),hint:t.abroad})}<button>Add contact</button></form>
   <h3>Loyalty and memberships</h3>${loyaltyList(true)}<div class="acts noprint"><button id="addLoy">+ Add a number</button></div>
   <h3>Calendar</h3><div class="card"><p class="small" style="margin-top:0">Adds every booking to your phone's calendar with alerts built in: check-in, leave for the airport, port time, car return and your own reminders. Calendar alerts work without signal.</p>${t.calSent?`<p class="small"><span class="tag ok2">✓ Added${typeof t.calSent==='string'?' '+esc(fmtD(t.calSent.slice(0,10))):''}</span> If you changed bookings since, add it again.</p>`:''}<div class="acts"><button id="icsTrip" class="pri">${t.calSent?'Add again':'Add trip to calendar'}</button>${t.calSent?'<button id="calRemove">Remove from calendar</button>':''}</div></div>
   <h3>Backup</h3><div class="card"><div class="acts" style="margin-top:0"><button id="pdf">Save as PDF / print</button><button id="expOne">Export this trip</button><button id="delTrip" style="color:#d92d20">Delete trip</button></div><p class="small">PDF: choose Save as PDF (or Share › Save to Files on iPhone) in the print screen.</p></div>
@@ -1050,7 +1131,7 @@ const PKEY='clausergo.profiles.v1';
 const blankPerson=()=>({id:uid(),name:'',birthday:'',pp:{num:'',country:'',exp:''},dl:{num:'',state:'',exp:''},ktn:'',redress:'',ec:[],seat:'',meal:'',allergies:'',meds:'',notes:''});
 function normPerson(p){const b=blankPerson();const s=v=>String(v??'');const o={...b,...p};o.id=s(o.id||uid());for(const k of ['name','birthday','ktn','redress','seat','meal','allergies','meds','notes'])o[k]=s(o[k]);
  o.pp={...b.pp,...(p.pp||{})};o.dl={...b.dl,...(p.dl||{})};for(const g of [o.pp,o.dl])for(const k in g)g[k]=s(g[k]);
- o.ec=(Array.isArray(p.ec)?p.ec:[]).filter(Boolean).map(c=>({name:s(c.name),rel:s(c.rel),phone:s(c.phone)})).filter(c=>c.name||c.phone);return o}
+ o.ec=(Array.isArray(p.ec)?p.ec:[]).filter(Boolean).map(c=>({name:s(c.name),rel:s(c.rel),phone:s(c.phone),ext:s(c.ext)})).filter(c=>c.name||c.phone);return o}
 function loadProfiles(){let e=null;try{e=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(_){}
  if(e&&e.enc)return{people:[],locked:true}; // written by a newer, locked version: leave it untouched
  return{people:(e?.data?.people||[]).map(normPerson)}}
@@ -1094,7 +1175,7 @@ function personScreen(p){const a=ageOf(p.birthday);const ts=tripsWith(p.name);co
  <h3>IDs</h3>${ids?`<div class="card">${ids}</div>`:`<div class="card small">No IDs saved. <button class="link sm" data-editperson="${esc(p.id)}">Add passport or license</button></div>`}
  ${p.seat||p.meal?`<h3>Preferences</h3><div class="card">${row('Seat',p.seat)}${row('Meal',p.meal)}</div>`:''}
  ${p.allergies||p.meds?`<h3>Health</h3><div class="card">${p.allergies?`<div class="kv"><span class="small">Allergies</span><b style="white-space:pre-wrap">${esc(p.allergies)}</b></div>`:''}${p.meds?`<div class="kv"><span class="small">Medications</span><b style="white-space:pre-wrap">${esc(p.meds)}</b></div>`:''}</div>`:''}
- <h3>Emergency contacts</h3>${p.ec.length?'<div class="list">'+p.ec.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span>${c.rel?` <span class="tm">· ${esc(c.rel)}</span>`:''}<br><span class="tm">${esc(c.phone)}</span></span>${callBtn(c.phone,'sm')}</div>`).join('')+'</div>':`<div class="card small">None yet. <button class="link sm" data-editperson="${esc(p.id)}">Add one</button></div>`}
+ <h3>Emergency contacts</h3>${p.ec.length?'<div class="list">'+p.ec.map(c=>`<div class="trow"><span class="sp"><span class="tt">${esc(c.name)}</span>${c.rel?` <span class="tm">· ${esc(c.rel)}</span>`:''}<br><span class="tm">${esc(phoneTxt(c.phone,c.ext))}</span></span>${callBtn(c.phone,'sm',c.ext)}</div>`).join('')+'</div>':`<div class="card small">None yet. <button class="link sm" data-editperson="${esc(p.id)}">Add one</button></div>`}
  <h3>Loyalty and memberships</h3>${loy.length?'<div class="list">'+loy.map(l=>`<div class="trow"><span class="sp"><span class="tt">${esc(l.program)}</span><br><button class="conf" style="margin-top:4px" data-copy="${esc(l.number)}">${esc(l.number)}</button></span><button class="ghost sm ed2" data-editl="${esc(l.id)}" aria-label="Edit ${esc(l.program)}">✎</button></div>`).join('')+'</div>':''}<div class="acts" style="margin-top:${loy.length?10:0}px"><button data-addloyfor="${esc(p.name)}">+ Add a number</button></div>
  ${p.notes?`<h3>Notes</h3><div class="card" style="white-space:pre-wrap">${esc(p.notes)}</div>`:''}
  ${ts.length?`<h3>Upcoming trips</h3><div class="list">${ts.map(tripRow).join('')}</div>`:''}
@@ -1104,7 +1185,7 @@ function renameTraveler(a,b){if(!a||a===b)return;const m=x=>x===a?b:x;
  for(const t of S.trips){t.travelers=t.travelers.map(m);for(const bk of t.bookings){bk.who=(bk.who||[]).map(m);for(const r of bk.refs||[])r.who=m(r.who)}for(const p of t.packing)p.who=m(p.who||'')}
  for(const l of S.loyalty)l.who=m(l.who||'');S.lastTravelers=(S.lastTravelers||[]).map(m);save()}
 function personForm(id,name){if(P.locked){toast('Profiles are locked');return}const d=document.getElementById('dlg');const x=P.people.find(p=>p.id===id)||{...blankPerson(),name:name||''};const isNew=!P.people.includes(x);
- const ecRow=c=>`<div class="ecrow"><input placeholder="Name" value="${esc(c.name)}" aria-label="Contact name"><input placeholder="Relationship" value="${esc(c.rel)}" aria-label="Relationship"><input placeholder="Phone" type="tel" value="${esc(c.phone)}" aria-label="Phone"><button type="button" class="ghost" data-rmec aria-label="Remove contact">✕</button></div>`;
+ let ecN=0;const ecRow=c=>`<div class="ecrow"><input placeholder="Name" value="${esc(c.name)}" aria-label="Contact name"><input placeholder="Relationship" value="${esc(c.rel)}" aria-label="Relationship">${phoneField('ec'+(++ecN)+'_phone',c.phone,c.ext)}<button type="button" class="ghost" data-rmec aria-label="Remove contact">✕</button></div>`;
  const f=(id,l,v,extra='')=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" ${extra}></div>`;
  d.innerHTML=`<form method="dialog" id="pf"><h2 style="margin-top:0">${isNew?'Add traveler':'Edit '+esc(x.name)}</h2>
  <div class="grid2">${f('p_name','Name',x.name,'required')}${f('p_bday','Birthday',x.birthday,'type="date"')}</div>
@@ -1122,26 +1203,27 @@ function personForm(id,name){if(P.locked){toast('Profiles are locked');return}co
  fm.onsubmit=e=>{if(e.submitter?.value!=='ok')return;const v=id=>d.querySelector('#'+id).value.trim();const nm=v('p_name');if(!nm){e.preventDefault();return}
   const dup=personOf(nm);if(dup&&dup!==x){e.preventDefault();toast('There is already a profile for '+nm);return}
   const old=x.name;Object.assign(x,{name:nm,birthday:v('p_bday'),pp:{num:v('p_ppnum'),country:v('p_ppc'),exp:v('p_ppexp')},dl:{num:v('p_dlnum'),state:v('p_dls'),exp:v('p_dlexp')},ktn:v('p_ktn'),redress:v('p_rd'),seat:v('p_seat'),meal:v('p_meal'),allergies:v('p_all'),meds:v('p_meds'),notes:v('p_notes'),
-   ec:[...d.querySelectorAll('.ecrow')].map(r=>{const [a,b,c]=[...r.querySelectorAll('input')].map(i=>i.value.trim());return{name:a,rel:b,phone:c}}).filter(c=>c.name||c.phone)});
+   ec:[...d.querySelectorAll('.ecrow')].map(r=>{const [a,b]=[...r.querySelectorAll('input')].map(i=>i.value.trim());return{name:a,rel:b,...readPhone(r.querySelector('[data-phf]'))}}).filter(c=>c.name||c.phone)});
   if(isNew)P.people.push(x);else if(old!==nm)renameTraveler(old,nm);saveProfiles();
   if(isNew){view={screen:'person',pid:x.id,back:view.screen==='person'?view.back:{...view}}}render();scrollTo(0,0);toast(isNew?'Profile saved':'Saved')}}
 // ---- Start planning wizard ----
+const intlSwitch=(id,on,sub)=>`<label class="swt"><span class="sp"><b>International trip</b><span class="small">${sub}</span></span><input type="checkbox" role="switch" id="${id}" ${on?'checked':''}></label>`;
 function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg');const W={step:1,type:'',name:'',dest:'',start:'',end:'',who:(S.lastTravelers||[]).join(', '),packs:new Set()};
  const draw=()=>{const addons=addonKeys().filter(a=>!({themepark:'theme-park',hiking:'hiking-day'}[W.type]===a));
   d.innerHTML=`<form method="dialog" id="wz"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=W.step?'on':''}"></i>`).join('')}</div><div class="small">Step ${W.step} of 3</div>
   ${W.step===1?`<h2 style="margin-top:6px">What kind of trip?</h2><p class="small" style="margin-top:0">This sets your starting packing list. You can still add any booking.</p><div class="types">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="wtype" id="wt_${k}" value="${k}" ${W.type===k?'checked':''}><label for="wt_${k}" class="t-${k}">${v}<small>${TYPE_SUB[k]}</small><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(k,true)}</svg></label></span>`).join('')}</div>`:''}
-  ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2><label for="w_dest">Where are you going?</label><div class="acw"><input id="w_dest" value="${esc(W.dest)}" placeholder="Type a city, e.g. Rome" autocomplete="off"></div>
+  ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2>${intlSwitch('w_abroad',W.abroad,'<b id="abNote" style="display:inline;font-size:inherit"></b> Adds passports, entry rules, money, a phone plan and plug adapters to your lists.'+(W.type==='cruise'?' Most cruises from the US stop in other countries.':''))}<label for="w_dest">Where are you going?</label><div class="acw"><input id="w_dest" value="${esc(W.dest)}" placeholder="Type a city, e.g. Rome" autocomplete="off"></div>
    <label for="w_name">Trip name</label><input id="w_name" value="${esc(W.name)}" placeholder="${esc(placeName(W.dest)||'New '+(TYPES[W.type]||'trip').toLowerCase())}"><p class="small" style="margin:4px 0 0">Optional. Leave blank to use the place name.</p>
    <div class="grid2"><div><label for="w_start">Start date</label><input id="w_start" type="date" value="${esc(W.start)}"></div><div><label for="w_end">End date</label><input id="w_end" type="date" value="${esc(W.end)}"></div></div>
    <label for="w_who">Who's going</label><input id="w_who" value="${esc(W.who)}">
-   <label class="chk" style="margin-top:14px"><input type="checkbox" id="w_abroad" ${W.abroad?'checked':''}>Leaving the country</label><p class="small" style="margin:4px 0 0"><b id="abNote"></b> Adds passports, entry rules, plug adapters and a phone plan to the list.${W.type==='cruise'?' Most cruises from the US stop in other countries.':''}</p>`:''}
+`:''}
   ${W.step===3?`<h2 style="margin-top:6px">Any activities?</h2><p class="small" style="margin-top:0">We'll add the right gear to the packing list for each traveler. You can change it later.</p><div class="packs">${addons.map(a=>`<label class="chk"><input type="checkbox" name="wpack" value="${esc(a)}" ${W.packs.has(a)?'checked':''}>${esc(ADDON_NAME(a))}</label>`).join('')||'<span class="small">No activity packs available.</span>'}</div>
-   <div class="card" style="margin-top:16px"><b>${esc(W.name||placeName(W.dest)||('New '+(TYPES[W.type]||'trip').toLowerCase()))}</b><div class="small">${esc([TYPES[W.type],W.abroad&&'Leaving the country',W.dest,W.start?fmtD(W.start)+(W.end?' – '+fmtD(W.end):''):'Dates later',W.who].filter(Boolean).join(' · '))}</div></div>`:''}
+   <div class="card" style="margin-top:16px"><b>${esc(W.name||placeName(W.dest)||('New '+(TYPES[W.type]||'trip').toLowerCase()))}</b><div class="small">${esc([TYPES[W.type],W.abroad&&'International',W.dest,W.start?fmtD(W.start)+(W.end?' – '+fmtD(W.end):''):'Dates later',W.who].filter(Boolean).join(' · '))}</div></div>`:''}
   <div class="acts"><button value="cancel" formnovalidate class="ghost">Cancel</button><span class="sp"></span>${W.step>1?'<button value="back" formnovalidate>Back</button>':''}<button class="${W.step===3?'cta':'pri'}" value="next">${W.step===3?'Create trip':'Next'}</button></div></form>`;
   const f=d.querySelector('#wz');
   const nameHint=()=>{const n=d.querySelector('#w_name');if(n)n.placeholder=placeName(d.querySelector('#w_dest').value)||'New '+(TYPES[W.type]||'trip').toLowerCase()};
   f.oninput=e=>{if(e.target.id==='w_dest')nameHint()};
-  if(W.step===2){chipify(d.querySelector('#w_who'));const di=d.querySelector('#w_dest');cityAC(di,()=>[],()=>{nameHint();const parts=di.value.split(',').map(x=>x.trim());const c=parts.length>1?parts[parts.length-1]:'';const ab=d.querySelector('#w_abroad');if(c&&CITY&&!W.abroadTouched){ab.checked=!/^(United States|USA|US)$/i.test(c);d.querySelector('#abNote').textContent=ab.checked?'Ticked for you because '+c+' is outside the US.':''}});d.querySelector('#w_abroad').addEventListener('change',()=>{W.abroadTouched=true;d.querySelector('#abNote').textContent=''})}
+  if(W.step===2){chipify(d.querySelector('#w_who'));const di=d.querySelector('#w_dest');const guess=()=>{const ab=d.querySelector('#w_abroad'),nt=d.querySelector('#abNote');if(!ab||W.abroadTouched)return;const cs=countriesIn(di.value);if(!cs.length)return;const c=cs.find(i=>!HOME_ISO.has(i));ab.checked=!!c;nt.textContent=c?'Turned on for '+ccName(c)+'.':''};cityAC(di,()=>[],()=>{nameHint();guess()});di.addEventListener('change',guess);d.querySelector('#w_abroad').addEventListener('change',()=>{W.abroadTouched=true;d.querySelector('#abNote').textContent=''})}
   f.onchange=e=>{if(e.target.name==='wtype'){W.type=e.target.value;W.step=2;draw()}};
   f.onsubmit=e=>{const a=e.submitter?.value;
    const keep=()=>{if(W.step===2){d.querySelector('#w_who').flush?.();for(const k of ['dest','name','start','end','who'])W[k]=d.querySelector('#w_'+k).value.trim();W.abroad=d.querySelector('#w_abroad').checked}if(W.step===3){W.packs=new Set([...f.querySelectorAll('input[name=wpack]:checked')].map(i=>i.value))}};
@@ -1160,11 +1242,13 @@ function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg'
 function typeExtras(t){const low=i=>i.text.toLowerCase();const others=Object.keys(TYPES).map(k=>new Set((TEMPL.types[k]||[]).map(low)));
  return (TEMPL.types[t.type]||[]).filter(i=>i&&i.text&&!others.every(o=>o.has(low(i)))&&addItems({...t,packing:[...t.packing]},[i])>0)}
 // After the type changes: offer the new type's items. Nothing is added unless the person taps Add.
-function offerTypeItems(t){const items=typeExtras(t);if(!items.length)return;const d=document.getElementById('dlg');
- d.innerHTML=`<form method="dialog" id="xf"><h2 style="margin-top:0">Add ${esc(TYPES[t.type])} packing items?</h2><p class="small" style="margin-top:0">Untick anything you don't need. Everything already on your list stays.</p><div class="packs">${items.map((i,n)=>`<label class="chk"><input type="checkbox" style="flex:none" name="xitem" value="${n}" checked>${esc(i.text)}</label>`).join('')}</div>
+const offerTypeItems=t=>offerItems(t,typeExtras(t),`Add ${TYPES[t.type]} packing items?`);
+const missing=(t,items)=>(items||[]).filter(i=>i&&i.text&&addItems({...t,packing:[...t.packing]},[i])>0);
+function offerItems(t,items,title,done){if(!items.length)return;const d=document.getElementById('dlg');
+ d.innerHTML=`<form method="dialog" id="xf"><h2 style="margin-top:0">${esc(title)}</h2><p class="small" style="margin-top:0">Untick anything you don't need. Everything already on your list stays.</p><div class="packs">${items.map((i,n)=>`<label class="chk"><input type="checkbox" style="flex:none" name="xitem" value="${n}" checked>${esc(i.text)}</label>`).join('')}</div>
  <div class="acts"><span class="sp"></span><button value="no">Not now</button><button class="pri" value="ok">Add items</button></div></form>`;
  d.showModal();d.scrollTop=0;
- d.querySelector('#xf').onsubmit=e=>{if(e.submitter?.value!=='ok')return;
+ d.querySelector('#xf').onsubmit=e=>{const a=e.submitter?.value;if(a){done?.();save();render()}if(a!=='ok')return;
   const pick=[...d.querySelectorAll('input[name=xitem]:checked')].map(i=>items[+i.value]);if(!pick.length)return;
   const snap=JSON.stringify(S);const c=addItems(t,pick);save();render();undoToast(`Added ${c} packing item${c===1?'':'s'}`,snap)}}
 function tripForm(t){if(!TEMPL_OK)loadTempl();
@@ -1172,7 +1256,7 @@ function tripForm(t){if(!TEMPL_OK)loadTempl();
  d.innerHTML=`<form method="dialog" id="tf"><h2 style="margin-top:0">Edit trip</h2>
  <label for="f_name">Trip name</label><input id="f_name" required value="${esc(t.name)}">
  <label>Trip type</label><div class="types compact">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="ftype" id="ft_${k}" value="${k}" ${t.type===k?'checked':''}><label for="ft_${k}" class="t-${k}">${v}</label></span>`).join('')}</div>
- <label class="chk" style="margin-top:12px"><input type="checkbox" id="f_abroad" ${t.abroad?'checked':''}>Leaving the country (passports, adapters, phone plan)</label>
+ ${intlSwitch('f_abroad',t.abroad,'Adds passports, entry rules, money, a phone plan and plug adapters to your lists.')}
  <label for="f_dest">Destination</label><input id="f_dest" value="${esc(t.dest)}">
  <label for="f_who">Who's going</label><input id="f_who" value="${esc(t.travelers.join(', '))}" placeholder="e.g. Alex, Sam, Kid 1">
  <div class="grid2"><div><label for="f_start">Start</label><input id="f_start" type="date" value="${esc(t.start)}"></div><div><label for="f_end">End</label><input id="f_end" type="date" value="${esc(t.end)}"></div></div>
@@ -1188,7 +1272,7 @@ function tripForm(t){if(!TEMPL_OK)loadTempl();
   S.lastTravelers=data.travelers;
   const oldType=t.type;const added=data.travelers.filter(w=>!t.travelers.includes(w));Object.assign(t,data);delete t.sample;
   if(added.length){const per=(TEMPL.types[oldType]||[]).filter(i=>i.perPerson);const keep=t.travelers;t.travelers=added;const c=addItems(t,per);t.travelers=keep;if(c)toast(`Added ${c} packing items for ${added.join(', ')}`)}
-  if(goAbroad){const c=addItems(t,TEMPL.abroad);if(c)toast(`Added ${c} items for leaving the country`)}
+  if(goAbroad){const c=addItems(t,TEMPL.abroad);if(c)toast(`Added ${c} international items`)}
   save();render();
   if(t.type!==oldType)setTimeout(()=>offerTypeItems(t),0)};
 }
@@ -1216,6 +1300,8 @@ function bookingForm(id,draft){
  const defs=k=>{if(!t.start)return null;const x=DEF[k]||DEF.other;let sd=t.start;if(k==='hotel'){const last=t.bookings.filter(o=>o.kind==='hotel'&&o.end&&o.status!=='cancelled').map(o=>dOnly(o.end)).sort().pop();if(last&&last>sd&&last<(t.end||t.start))sd=last}const s=sd+'T'+x[0];return {start:s,end:x[2]?(t.end||t.start)+'T'+x[2]:li(addMin(s,x[1]))}};
  let auto=null;if(isNew&&!b.start&&t.start){auto=defs(b.kind);Object.assign(b,auto)}
  const f=(k,l,type='text',extra='')=>`<label for="b_${k}">${l}</label><input id="b_${k}" type="${type}" value="${esc(b[k])}" ${extra}>`;
+ // Hotels, cars and tours start on the destination's country code; airlines and others are left for the person to pick.
+ const presetISO=(k,city)=>t.abroad&&['hotel','car','train','tour','dining'].includes(k)?(countriesIn(city)[0]||tripISO(t)||''):'';
  const refRow=r=>`<div class="refrow"><input placeholder="Label (Ticket, PNR)" value="${esc(r.label)}" aria-label="Number label"><input placeholder="Number" value="${esc(r.value)}" autocomplete="off" aria-label="Number"><select aria-label="Whose"><option value="">Everyone</option>${t.travelers.map(w=>`<option ${r.who===w?'selected':''}>${esc(w)}</option>`).join('')}</select><button type="button" class="ghost" data-rmref aria-label="Remove number">✕</button></div>`;
  const remRow=r=>`<div class="remrow"><input placeholder="e.g. All aboard in Nassau" value="${esc(r.label)}" aria-label="Reminder"><input type="datetime-local" value="${esc(r.at)}" aria-label="Reminder time"><button type="button" class="ghost" data-rmrow aria-label="Remove reminder">✕</button></div>`;
  d.innerHTML=`<form method="dialog" id="bf"><h2 style="margin-top:0">${isNew?'New booking':'Edit booking'}</h2>
@@ -1227,7 +1313,7 @@ function bookingForm(id,draft){
  <div id="carf">${f('city','Pickup city or airport (for searching)','text','autocomplete="off" placeholder="Chiusi, or FCO"')}</div>
  <div id="srch" class="card noprint" style="margin:12px 0 0;padding:10px 14px"></div>
  ${f('conf','Confirmation number','text','autocapitalize="characters" autocomplete="off"')}
- ${f('phone','Phone','tel')}<div id="addrw">${f('address','Address or terminal')}</div>
+ <label for="b_phone">Phone</label>${phoneField('b_phone',b.phone,b.ext,{iso:presetISO(b.kind,b.city),likely:[...new Set([...countriesIn(b.city),...countriesIn(t.dest),tripISO(t)])].filter(Boolean),hint:t.abroad})}<div id="addrw">${f('address','Address or terminal')}</div>
  <details id="bmore" class="bmore" ${!isNew?'open':''}><summary><b>More details</b><span class="small">Status, seats, extra numbers, who's going, cost, notes, reminders</span></summary>
  <label for="b_status">Status</label><select id="b_status"><option value="">Not set</option>${Object.entries(STATUS).map(([k,[v]])=>`<option value="${k}" ${b.status===k?'selected':''}>${v}</option>`).join('')}</select>
  <label>More numbers (tickets, PNR, voucher, pass cards)</label><div id="refs">${(b.refs||[]).map(refRow).join('')}</div><button type="button" id="addRef">+ Add a number</button>
@@ -1253,10 +1339,13 @@ function bookingForm(id,draft){
    const n=bf.querySelectorAll('input[name=bwho]:checked').length||t.travelers.length||2;const cy=encodeURIComponent(C);const gd=s=>parseLocal(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}).replace(',','');
    box.innerHTML=`<div class="small" style="margin-bottom:6px">Search ${esc(C)}, ${esc(fmtD(d1))} to ${esc(fmtD(d2))}, ${n} adult${n===1?'':'s'}. Book it there, then fill in the name and confirmation number below.</div><div class="acts" style="margin-top:0">${a('https://www.booking.com/searchresults.html?ss='+cy+'&checkin='+d1+'&checkout='+d2+'&group_adults='+n+'&no_rooms=1','Booking.com')}${a('https://www.expedia.com/Hotel-Search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Expedia')}${a('https://www.hotels.com/Hotel-Search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Hotels.com')}${a('https://www.kayak.com/hotels/'+encodeURIComponent(C.split(',')[0].trim())+'/'+d1+'/'+d2+'/'+n+'adults','Kayak')}${a('https://www.google.com/travel/search?q='+encodeURIComponent('hotels in '+C+' from '+gd(d1)+' to '+gd(d2)+' for '+n+' adults'),'Google Hotels')}${a('https://www.airbnb.com/s/'+cy+'/homes?checkin='+d1+'&checkout='+d2+'&adults='+n,'Airbnb')}${a('https://www.vrbo.com/search?destination='+cy+'&startDate='+d1+'&endDate='+d2+'&adults='+n,'Vrbo')}</div>`}
   else box.hidden=true};
+ const presetPhone=()=>{const w=bf.querySelector('[data-phf]');if(w.dataset.touched||w.querySelector('input').value)return;const i=presetISO(bf.querySelector('#b_kind').value,bf.querySelector('#b_city').value);w.dataset.iso=w.querySelector('select').value=i;phoneNote(w)};
+ bf.querySelector('#b_kind').addEventListener('change',presetPhone);bf.querySelector('#b_city').addEventListener('change',presetPhone);
+ if(t.abroad&&!tripISO(t))loadCity().then(()=>{if(bf.isConnected)presetPhone()});phoneNote(bf.querySelector('[data-phf]'));
  const TITLE_LBL={flight:['Shows on your list as','Fills in from From and To','Airline and flight number'],train:['Train','e.g. Rome to Florence','Rail company and train number'],hotel:['Hotel or rental name','e.g. Hotel Artemide','Booked through (optional)'],car:['Rental car','e.g. Midsize SUV at FCO','Rental company'],cruise:['Cruise','e.g. 7-night Eastern Caribbean','Cruise line and ship'],tour:['Tour or activity','e.g. Vatican tour, show tickets','Company'],dining:['Restaurant','e.g. Trattoria da Enzo','Booked through (optional)'],parking:['Parking','e.g. O\'Hare Economy Lot E','Company or lot (optional)'],other:['What','e.g. Airport parking','Company']};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],parking:['Drop off car','Pick up car'],cruise:['Embark','Disembark']};
  const kf=()=>{const k=bf.querySelector('#b_kind').value;{const q=id=>bf.querySelector(id);const srchFirst=['hotel','car'].includes(k);const order=srchFirst?['#tixf','#carf','#datew','#rtf','#srch','#namew']:['#tixf','#namew','#datew','#rtf','#carf','#srch'];let at=q('#b_kind');for(const id of order){const n=q(id);if(n){at.after(n);at=n}}}const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}bf.querySelector('#tixf').hidden=bf.querySelector('#tixd').hidden=!['flight','train'].includes(k);const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location',parking:'Lot address'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';const ft=['flight','train'].includes(k);bf.querySelector('#addrw').hidden=ft&&!bf.querySelector('#b_address').value;bf.querySelector('#meetw').hidden=['flight','train','hotel','car','parking'].includes(k)&&!bf.querySelector('#b_arrive').value&&!bf.querySelector('#b_meet').value;srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
- bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),srch);
+ bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),()=>{srch();presetPhone()});
  for(const id of ['b_from','b_to'])airportAC(bf.querySelector('#'+id),()=>bf.querySelector('#b_kind').value==='flight',()=>{const ti=bf.querySelector('#b_title'),F=bf.querySelector('#b_from').value.trim().toUpperCase(),T=bf.querySelector('#b_to').value.trim().toUpperCase();if(/^[A-Z]{3}$/.test(F)&&/^[A-Z]{3}$/.test(T)&&(!ti.value||/^[A-Z]{3} to [A-Z]{3}$/i.test(ti.value)))ti.value=F+' to '+T;srch()});bf.addEventListener('input',srch);
  if(isNew&&t.start){const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');let endTouched=false;
   E0.addEventListener('input',()=>endTouched=true);
@@ -1266,7 +1355,7 @@ function bookingForm(id,draft){
  bf.querySelector('#addRef').onclick=()=>bf.querySelector('#refs').insertAdjacentHTML('beforeend',refRow({label:'',value:'',who:''}));
  bf.addEventListener('click',e=>{if(e.target.closest('[data-rmrow]'))e.target.closest('.remrow').remove();if(e.target.closest('[data-rmref]'))e.target.closest('.refrow').remove()});
  bf.oninput=()=>{const all=[...bf.querySelectorAll('input,textarea')].map(i=>i.value).join(' ');d.querySelector('#pw').innerHTML=passportLike(all)?'<div class="warn">This looks like a passport number. Save it in the traveler profile instead, where it stays masked and out of trip exports.</div>':''};
- const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'])nb[k]=d.querySelector('#b_'+k).value.trim();S.cur=nb.cur;
+ const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'])nb[k]=d.querySelector('#b_'+k).value.trim();Object.assign(nb,readPhone(bf.querySelector('[data-phf]')));S.cur=nb.cur;
   nb.refs=[...bf.querySelectorAll('.refrow')].map(r=>{const [l,v]=r.querySelectorAll('input');return {label:l.value.trim(),value:v.value.trim(),who:r.querySelector('select').value}}).filter(r=>r.value);if(['flight'].includes(nb.kind)){nb.from=nb.from.length===3?nb.from.toUpperCase():nb.from;nb.to=nb.to.length===3?nb.to.toUpperCase():nb.to}
   nb.who=[...bf.querySelectorAll('input[name=bwho]:checked')].map(i=>i.value);nb.auto=bf.querySelector('#b_auto').checked;
   nb.rem=[...bf.querySelectorAll('.remrow')].map(r=>{const [l,a]=r.querySelectorAll('input');return {id:uid(),label:l.value.trim(),at:a.value}}).filter(r=>r.at);return nb};
@@ -1301,8 +1390,8 @@ function importData(txt){
  const list=Array.isArray(d.trips)?d.trips:[];let added=0,updated=0;const str=v=>String(v??'');
  for(const t of list){if(!t||typeof t!=='object'||!t.id||!t.name)continue;
   const clean={id:str(t.id),name:str(t.name),type:TYPES[t.type]||t.type==='international'?str(t.type):'other',abroad:!!t.abroad,dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
-   bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
-   contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone)})),
+   bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','ext','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
+   contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone),ext:str(c.ext)})),
    ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done})),
    todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
    days:Object.fromEntries(Object.entries(t.days&&typeof t.days==='object'?t.days:{}).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,v])=>[k,Object.fromEntries(['breakfast','lunch','dinner','plan','log'].map(f=>[f,str(v?.[f])]))])),
@@ -1343,6 +1432,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.docs)docsDlg(el.dataset.docs);
  else if(el.dataset.pf!==undefined){PF.who=el.dataset.pf;render()}
  else if(el.dataset.hide!==undefined){PF.hide=!PF.hide;render()}
+ else if(el.dataset.addon==='@abroad')offerItems(t,missing(t,TEMPL.abroad),'Add international items?',()=>t.skip.abroad=1);
  else if(el.dataset.addon){const n=addItems(t,TEMPL.addons[el.dataset.addon]);save();render();toast(n?`Added ${n} item${n===1?'':'s'}`:'Already on your list')}
  else if(el.dataset.delp){undoToast('Removed',JSON.stringify(S));t.packing=t.packing.filter(p=>p.id!==el.dataset.delp);save();render()}
  else if(el.dataset.delc){undoToast('Contact removed',JSON.stringify(S));t.contacts=t.contacts.filter(c=>c.id!==el.dataset.delc);save();render()}
@@ -1358,7 +1448,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.sched){const x=t.ideas.find(i=>i.id===el.dataset.sched);if(x)bookingForm(null,{kind:['food','sweets','drink'].includes(x.cat)?'dining':['sight','photo'].includes(x.cat)?'tour':'other',title:x.name,provider:'',conf:'',phone:'',address:x.address||[x.name,x.city].filter(Boolean).join(', '),web:x.web,start:t.start&&tripState(t)!=='now'?t.start+'T12:00':todayStr()+'T12:00',end:'',notes:x.notes,status:'',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]})}
  else if(el.dataset.editp){const x=t.packing.find(p=>p.id===el.dataset.editp);if(x)miniForm('Edit packing item',[['text','Item'],['cat','Group','list',[...new Set(t.packing.map(p=>p.cat||'Misc'))]],['qty','How many','number'],['who','For','select',[['','Shared'],...t.travelers.map(w=>[w,w])]]],x,n=>{x.text=n.text||x.text;x.cat=n.cat||'Misc';x.qty=Math.max(1,parseInt(n.qty)||1);x.who=n.who},()=>{t.packing=t.packing.filter(p=>p!==x)})}
  else if(el.dataset.edittd){const x=t.todos.find(i=>i.id===el.dataset.edittd);if(x)miniForm('Edit to-do',[['text','To-do'],['due','Due (optional)','datetime-local']],x,n=>{x.text=n.text||x.text;x.due=n.due},()=>{t.todos=t.todos.filter(i=>i!==x)})}
- else if(el.dataset.editc){const x=t.contacts.find(i=>i.id===el.dataset.editc);if(x)miniForm('Edit contact',[['name','Name'],['phone','Phone','tel']],x,n=>{x.name=n.name||x.name;x.phone=n.phone},()=>{t.contacts=t.contacts.filter(i=>i!==x)})}
+ else if(el.dataset.editc){const x=t.contacts.find(i=>i.id===el.dataset.editc);if(x)miniForm('Edit contact',[['name','Name'],['phone','Phone','phone',{likely:countriesIn(t.dest),hint:t.abroad}]],x,n=>{x.name=n.name||x.name;x.phone=n.phone;x.ext=n.ext},()=>{t.contacts=t.contacts.filter(i=>i!==x)})}
  else if(el.dataset.editl){const x=S.loyalty.find(i=>i.id===el.dataset.editl);if(x)miniForm('Edit number',[['program','Program'],['number','Number'],['who','Whose']],x,n=>{x.program=n.program||x.program;x.number=n.number||x.number;x.who=n.who},()=>{S.loyalty=S.loyalty.filter(i=>i!==x)})}
  else if(el.dataset.deltd){undoToast('To-do removed',JSON.stringify(S));t.todos=t.todos.filter(x=>x.id!==el.dataset.deltd);save();render()}
  else if(el.id==='icsTodos'){const ev=todoEvents(t);calExport(slug(t.name)+'-todos.ics',icsFor(ev,t),ev.length)}
@@ -1393,9 +1483,9 @@ document.addEventListener('click',e=>{
 const selSug=e=>{const el=e.target;if(el.matches?.('input[data-sel]')&&el.value&&el.value===el.defaultValue)setTimeout(()=>{try{el.select()}catch(_){}},0)};document.addEventListener('focusin',selSug);document.addEventListener('click',selSug,true);
 document.addEventListener('input',e=>{if(e.target.id==='tq'){view.q=e.target.value;render();const q=document.getElementById('tq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
 function miniForm(title,fields,x,onSave,onDel){const d=document.getElementById('dlg');
- const inp=([k,l,type='text',opts])=>type==='select'?`<label for="m_${k}">${l}</label><select id="m_${k}">${opts.map(([v,lb])=>`<option value="${esc(v)}" ${(x[k]||'')===v?'selected':''}>${esc(lb)}</option>`).join('')}</select>`:type==='list'?`<label for="m_${k}">${l}</label><input id="m_${k}" value="${esc(x[k])}" list="m_${k}_l"><datalist id="m_${k}_l">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:`<label for="m_${k}">${l}</label><input id="m_${k}" type="${type}" value="${esc(x[k])}" ${type==='number'?'min="1" inputmode="numeric"':''}>`;
+ const inp=([k,l,type='text',opts])=>type==='phone'?`<label for="m_${k}">${l}</label>${phoneField('m_'+k,x[k],x.ext,opts)}`:type==='select'?`<label for="m_${k}">${l}</label><select id="m_${k}">${opts.map(([v,lb])=>`<option value="${esc(v)}" ${(x[k]||'')===v?'selected':''}>${esc(lb)}</option>`).join('')}</select>`:type==='list'?`<label for="m_${k}">${l}</label><input id="m_${k}" value="${esc(x[k])}" list="m_${k}_l"><datalist id="m_${k}_l">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:`<label for="m_${k}">${l}</label><input id="m_${k}" type="${type}" value="${esc(x[k])}" ${type==='number'?'min="1" inputmode="numeric"':''}>`;
  d.innerHTML=`<form method="dialog" id="mf"><h2 style="margin-top:0">${esc(title)}</h2>${fields.map(inp).join('')}<div class="acts">${onDel?'<button value="del" formnovalidate style="color:#c0392b">Delete</button>':''}<span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
- d.showModal();d.querySelector('#mf').onsubmit=e=>{const a=e.submitter?.value;if(a==='del'){const snap=JSON.stringify(S);onDel();save();render();undoToast('Removed',snap);return}if(a!=='ok')return;const n={};for(const [k] of fields)n[k]=d.querySelector('#m_'+k).value.trim();onSave(n);save();render()}}
+ d.showModal();d.querySelectorAll('[data-phf]').forEach(phoneNote);d.querySelector('#mf').onsubmit=e=>{const a=e.submitter?.value;if(a==='del'){const snap=JSON.stringify(S);onDel();save();render();undoToast('Removed',snap);return}if(a!=='ok')return;const n={};for(const [k,,ty] of fields)if(ty==='phone')Object.assign(n,readPhone(d.querySelector('[data-phf]')));else n[k]=d.querySelector('#m_'+k).value.trim();onSave(n);save();render()}}
 function confirmBox(msg,yes){const d=document.getElementById('dlg');d.innerHTML=`<form method="dialog"><p>${esc(msg)}</p><div class="acts"><span class="sp"></span><button value="no">Cancel</button><button class="pri" value="yes">Delete</button></div></form>`;d.showModal();d.querySelector('form').onsubmit=e=>{if(e.submitter?.value==='yes')yes()}}
 document.addEventListener('change',e=>{
  if(e.target.dataset.todo){const x=trip().todos.find(i=>i.id===e.target.dataset.todo);x.done=e.target.checked;save();render()}
@@ -1405,12 +1495,12 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
  if(e.target.id==='addP'){e.preventDefault();const x=document.getElementById('pText').value.trim();if(!x)return;trip().packing.push({id:uid(),text:x,cat:document.getElementById('pCat').value.trim()||'Misc',qty:Math.max(1,parseInt(document.getElementById('pQty').value)||1),who:document.getElementById('pWho').value,done:false});PF.add=true;save();render();toast('Added '+x);document.getElementById('pText')?.focus()}
  if(e.target.id==='addTd'){e.preventDefault();const x=document.getElementById('tdText').value.trim();if(!x)return;trip().todos.push({id:uid(),text:x,due:document.getElementById('tdDue').value,done:false});save();render();document.getElementById('tdText')?.focus()}
- if(e.target.id==='addC'){e.preventDefault();const n=document.getElementById('cName').value.trim(),p=document.getElementById('cPhone').value.trim();if(!n)return;trip().contacts.push({id:uid(),name:n,phone:p});save();render()}
+ if(e.target.id==='addC'){e.preventDefault();const n=document.getElementById('cName').value.trim();if(!n)return;trip().contacts.push({id:uid(),name:n,...readPhone(e.target.querySelector('[data-phf]'))});save();render()}
  if(e.target.id==='addL'){e.preventDefault();const g=id=>document.getElementById(id).value.trim();if(!g('lProg')||!g('lNum'))return;S.loyalty.push({id:uid(),program:g('lProg'),number:g('lNum'),who:g('lWho')});save();render()}
 });
 // Keep password managers (LastPass, 1Password, Bitwarden, Dashlane) from offering to fill trip fields.
 // Chrome and Edge ignore autocomplete="off" on address-type fields and fill the user's HOME address; they do respect a value they don't recognize.
-const ADDRISH=/_(phone|address|city|dest)$|^c(Name|Phone)$/;
+const ADDRISH=/_(phone|phone_ext|address|city|dest)$|^c(Name|Phone|Phone_ext)$/;
 const noFill=()=>{for(const el of document.querySelectorAll('form:not([data-lpignore]),input:not([data-lpignore]),textarea:not([data-lpignore]),select:not([data-lpignore])')){if(el.type==='file'||el.type==='checkbox'||el.type==='radio')continue;el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','');el.setAttribute('data-bwignore','true');el.setAttribute('data-form-type','other');if(el.tagName!=='SELECT')el.setAttribute('autocomplete',ADDRISH.test(el.id)?'trip-place':'off')}};
 new MutationObserver(noFill).observe(document.documentElement,{childList:true,subtree:true});noFill();
 // Second guard: picking one autofill suggestion can also fill other fields. Keep only the field being edited; put the rest back.
