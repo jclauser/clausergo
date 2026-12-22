@@ -1129,7 +1129,7 @@ function personForm(id,name){if(P.locked){toast('Profiles are locked');return}co
 function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg');const W={step:1,type:'',name:'',dest:'',start:'',end:'',who:(S.lastTravelers||[]).join(', '),packs:new Set()};
  const draw=()=>{const addons=addonKeys().filter(a=>!({themepark:'theme-park',hiking:'hiking-day'}[W.type]===a));
   d.innerHTML=`<form method="dialog" id="wz"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=W.step?'on':''}"></i>`).join('')}</div><div class="small">Step ${W.step} of 3</div>
-  ${W.step===1?`<h2 style="margin-top:6px">What kind of trip?</h2><div class="types">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="wtype" id="wt_${k}" value="${k}" ${W.type===k?'checked':''}><label for="wt_${k}" class="t-${k}">${v}<small>${TYPE_SUB[k]}</small><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(k,true)}</svg></label></span>`).join('')}</div>`:''}
+  ${W.step===1?`<h2 style="margin-top:6px">What kind of trip?</h2><p class="small" style="margin-top:0">This sets your starting packing list. You can still add any booking.</p><div class="types">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="wtype" id="wt_${k}" value="${k}" ${W.type===k?'checked':''}><label for="wt_${k}" class="t-${k}">${v}<small>${TYPE_SUB[k]}</small><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(k,true)}</svg></label></span>`).join('')}</div>`:''}
   ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2><label for="w_dest">Where are you going?</label><div class="acw"><input id="w_dest" value="${esc(W.dest)}" placeholder="Type a city, e.g. Rome" autocomplete="off"></div>
    <label for="w_name">Trip name</label><input id="w_name" value="${esc(W.name)}" placeholder="${esc(placeName(W.dest)||'New '+(TYPES[W.type]||'trip').toLowerCase())}"><p class="small" style="margin:4px 0 0">Optional. Leave blank to use the place name.</p>
    <div class="grid2"><div><label for="w_start">Start date</label><input id="w_start" type="date" value="${esc(W.start)}"></div><div><label for="w_end">End date</label><input id="w_end" type="date" value="${esc(W.end)}"></div></div>
@@ -1156,7 +1156,18 @@ function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg'
    normTrip(nt);S.trips.push(nt);save();d.close();view={screen:'trip',trip:nt.id,tab:'plan'};DOCS=[];render();scrollTo(0,0);toast('Trip created. Next, add your bookings.')};
   setTimeout(()=>{const el=d.querySelector(W.step===2?'#w_dest':'input:checked,input');el&&el.focus&&W.step===2&&el.focus()},50)};
  draw();d.showModal()}
-function tripForm(t){
+// What a trip type adds beyond the basics every type shares, minus what this trip already lists.
+function typeExtras(t){const low=i=>i.text.toLowerCase();const others=Object.keys(TYPES).map(k=>new Set((TEMPL.types[k]||[]).map(low)));
+ return (TEMPL.types[t.type]||[]).filter(i=>i&&i.text&&!others.every(o=>o.has(low(i)))&&addItems({...t,packing:[...t.packing]},[i])>0)}
+// After the type changes: offer the new type's items. Nothing is added unless the person taps Add.
+function offerTypeItems(t){const items=typeExtras(t);if(!items.length)return;const d=document.getElementById('dlg');
+ d.innerHTML=`<form method="dialog" id="xf"><h2 style="margin-top:0">Add ${esc(TYPES[t.type])} packing items?</h2><p class="small" style="margin-top:0">Untick anything you don't need. Everything already on your list stays.</p><div class="packs">${items.map((i,n)=>`<label class="chk"><input type="checkbox" style="flex:none" name="xitem" value="${n}" checked>${esc(i.text)}</label>`).join('')}</div>
+ <div class="acts"><span class="sp"></span><button value="no">Not now</button><button class="pri" value="ok">Add items</button></div></form>`;
+ d.showModal();d.scrollTop=0;
+ d.querySelector('#xf').onsubmit=e=>{if(e.submitter?.value!=='ok')return;
+  const pick=[...d.querySelectorAll('input[name=xitem]:checked')].map(i=>items[+i.value]);if(!pick.length)return;
+  const snap=JSON.stringify(S);const c=addItems(t,pick);save();render();undoToast(`Added ${c} packing item${c===1?'':'s'}`,snap)}}
+function tripForm(t){if(!TEMPL_OK)loadTempl();
  const d=document.getElementById('dlg');
  d.innerHTML=`<form method="dialog" id="tf"><h2 style="margin-top:0">Edit trip</h2>
  <label for="f_name">Trip name</label><input id="f_name" required value="${esc(t.name)}">
@@ -1175,10 +1186,11 @@ function tripForm(t){
   if(!data.name){e.preventDefault();return}
   if(data.start&&data.end&&data.end<data.start){e.preventDefault();toast('End date is before the start date');return}
   S.lastTravelers=data.travelers;
-  const added=data.travelers.filter(w=>!t.travelers.includes(w));Object.assign(t,data);delete t.sample;
-  if(added.length){const per=(TEMPL.types[t.type]||[]).filter(i=>i.perPerson);const keep=t.travelers;t.travelers=added;const c=addItems(t,per);t.travelers=keep;if(c)toast(`Added ${c} packing items for ${added.join(', ')}`)}
+  const oldType=t.type;const added=data.travelers.filter(w=>!t.travelers.includes(w));Object.assign(t,data);delete t.sample;
+  if(added.length){const per=(TEMPL.types[oldType]||[]).filter(i=>i.perPerson);const keep=t.travelers;t.travelers=added;const c=addItems(t,per);t.travelers=keep;if(c)toast(`Added ${c} packing items for ${added.join(', ')}`)}
   if(goAbroad){const c=addItems(t,TEMPL.abroad);if(c)toast(`Added ${c} items for leaving the country`)}
-  save();render()};
+  save();render();
+  if(t.type!==oldType)setTimeout(()=>offerTypeItems(t),0)};
 }
 function dupTripForm(t){
  const d=document.getElementById('dlg');
