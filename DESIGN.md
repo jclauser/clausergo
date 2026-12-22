@@ -64,3 +64,7 @@ Shown in the Guide tab for international trips. `help` = State Department page n
 - **Embassy phones:** from the same travel.state.gov pages. Update `checked` when you re-check them.
 - **Entry rules:** never store them, only link.
 - **Plugs:** worldstandards.eu and worldpopulationreview.com. **Driving side:** worldstandards.eu. **Currencies:** Unicode CLDR.
+
+## Flights with connections
+
+A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,term,gate,aterm,seats`). The booking's own `from`, `to`, `start`, `end` and `provider` are a summary made by `sumLegs()`; never edit them separately. Flights saved before this have no `legs` and are split only when edited (`legsFrom()`). Use `legsOf(b)` for one entry per flight, `calLegs(b)` for calendar events, `flightsOf(t)` for time zones. A return trip is its own booking.
