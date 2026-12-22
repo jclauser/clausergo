@@ -605,9 +605,12 @@ html.big #app,html.big #dlg{zoom:1.14}
 <main id="app"></main>
 <nav class="tabs" id="tabs" hidden></nav>
 <dialog id="dlg"></dialog>
+<script src="sync.js"></script>
 <script>
 {
 const KEY='tripfolio.v1';
+// Address of the trip storage service (sync/worker.js). Not a secret. Empty = private trip links are hidden.
+const SYNC_URL='';
 const TYPES={cruise:'Cruise',resort:'Resort',themepark:'Theme park',city:'City & sightseeing',hiking:'Hiking',roadtrip:'Road trip',other:'Other'};
 const KINDS={flight:'Flight',hotel:'Hotel',dining:'Dining',car:'Rental car',parking:'Parking',train:'Train',cruise:'Cruise',tour:'Tour or activity',other:'Other'};
 const ICON={
@@ -916,11 +919,16 @@ function calRemove(){const d=document.getElementById('dlg');const t=trip();
 const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'application/json');
 
 // ---- State ----
+let RAW=null; // what this tab last read or wrote; must come before load()
 let S=load();
-function load(){let s=null;try{const r=localStorage.getItem(KEY);if(r)s=JSON.parse(r)}catch(e){}if(!s)s={v:1,trips:[sample()]};return migrate(s)}
+function load(){let s=null;let r=null;try{r=RAW=localStorage.getItem(KEY)}catch(e){}
+// Trips that can't be read are set aside, never overwritten.
+ if(r)try{s=JSON.parse(r)}catch(e){try{localStorage.setItem(KEY+'.unreadable',r)}catch(_){}}
+ if(!s)s={v:1,trips:[sample()]};return migrate(s)}
 function normTrip(t){if(t.sample&&t.notes)t.notes=t.notes.replace(/Delete it from (More|Trip info)\./,'Delete it from the Guide tab.');if(t.type==='international'){t.type='city';t.abroad=true}t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.intl={add:[],hide:[],...t.intl};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
-function migrate(s){s.loyalty=s.loyalty||[];if(!s.themeV2){if(s.theme!=='dark')s.theme='auto';s.themeV2=1}s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
+function migrate(s){s.loyalty=s.loyalty||[];s.sync=s.sync||{};if(!s.themeV2){if(s.theme!=='dark')s.theme='auto';s.themeV2=1}s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
+function store(){try{const r=JSON.stringify(S);localStorage.setItem(KEY,r);RAW=r;return true}catch(e){toast('Could not save on this device');return false}}
+function save(){syncStamp();store();syncSoon()}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
 const SKINS={scrap:{name:'Scrapbook',bar:['#E6D6B8','#1E1A15']},sage:{name:'Sage & Terracotta',bar:['#F6F2EA','#191B18'],trip:['#4F6F52','#2F4733']},ocean:{name:'Ocean (original)',bar:['#0b2a5b','#0a0d13']}};
 const applyTheme=()=>{const m=S.theme;const sk=SKINS[S.skin]?S.skin:'scrap';document.documentElement.dataset.skin=sk;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=(view.screen==='trip'&&SKINS[sk].trip||SKINS[sk].bar)[dk?1:0];document.documentElement.classList.toggle('big',!!S.big)};applyTheme();
@@ -942,7 +950,7 @@ function sample(){
 const trip=()=>S.trips.find(t=>t.id===view.trip);
 
 let UNDO=null;
-function undoToast(m,snap){UNDO=()=>{S=migrate(JSON.parse(snap))};document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast undo';d.innerHTML=`<span>${esc(m)}</span><button data-undo>Undo</button>`;document.body.append(d);setTimeout(()=>{d.remove()},7000)}
+function undoToast(m,snap){UNDO=()=>{const sy=S.sync;S=migrate(JSON.parse(snap));S.sync=sy};document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast undo';d.innerHTML=`<span>${esc(m)}</span><button data-undo>Undo</button>`;document.body.append(d);setTimeout(()=>{d.remove()},7000)}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied '+txt)}catch(e){toast('Copy not allowed here')}}
 
@@ -1383,16 +1391,16 @@ function render(){
   app.innerHTML=`<section class="hero"><svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="330" cy="60" r="90" fill="#fff" opacity=".05"/><circle cx="330" cy="60" r="50" fill="#fff" opacity=".05"/><path d="M-10 210 C 90 160, 170 60, 380 40" stroke="#fff" stroke-width="2" stroke-dasharray="3 7" fill="none" opacity=".35"/><path d="M378 34l14 6-12 8z" fill="#ff6b4a"/><path d="M0 260 L0 228 Q100 210 200 222 T400 214 L400 260Z" fill="#fff" opacity=".06"/></svg><div class="wrap"><div class="hello">${greeting()}</div><h2>Where are we going next?</h2>
   <div class="actions"><button class="act main" id="startPlan"><span class="ai">${SVGI.plus}</span><b>Start planning</b><span>Create a new trip in three quick steps</span></button><button class="act" data-go="trips"><span class="ai">${SVGI.trips}</span><b>Manage trips</b><span>${S.trips.length} saved trip${S.trips.length===1?'':'s'}${live.length?' · 1 in progress':''}</span></button></div></div></section>
   <div class="wrap">${a2hsCard()}${feat?`<h3>${tripState(feat)==='now'?'Happening now':'Up next'}</h3>${featCard(feat)}`:''}
-  ${ts.length>1||(ts.length&&!feat)?`<div class="row" style="margin-top:22px"><h2 class="sp" style="margin:0">Your trips</h2><button class="link" data-go="trips">See all</button></div><div class="list" style="margin-top:12px">${[...ts.filter(x=>tripState(x)!=='past'&&tripState(x)!=='draft'),...ts.filter(x=>tripState(x)==='draft'),...ts.filter(x=>tripState(x)==='past').reverse()].filter(x=>x!==feat).slice(0,3).map(tripRow).join('')}</div>`:ts.length?'':'<div class="card" style="margin-top:20px"><b>No trips yet</b><p class="small" style="margin:4px 0 0">Tap Start planning to create your first trip. Everything is saved on this phone and works without signal.</p></div>'}
+  ${ts.length>1||(ts.length&&!feat)?`<div class="row" style="margin-top:22px"><h2 class="sp" style="margin:0">Your trips</h2><button class="link" data-go="trips">See all</button></div><div class="list" style="margin-top:12px">${[...ts.filter(x=>tripState(x)!=='past'&&tripState(x)!=='draft'),...ts.filter(x=>tripState(x)==='draft'),...ts.filter(x=>tripState(x)==='past').reverse()].filter(x=>x!==feat).slice(0,3).map(tripRow).join('')}</div>`:ts.length?'':'<div class="card" style="margin-top:20px"><b>No trips yet</b><p class="small" style="margin:4px 0 0">Tap Start planning to create your first trip. Everything is saved on this phone and works without signal.</p>'+(SYNC_URL?'<div class="acts"><button data-joinlink>Open a private trip link</button></div>':'')+'</div>'}
   </div>`;
  }else if(view.screen==='trips'){
-  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Manage trips','<button class="link" id="startPlan">+ New</button>'+GEAR);
+  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Manage trips','<button class="link" id="startPlan">+ New</button>'+GEAR);const addShared=SYNC_URL?'<div class="acts" style="margin-top:22px"><button data-joinlink>Open a private trip link</button></div>':'';
   const q=(view.q||'').toLowerCase();const seg=view.seg||'upcoming';
   const ts=sortTrips(S.trips).filter(x=>!q||(x.name+' '+x.dest+' '+TYPES[x.type]).toLowerCase().includes(q));
   const groups=seg==='past'?[['Past trips',ts.filter(x=>tripState(x)==='past').reverse()]]:[['In progress',ts.filter(x=>tripState(x)==='now')],['Upcoming',ts.filter(x=>tripState(x)==='upcoming')],['Drafts (no dates yet)',ts.filter(x=>tripState(x)==='draft')]];
   app.innerHTML=`<div class="wrap" style="padding-top:14px"><div class="search">${SVGI.search}<input id="tq" type="search" placeholder="Search trips" value="${esc(view.q||'')}" aria-label="Search trips"></div>
   <div class="seg" role="group" aria-label="Show"><button data-seg="upcoming" aria-pressed="${seg!=='past'}">Current and upcoming</button><button data-seg="past" aria-pressed="${seg==='past'}">Past</button></div>
-  ${groups.filter(g=>g[1].length).map(([h,l])=>`<h3>${h}</h3><div class="list">${l.map(tripRow).join('')}</div>`).join('')||`<div class="empty">${q?'No trips match your search.':seg==='past'?'No past trips yet.':'No trips yet.'}<div style="margin-top:12px"><button class="cta" id="startPlan">Start planning</button></div></div>`}</div>`;
+  ${groups.filter(g=>g[1].length).map(([h,l])=>`<h3>${h}</h3><div class="list">${l.map(tripRow).join('')}</div>`).join('')||`<div class="empty">${q?'No trips match your search.':seg==='past'?'No past trips yet.':'No trips yet.'}<div style="margin-top:12px"><button class="cta" id="startPlan">Start planning</button></div></div>`}${addShared}</div>`;
  }else if(view.screen==='people'){
   bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Travelers','<button class="link" data-newperson="">+ Add</button>');
   app.innerHTML=peopleScreen();
@@ -1405,11 +1413,11 @@ function render(){
   bar.innerHTML=barHtml(view.back?`<button class="link" data-back>${view.back.screen==='trip'?'‹ Trip':'‹ Trips'}</button>`:'<button class="link" data-go="home">‹ Home</button>','Settings','');
   app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Style</h2><div class="seg" role="group" aria-label="Style">${Object.entries(SKINS).map(([k,v])=>`<button data-skin-set="${k}" aria-pressed="${(SKINS[S.skin]?S.skin:'scrap')===k}">${v.name}</button>`).join('')}</div><h2>Light or dark</h2><div class="seg" role="group" aria-label="Appearance">${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
   <form id="addL" class="card noprint"><b>Add a number</b><div class="grid2"><div><label for="lProg">Program</label><input id="lProg" placeholder="Airline, hotel, Global Entry" required></div><div><label for="lNum">Number</label><input id="lNum" required autocomplete="off"></div></div><label for="lWho">Whose</label><input id="lWho" placeholder="Optional"><div class="acts"><button class="pri">Add</button></div></form>
-  <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this phone and work without signal. To share, export a file and send it; the other person taps Import file on their phone.</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><label class="chk"><input type="checkbox" id="expProf">Include traveler profiles (full passport and license numbers). Only tick this for your own backup, never for a file you share.</label><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div></div>`;
+  <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this device and work without signal. ${SYNC_URL?'To see a trip on another device, or share it, open the trip and tap Share. The file below is a backup copy.':'To share, export a file and send it; the other person taps Import file on their phone.'}</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><label class="chk"><input type="checkbox" id="expProf">Include traveler profiles (full passport and license numbers). Only tick this for your own backup, never for a file you share.</label><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div></div>`;
  }else{
   bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(BAR_LBL[view.tab]||''),GEAR);
   tabs.innerHTML=Object.entries(TAB_LBL).map(([k,v])=>`<button data-tab="${k}" aria-current="${view.tab===k||(k==='info'&&view.tab==='ideas')}"><svg viewBox="0 0 24 24">${TAB_ICON[k]}</svg>${v}</button>`).join('');
-  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · International':''}${t.sample?' · sample':''}</div><h2><button data-edittrip>${esc(t.name)}</button></h2><button class="covd" data-edittrip>${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}${t.travelers.length?'<br>'+esc(t.travelers.join(', ')):''}</button><div class="crow">${t.start?`<span class="chip">${esc(status(t))}</span>`:''}<button class="edbtn" data-edittrip aria-label="Edit trip name, dates and people">✎ Edit trip</button></div></div></section>`;
+  const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · International':''}${t.sample?' · sample':''}</div><h2><button data-edittrip>${esc(t.name)}</button></h2><button class="covd" data-edittrip>${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}${t.travelers.length?'<br>'+esc(t.travelers.join(', ')):''}</button><div class="crow">${t.start?`<span class="chip">${esc(status(t))}</span>`:''}<button class="edbtn" data-edittrip aria-label="Edit trip name, dates and people">✎ Edit trip</button>${SYNC_URL?`<button class="edbtn" data-share data-syncst>${esc(syncLabel(t))}</button>`:''}</div></div></section>`;
   app.innerHTML=cover+`<div class="wrap trip-body">${tripTab(t)}</div>`;
  }
 }
@@ -1830,23 +1838,141 @@ function docsDlg(owner){
  d.querySelectorAll('[data-deldoc]').forEach(btn=>btn.onclick=async()=>{await IDB.del(btn.dataset.deldoc);DOCS=await IDB.byTrip(t.id);d.close();render();docsDlg(owner)});
 }
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'trip';
+// Every field a trip can hold, in a fixed order and as the right type. Imports and private links both go through this,
+// so a new trip field must be added here, and FORMAT in sync.js raised.
+function cleanTrip(t){const str=v=>String(v??'');
+ return {id:str(t.id),name:str(t.name),type:TYPES[t.type]||t.type==='international'?str(t.type):'other',abroad:!!t.abroad,dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
+  bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','ext','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),meal:DMEALS[b.meal]?b.meal:'',legs:b.kind==='flight'?cleanLegs(b.legs):[],checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
+  contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone),ext:str(c.ext)})),
+  ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done,meals:(Array.isArray(x.meals)?x.meals:[]).filter(m=>DMEALS[m]),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day)?x.day:'',booked:str(x.booked)})),
+  todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
+  days:Object.fromEntries(Object.entries(t.days&&typeof t.days==='object'?t.days:{}).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,v])=>[k,Object.fromEntries(['breakfast','lunch','dinner','plan','log'].map(f=>[f,str(v?.[f])]))])),
+  intl:Object.fromEntries(['add','hide'].map(k=>[k,(Array.isArray(t.intl?.[k])?t.intl[k]:[]).filter(i=>CC[i])])),
+  guide:(Array.isArray(t.guide)?t.guide:[]).map(g=>({id:str(g?.id||uid()),title:str(g?.title),body:str(g?.body)})),
+  packing:(t.packing||[]).map(p=>({id:str(p.id||uid()),cat:str(p.cat||'Misc'),text:str(p.text),qty:Math.max(1,parseInt(p.qty)||1),who:str(p.who),done:!!p.done,guess:!!p.guess,todo:!!p.todo})),
+  skip:Object.fromEntries(Object.entries(t.skip&&typeof t.skip==='object'?t.skip:{}).filter(([,v])=>v).map(([k])=>[k,1]))};}
 function importData(txt){
  let d;try{d=JSON.parse(txt)}catch(e){toast('That file is not a trip export');return}
- const list=Array.isArray(d.trips)?d.trips:[];let added=0,updated=0;const str=v=>String(v??'');
+ const list=Array.isArray(d.trips)?d.trips:[];let added=0,updated=0,kept=0;const str=v=>String(v??'');
  for(const t of list){if(!t||typeof t!=='object'||!t.id||!t.name)continue;
-  const clean={id:str(t.id),name:str(t.name),type:TYPES[t.type]||t.type==='international'?str(t.type):'other',abroad:!!t.abroad,dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
-   bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','ext','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),meal:DMEALS[b.meal]?b.meal:'',legs:b.kind==='flight'?cleanLegs(b.legs):[],checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
-   contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone),ext:str(c.ext)})),
-   ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done,meals:(Array.isArray(x.meals)?x.meals:[]).filter(m=>DMEALS[m]),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day)?x.day:'',booked:str(x.booked)})),
-   todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
-   days:Object.fromEntries(Object.entries(t.days&&typeof t.days==='object'?t.days:{}).filter(([k])=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(([k,v])=>[k,Object.fromEntries(['breakfast','lunch','dinner','plan','log'].map(f=>[f,str(v?.[f])]))])),
-   intl:Object.fromEntries(['add','hide'].map(k=>[k,(Array.isArray(t.intl?.[k])?t.intl[k]:[]).filter(i=>CC[i])])),
-   guide:(Array.isArray(t.guide)?t.guide:[]).map(g=>({id:str(g?.id||uid()),title:str(g?.title),body:str(g?.body)})),
-   packing:(t.packing||[]).map(p=>({id:str(p.id||uid()),cat:str(p.cat||'Misc'),text:str(p.text),qty:Math.max(1,parseInt(p.qty)||1),who:str(p.who),done:!!p.done,guess:!!p.guess,todo:!!p.todo}))};
+  if(S.sync[t.id]){kept++;continue}
+  const clean=cleanTrip(t);
   normTrip(clean);const i=S.trips.findIndex(x=>x.id===clean.id);if(i>=0){S.trips[i]=clean;updated++}else{S.trips.push(clean);added++}}
  for(const l of Array.isArray(d.loyalty)?d.loyalty:[]){if(!l||!l.number)continue;const c={id:str(l.id||uid()),program:str(l.program),number:str(l.number),who:str(l.who)};const i=S.loyalty.findIndex(x=>x.id===c.id);if(i>=0)S.loyalty[i]=c;else S.loyalty.push(c)}
  let np=0;if(Array.isArray(d.profiles)&&!P.locked){for(const x of d.profiles){if(!x||typeof x!=='object'||!x.name)continue;const c=normPerson(x);const i=P.people.findIndex(p=>p.id===c.id||p.name.toLowerCase()===c.name.toLowerCase());if(i>=0)P.people[i]=c;else P.people.push(c);np++}saveProfiles()}
- save();render();toast(`Imported: ${added} new, ${updated} updated`+(np?`, ${np} traveler profile${np===1?'':'s'}`:''))}
+ save();render();toast(`Imported: ${added} new, ${updated} updated`+(kept?`, ${kept} skipped because a private link keeps ${kept===1?'it':'them'} up to date`:'')+(np?`, ${np} traveler profile${np===1?'':'s'}`:''))}
+
+// ---- Private trip links ----
+// S.sync[tripId] = {s: link secret, tid: the trip's id on the device that made the link, rev, base: the trip as last synced, mt: when each detail changed, loc: details changed here since, at, st}.
+// It lives inside S so a trip and its base are always saved together. The merge rules are in sync.js.
+// Never synced: photos and PDFs, traveler profiles, loyalty numbers, and whether the trip is in this device's calendar.
+const syncDoc=t=>{const c=cleanTrip(t);delete c.id;return c};
+const sameDoc=(a,b)=>TripSync.plain(a)===TripSync.plain(b);
+const linkOf=s=>location.origin+location.pathname+'#t='+s;
+const SYNC={run:new Map(),again:new Set(),timer:0,fails:0};
+const linkedTrip=id=>S.sync[id]&&S.trips.find(t=>t.id===id);
+const syncDirty=(t,l)=>!sameDoc(syncDoc(t),l.base);
+function syncStamp(){for(const id in S.sync){const t=linkedTrip(id);if(!t)continue;const l=S.sync[id];l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc)}}
+function syncSoon(ms=1200){if(!SYNC_URL||!Object.keys(S.sync).length)return;syncShow();clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncAll,ms)}
+function syncAll(){for(const id in S.sync)syncTrip(id)}
+// Not a moment to redraw: a form is open, an item is being dragged, or someone is typing.
+const syncBusy=()=>{const a=document.activeElement;return document.getElementById('dlg').open||!!drag||!!(a&&a.closest?.('#app')&&isText(a)&&a.value)};
+// Another tab or window may have saved since this one last read. Take its copy before changing anything.
+function freshen(){let r;try{r=localStorage.getItem(KEY)}catch(e){return true}if(!r||r===RAW)return true;if(syncBusy())return false;S=load();dropUndo();render();return true}
+// An undo is a snapshot of everything, so it would also undo what other devices just changed.
+function dropUndo(){UNDO=null;document.querySelectorAll('.toast.undo').forEach(x=>x.remove())}
+const SYNC_ST={offline:'Waiting for signal',busy:'Trip storage isn\'t answering. We\'ll keep trying',big:'This trip is too big to sync. Shorten long notes',full:'Trip storage is full or busy. Try again tomorrow',bad:'The stored copy can\'t be read',old:'Update the app to keep syncing: close it and open it again'};
+function syncLabel(t){const l=S.sync[t.id];if(!l)return'Share';if(l.st==='ended')return'! Link is off';if(l.st&&l.st!=='offline')return'! Not syncing';return syncDirty(t,l)?(l.st==='offline'?'Waiting for signal':'Syncing…'):'✓ Synced'}
+function syncShow(){const t=view.screen==='trip'&&trip();if(!t)return;for(const el of document.querySelectorAll('[data-syncst]'))el.textContent=syncLabel(t);const n=document.getElementById('syncNote');if(n)n.textContent=syncNote(t)}
+function syncNote(t){const l=S.sync[t.id];if(!l)return'';if(l.st)return(SYNC_ST[l.st]||SYNC_ST.busy)+'.'+(syncDirty(t,l)?' Your changes are saved on this device.':'');if(syncDirty(t,l))return'Sending your changes…';return'Up to date. Last checked '+new Date(l.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.'}
+function syncTrip(id){if(!SYNC_URL)return Promise.resolve();if(SYNC.run.has(id)){SYNC.again.add(id);return SYNC.run.get(id)}
+ const p=syncOnce(id).catch(e=>{const l=S.sync[id];if(e.code!=='wait'){SYNC.fails++;if(l&&l.st!==(e.code||'busy')){l.st=e.code||'busy';store()}}if(!e.code)console.error(e)}).finally(()=>{SYNC.run.delete(id);syncShow();if(SYNC.again.delete(id))syncTrip(id)});
+ SYNC.run.set(id,p);return p}
+async function syncOnce(id){
+ const wait=()=>{syncSoon(3000);throw Object.assign(new Error('wait'),{code:'wait'})};
+ for(let n=0;n<6;n++){
+  if(!freshen())wait();
+  let l=S.sync[id];if(!l||!linkedTrip(id)||l.st==='ended')return;const s=l.s,asked=l.rev;
+  const r=await TripSync.get(SYNC_URL,s,asked);
+  if(!freshen())wait();
+  l=S.sync[id];let t=linkedTrip(id);if(!l||!t||l.s!==s)return;if(l.rev!==asked)continue;
+  if(r&&r.rev<l.rev)l.rev=r.rev; // storage was restored from an older copy: ours is newer, so send it again
+  else if(r){if(r.doc.f>TripSync.FORMAT)throw Object.assign(new Error('old'),{code:'old'});
+   const got=readShared(r.doc);if(syncBusy()&&!sameDoc(got.trip,syncDoc(t)))wait();
+   l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc);const before=syncDoc(t);
+   const m=TripSync.merge(l.base,before,got.trip,Object.fromEntries(Object.entries(l.loc).map(([k,v])=>[k,v[1]])),got.mt);
+   l.base=got.trip;l.mt=m.mt;l.rev=r.rev;const next=syncDoc({...m.doc,id});
+   if(!sameDoc(next,before)){Object.assign(t,next);normTrip(t);dropUndo()}
+   l.loc=TripSync.stamp(l.base,syncDoc(t),l.loc);l.at=Date.now();delete l.st;store();
+   if(!sameDoc(next,before)&&!syncBusy()){const y=scrollY;render();scrollTo(0,y);if(view.trip===id)toast('Updated from another device')}}
+  const doc=syncDoc(t);if(sameDoc(doc,l.base)&&!(r&&r.rev===l.rev&&asked>l.rev)){l.at=Date.now();delete l.st;SYNC.fails=0;store();return}
+  const mt={...l.mt};for(const k in l.loc)mt[k]=l.loc[k][1];const sent=l.rev;let rev;
+  try{rev=await TripSync.put(SYNC_URL,s,sent,{f:TripSync.FORMAT,tid:l.tid||id,trip:doc,mt})}catch(e){if(e.code==='changed')continue;throw e}
+  // Storage now holds doc. If another tab moved this trip on meanwhile, the next check sorts it out.
+  if(!freshen())wait();
+  l=S.sync[id];t=linkedTrip(id);if(!l||!t||l.s!==s)return;if(l.rev!==sent)continue;
+  l.base=doc;l.rev=rev;l.mt=mt;l.loc=TripSync.stamp(doc,syncDoc(t),l.loc);l.at=Date.now();delete l.st;SYNC.fails=0;store();
+  if(!syncDirty(t,l))return}
+ wait()}
+// What came from storage was written by anyone with the link, so it gets the same checks as an imported file.
+function readShared(d){const now=Date.now(),mt={};for(const [k,v] of Object.entries(d.mt&&typeof d.mt==='object'?d.mt:{}))if(Number.isFinite(v))mt[k]=Math.min(v,now);
+ if(!d.trip||typeof d.trip!=='object'||!d.trip.name)throw Object.assign(new Error('bad'),{code:'bad'});return{trip:syncDoc({...d.trip,id:'x'}),mt,tid:/^[\w-]{1,40}$/.test(d.tid)?d.tid:''}}
+async function linkTrip(id){const s=TripSync.newSecret(),t=S.trips.find(x=>x.id===id);const doc=syncDoc(t);
+ const rev=await TripSync.put(SYNC_URL,s,0,{f:TripSync.FORMAT,tid:id,trip:doc,mt:{}});freshen();if(!S.trips.some(x=>x.id===id))return '';
+ delete S.trips.find(x=>x.id===id).sample;S.sync[id]={s,rev,base:doc,mt:{},loc:{},at:Date.now()};save();return s}
+const syncErr=e=>e.code==='offline'?'No connection. Try again when you have signal.':(SYNC_ST[e.code]||SYNC_ST.busy)+'.';
+function shareDlg(){const t=trip();if(!t||!SYNC_URL)return;const d=document.getElementById('dlg'),l=S.sync[t.id],off=l?.st==='ended',url=l?linkOf(l.s):'';
+ d.innerHTML=`<form method="dialog" id="shf"><h2 style="margin-top:0">${l&&!off?'Private trip link':'Share this trip'}</h2>
+ ${off?'<div class="warn">This trip\'s link was turned off. The trip is still on this device, but it no longer syncs.</div>':''}
+ ${l&&!off?`<p style="margin-top:0">Open this link on your other devices, or send it to people you travel with. Changes show up on all of them.</p>
+ <input id="shUrl" readonly value="${esc(url)}" aria-label="Private link"><div class="acts">${navigator.share?'<button type="button" class="pri" data-sh="send">Send link</button><button type="button" data-sh="copy">Copy</button>':'<button type="button" class="pri" data-sh="copy">Copy link</button>'}</div>
+ <p class="small" id="syncNote" role="status">${esc(syncNote(t))}</p>
+ <div class="warn"><b>Anyone with this link can see and change this trip</b>, including confirmation numbers. Send it only to people you trust.</div>
+ <p class="small">Save the link somewhere safe. It can't be recovered if every device that has it is lost.</p>
+ <details><summary class="small">Turn off or replace the link</summary><div class="acts"><button type="button" data-sh="new">Make a new link</button><button type="button" data-sh="end" style="color:#d92d20">Turn off link</button><button type="button" data-sh="leave">Stop syncing on this device</button></div><p class="small">People who already opened the trip keep the copy on their device.</p></details>`
+ :`<p style="margin-top:0">Create a private link to open this trip on any device. Nobody needs an account, and changes sync both ways. It still works without signal.</p>
+ <p class="small"><b>Shared:</b> bookings with confirmation numbers, itinerary, packing, notes, contacts and ideas. The trip is scrambled before it leaves this device, and only the link can unscramble it.</p>
+ <p class="small"><b>Not shared:</b> photos and PDFs, traveler profiles, and loyalty numbers.</p>
+ <div class="acts"><button type="button" class="pri" data-sh="make">Create private link</button></div>`}
+ <div class="acts"><span class="sp"></span><button value="close">Done</button></div></form>`;
+ if(!d.open)d.showModal();const id=t.id;
+ d.querySelector('#shf').onclick=async e=>{const b=e.target.closest('[data-sh]'),a=b?.dataset.sh;if(!a)return;
+  if(a==='copy'){try{await navigator.clipboard.writeText(url);b.textContent='✓ Copied'}catch(_){d.querySelector('#shUrl').select();toast('Press and hold the link to copy it')}return}
+  if(a==='send'){navigator.share({title:t.name,text:'Our trip in ClauserGo: '+t.name,url}).catch(()=>{});return}
+  const again=()=>{render();shareDlg()};const go=async f=>{b.disabled=true;try{await f();if(d.open&&d.querySelector('#shf'))again();else render()}catch(x){b.disabled=false;toast(syncErr(x))}};
+  if(a==='make')return go(async()=>{delete S.sync[id];await linkTrip(id)});
+  const unlink=()=>{freshen();delete S.sync[id];save()};const old=l.s;
+  // Ending a link that has already ended is fine.
+  const end=()=>TripSync.end(SYNC_URL,old).catch(x=>{if(x.code!=='ended')throw x});
+  const ask=(msg,ok,f)=>{d.close();setTimeout(()=>confirmBox(msg,()=>setTimeout(async()=>{try{await f();render()}catch(x){render();toast(syncErr(x))}},0),ok),0)};
+  if(a==='leave')ask('Stop syncing on this device? The trip stays here, but changes no longer go back and forth. Copy the link first if you may want it again.','Stop syncing',async()=>{unlink();toast('Stopped syncing')});
+  if(a==='end')ask('Turn off this link for everyone? The stored copy is erased. Every device keeps the trip as it is now, but they stop syncing.','Turn off',async()=>{await syncTrip(id);await end();unlink();toast('Link turned off')});
+  if(a==='new')ask('Make a new link? The old one stops working for everyone. Send the new one to the people and devices that should keep syncing.','Make new link',async()=>{await syncTrip(id);await end();unlink();await linkTrip(id);render();shareDlg()})}}
+// iPhone keeps the Home Screen app's trips apart from Safari's, and links always open in Safari.
+const homeNote=s=>isIOS&&!standalone()?`<div class="warn"><b>Using ClauserGo from your Home Screen?</b> It keeps its trips apart from Safari. Copy the link, open ClauserGo from your Home Screen, then tap Manage trips and Open a private trip link.<div class="acts"><button type="button" class="sm" data-cplink="${esc(linkOf(s))}">Copy link</button></div></div>`:'';
+function joinAsk(){const d=document.getElementById('dlg');d.innerHTML=`<form method="dialog" id="jf"><h2 style="margin-top:0">Open a private trip link</h2><label for="j_url">Paste the link</label><input id="j_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…#t=…"><div class="acts"><span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Open</button></div></form>`;
+ d.showModal();d.querySelector('#jf').onsubmit=e=>{if(e.submitter?.value!=='ok')return;const s=TripSync.secretIn(d.querySelector('#j_url').value);if(!s){e.preventDefault();toast('That isn\'t a complete trip link');return}setTimeout(()=>joinTrip(s),0)}}
+async function joinTrip(s){const d=document.getElementById('dlg');const openIt=id=>{view={screen:'trip',trip:id,tab:'today'};PF={who:'*',hide:false};DOCS=[];render();loadDocs();scrollTo(0,0)};
+ const box=h=>{d.innerHTML=`<form method="dialog" id="jt">${h}</form>`;if(!d.open)d.showModal();d.querySelector('[data-cplink]')?.addEventListener('click',e=>copyLink(e.target))};
+ const copyLink=async b=>{try{await navigator.clipboard.writeText(b.dataset.cplink);b.textContent='✓ Copied'}catch(_){toast('Copy not allowed here')}};
+ const have=Object.keys(S.sync).find(id=>S.sync[id].s===s&&linkedTrip(id)&&S.sync[id].st!=='ended');if(have){openIt(have);syncTrip(have);return}
+ box('<p role="status">Opening the trip…</p><div class="acts"><span class="sp"></span><button value="cancel">Cancel</button></div>');const mine=d.querySelector('#jt');
+ let r,got;try{r=await TripSync.get(SYNC_URL,s);if(r.doc.f>TripSync.FORMAT)throw Object.assign(new Error('old'),{code:'old'});got=readShared(r.doc)}
+ catch(e){if(!mine.isConnected||!d.open)return;const m=e.code==='ended'?'This link doesn\'t work. It may have been turned off or replaced, so ask for a new one.':syncErr(e);
+  box(`<h2 style="margin-top:0">Couldn't open the trip</h2><p>${esc(m)}</p><div class="acts"><span class="sp"></span><button value="cancel">Close</button>${e.code==='ended'||e.code==='bad'?'':'<button class="pri" value="again">Try again</button>'}</div>`);d.querySelector('#jt').onsubmit=e=>{if(e.submitter?.value==='again')setTimeout(()=>joinTrip(s),0)};return}
+ if(!mine.isConnected||!d.open)return;const t=got.trip,here=got.tid&&S.trips.find(x=>x.id===got.tid);
+ box(`<h2 style="margin-top:0">${esc(t.name)}</h2><p class="small" style="margin-top:0">${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}<br>${t.bookings.length} booking${t.bookings.length===1?'':'s'}, ${t.packing.length} packing item${t.packing.length===1?'':'s'}</p>
+ ${homeNote(s)}${here?`<div class="warn">A copy of this trip is already on this device. <b>Keep both</b> adds the shared one next to it. <b>Replace mine</b> swaps your copy for the shared one, and changes made only in your copy are lost.</div>`:'<p>Add this trip to this device? Changes you make will show up for everyone who has the link.</p>'}
+ <div class="acts"><button value="cancel">Not now</button><span class="sp"></span>${here?'<button value="swap">Replace mine</button><button class="pri" value="add">Keep both</button>':'<button class="pri" value="add">Add trip</button>'}</div>`);
+ d.querySelector('#jt').onsubmit=e=>{const a=e.submitter?.value;if(a!=='add'&&a!=='swap')return;setTimeout(()=>{freshen();const cur=got.tid&&S.trips.find(x=>x.id===got.tid);let id;
+  if(a==='swap'&&cur){id=cur.id;Object.assign(cur,t);delete cur.sample}else{id=cur||!got.tid?uid():got.tid;S.trips.push(normTrip({...structuredClone(t),id}))}
+  dropUndo();S.sync[id]={s,tid:got.tid,rev:r.rev,base:t,mt:got.mt,loc:{},at:Date.now()};save();openIt(id);toast('Trip added. It will stay in sync.')},0)}}
+function joinFromUrl(){const s=TripSync.secretIn(location.hash);if(!s)return;history.replaceState(null,'',location.pathname+location.search);const d=document.getElementById('dlg');if(d.open)d.close();if(SYNC_URL)joinTrip(s);else toast('Trip links aren\'t available yet')}
+// Check when the app opens or comes back, when signal returns, and every 30 seconds while it's on screen (less often if storage isn't answering).
+function syncStart(){joinFromUrl();addEventListener('hashchange',joinFromUrl);if(!SYNC_URL)return;syncAll();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){SYNC.fails=0;freshen()}syncAll()});addEventListener('online',syncAll);
+ addEventListener('storage',e=>{if(e.key===KEY)freshen()});let n=0;
+ setInterval(()=>{n++;if(!document.hidden&&navigator.onLine&&n%Math.min(10,1+SYNC.fails)===0)syncAll()},30000)}
 
 // ---- Drag to reorder / regroup packing items (works with touch) ----
 let drag=null;
@@ -1935,7 +2061,9 @@ document.addEventListener('click',e=>{
  else if(el.id==='addLoy')miniForm('Add a number',[['program','Program (airline, hotel, Global Entry)'],['number','Number'],['who','Whose (optional)']],{},n=>{if(n.program&&n.number)S.loyalty.push({id:uid(),program:n.program,number:n.number,who:n.who})});
  else if(el.id==='a2hsX'){S.a2hs=1;save();render()}
  else if(el.dataset.undo!==undefined){if(UNDO){UNDO();UNDO=null;save();render()}}
- else if(el.id==='delTrip'){confirmBox(`Delete "${t.name}" and its documents from this phone?`,()=>{IDB.delTrip(t.id).catch(()=>{});S.trips=S.trips.filter(x=>x.id!==t.id);view={screen:'trips',trip:null,tab:'today'};DOCS=[];save();render()})}
+ else if(el.dataset.share!==undefined)shareDlg();
+ else if(el.dataset.joinlink!==undefined)joinAsk();
+ else if(el.id==='delTrip'){confirmBox(`Delete "${t.name}" and its documents from this phone?`+(S.sync[t.id]?' Its private link keeps working, and other devices keep the trip. To stop that, tap Share and turn the link off first.':''),()=>{delete S.sync[t.id];IDB.delTrip(t.id).catch(()=>{});S.trips=S.trips.filter(x=>x.id!==t.id);view={screen:'trips',trip:null,tab:'today'};DOCS=[];save();render()})}
 });
 // A prefilled suggestion stays selected until you change it, so typing replaces it.
 const selSug=e=>{const el=e.target;if(el.matches?.('input[data-sel]')&&el.value&&el.value===el.defaultValue)setTimeout(()=>{try{el.select()}catch(_){}},0)};document.addEventListener('focusin',selSug);document.addEventListener('click',selSug,true);
@@ -1944,7 +2072,7 @@ function miniForm(title,fields,x,onSave,onDel){const d=document.getElementById('
  const inp=([k,l,type='text',opts])=>type==='phone'?`<label for="m_${k}">${l}</label>${phoneField('m_'+k,x[k],x.ext,opts)}`:type==='select'?`<label for="m_${k}">${l}</label><select id="m_${k}">${opts.map(([v,lb])=>`<option value="${esc(v)}" ${(x[k]||'')===v?'selected':''}>${esc(lb)}</option>`).join('')}</select>`:type==='list'?`<label for="m_${k}">${l}</label><input id="m_${k}" value="${esc(x[k])}" list="m_${k}_l"><datalist id="m_${k}_l">${opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:`<label for="m_${k}">${l}</label><input id="m_${k}" type="${type}" value="${esc(x[k])}" ${type==='number'?'min="1" inputmode="numeric"':''}>`;
  d.innerHTML=`<form method="dialog" id="mf"><h2 style="margin-top:0">${esc(title)}</h2>${fields.map(inp).join('')}<div class="acts">${onDel?'<button value="del" formnovalidate style="color:#c0392b">Delete</button>':''}<span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok">Save</button></div></form>`;
  d.showModal();d.querySelectorAll('[data-phf]').forEach(phoneNote);d.querySelector('#mf').onsubmit=e=>{const a=e.submitter?.value;if(a==='del'){const snap=JSON.stringify(S);onDel();save();render();undoToast('Removed',snap);return}if(a!=='ok')return;const n={};for(const [k,,ty] of fields)if(ty==='phone')Object.assign(n,readPhone(d.querySelector('[data-phf]')));else n[k]=d.querySelector('#m_'+k).value.trim();onSave(n);save();render()}}
-function confirmBox(msg,yes){const d=document.getElementById('dlg');d.innerHTML=`<form method="dialog"><p>${esc(msg)}</p><div class="acts"><span class="sp"></span><button value="no">Cancel</button><button class="pri" value="yes">Delete</button></div></form>`;d.showModal();d.querySelector('form').onsubmit=e=>{if(e.submitter?.value==='yes')yes()}}
+function confirmBox(msg,yes,ok='Delete'){const d=document.getElementById('dlg');d.innerHTML=`<form method="dialog"><p>${esc(msg)}</p><div class="acts"><span class="sp"></span><button value="no">Cancel</button><button class="pri" value="yes">${esc(ok)}</button></div></form>`;d.showModal();d.querySelector('form').onsubmit=e=>{if(e.submitter?.value==='yes')yes()}}
 document.addEventListener('change',e=>{
  if(e.target.dataset.todo){const x=trip().todos.find(i=>i.id===e.target.dataset.todo);x.done=e.target.checked;save();render()}
  if(e.target.dataset.tick){const p=trip().packing.find(x=>x.id===e.target.dataset.tick);p.done=e.target.checked;save();render()}
@@ -1978,7 +2106,7 @@ loadZones().then(()=>document.querySelectorAll('[data-gcal]').forEach(freshGcal)
 const net=()=>document.getElementById('off').hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
-render();
+render();syncStart();
 }
 </script>
 </body>

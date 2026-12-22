@@ -5,8 +5,9 @@ An offline-first trip planner you install from the browser: bookings, packing li
 **Open it:** https://jclauser.github.io/clausergo/
 On iPhone, open the link in Safari, tap Share › Add to Home Screen. On Android, open it in Chrome and choose Install app.
 
-- Trips, packing lists and documents are stored only on your own phone. Nothing is sent to a server, and no account is needed.
-- Share a trip by exporting a file (All trips › Export) and sending it; the other person imports it.
+- Trips, packing lists and documents are stored on your own device, and no account is needed.
+- To open a trip on another device or share it, open the trip and tap Share. Only trips you share this way leave your device, scrambled (AES-256) with a key that is only in the link. Photos, PDFs, traveler profiles and loyalty numbers are never sent.
+- Anyone with a trip's link can see and change that trip. You can turn the link off at any time.
 - Back up before a big trip: Export all trips, or Trip info › Save as PDF.
 
 Airport list (airports.json) is built from OurAirports data (public domain), https://ourairports.com/data/ - airports with scheduled service and an IATA code.
