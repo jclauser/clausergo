@@ -15,8 +15,9 @@
 <style>
 @font-face{font-family:"Jakarta";src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Work Sans";src:url(fonts/worksans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Caveat";src:url(fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:swap}
-/* Two looks ("skins"): Scrapbook (default) and Ocean (original). See DESIGN.md. The Ocean rules below are the base; the Scrapbook block near the end of this style sheet overrides them. */
+/* Three looks ("skins"): Scrapbook (default), Sage & Terracotta, and Ocean (original). See DESIGN.md. The Ocean rules below are the base; the Scrapbook and Sage blocks near the end of this style sheet override them. */
 /* VOICE: a confident, premium travel companion; calm surfaces, vivid trip colours, nothing fussy.
    IDEA: a travel itinerary booklet: a cover per trip, then a day-by-day timeline with hanging times.
    PICTURE: home hero with a dotted flight path over a horizon; trip covers keep their type scene.
@@ -313,6 +314,7 @@ details.addpk>summary{cursor:pointer;list-style:none;color:var(--brand)}details.
 .chips2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nchip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-weight:600}.nchip button{min-height:30px;min-width:30px;padding:0;border:0;background:none;color:var(--mute);border-radius:99px}.nadd{display:flex;gap:8px;flex:1 1 220px}.nadd input{flex:1}
 .av{flex:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2))}.av.big{width:58px;height:58px;font-size:20px}
 .chev{color:var(--mute);font-size:22px;line-height:1}
+.gearb{padding:0 6px;margin-left:4px}
 .prof{display:flex;align-items:center;gap:14px}
 .idc+.idc{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .sec{display:flex;flex-direction:column;margin-top:8px}.secrow{display:flex;align-items:center;gap:8px}.secrow .conf{margin-top:2px}.secrow .link.sm{font-size:14px;min-height:36px}
@@ -380,8 +382,8 @@ h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06
 :root[data-skin=scrap] .feat{background:linear-gradient(135deg,var(--g1),var(--g2));overflow:visible;border:10px solid var(--card);border-bottom-width:12px;border-radius:2px;transform:rotate(-1deg);margin:22px 2px 16px}
 :root[data-skin=scrap] .feat .t{font:700 34px/1 var(--hand);letter-spacing:0}
 :root[data-skin=scrap] .feat .chips span,:root[data-skin=scrap] .cover .chip{border-radius:3px}
-:root[data-skin=scrap] .cover{background:none;color:var(--ink);overflow:visible;padding:14px max(4vw,12px) 4px}
-:root[data-skin=scrap] .cover .wrap{--bg:var(--card);background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:10px solid var(--card);border-radius:2px;box-shadow:var(--sh2);transform:rotate(-.6deg);padding-top:16px;padding-bottom:62px;padding-left:16px;padding-right:16px}
+:root[data-skin=scrap] .cover{background:none;color:var(--ink);overflow:visible;padding:14px max(4vw,16px) 4px}
+:root[data-skin=scrap] .cover .wrap{--bg:var(--card);background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:10px solid var(--card);border-radius:2px;box-shadow:var(--sh2);transform:rotate(-.6deg);max-width:calc(760px - 2 * max(4vw,16px));padding-top:16px;padding-bottom:62px;padding-left:16px;padding-right:16px}
 :root[data-skin=scrap] .cover .scene{display:none}
 :root[data-skin=scrap] .cover .wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--scene-bg,none)}
 :root[data-skin=scrap] .cover h2{font:700 clamp(36px,10vw,46px)/1 var(--hand);letter-spacing:0}
@@ -434,6 +436,100 @@ h3.fh{margin:20px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06
 :root[data-skin=scrap] .doc{border:0;background:var(--card);box-shadow:var(--sh);border-radius:var(--r)}
 :root[data-skin=scrap] .acl{border:2px solid var(--ink);border-radius:8px}
 @media(prefers-reduced-motion:no-preference){:root[data-skin=scrap] .card,:root[data-skin=scrap] .ev,:root[data-skin=scrap] .list{animation:none}}
+/* ===== SKIN: Sage & Terracotta (Jet Set layout). Cream page, sage header bands with rounded bottoms, terracotta and mustard accents, white rounded cards, dark floating tab bar, Bricolage Grotesque. ===== */
+:root[data-skin=sage]{--bg:light-dark(#F6F2EA,#191B18);--card:light-dark(#FFFFFF,#252824);--soft:light-dark(#FBF8F2,#20231F);--ink:light-dark(#2D2A26,#F1ECE2);--mute:light-dark(#5C5850,#B5AEA1);--line:light-dark(#E6DDCB,#3A3E37);--brand:light-dark(#4F6F52,#9CC3A0);--cta:light-dark(#B5562F,#DB7A52);--ok:light-dark(#4F6F52,#8CC294);--sage:light-dark(#4F6F52,#2F4733);--sage2:light-dark(#3B553E,#263A29);--terra:#B5562F;--terra2:light-dark(#A54C28,#E58A63);--mustard:#E9C46A;--sand:light-dark(#EBE2CF,#33372F);--mint:#DCE7DB;--sh:0 1px 2px rgba(45,42,38,.05),0 6px 18px light-dark(rgba(45,42,38,.08),rgba(0,0,0,.35));--sh2:0 12px 30px light-dark(rgba(45,42,38,.16),rgba(0,0,0,.5));--r:22px}
+:root[data-skin=sage] body{font-family:"Bricolage",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:where(:root[data-skin=sage]) h2{font-weight:800;letter-spacing:-.03em}
+:where(:root[data-skin=sage]) h3{font-size:19px;font-weight:800;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+:root[data-skin=sage] h3.fh{font-size:16px;text-transform:none;letter-spacing:-.01em}
+/* app bar */
+:root[data-skin=sage] .bar{background:light-dark(rgba(246,242,234,.92),rgba(25,27,24,.92));border-bottom:0}
+:root[data-skin=sage] .brandmk{font-weight:800;font-size:23px;letter-spacing:-.03em;color:var(--brand)}
+:root[data-skin=sage] .brandmk svg{display:none}
+:root[data-skin=sage] .bar h1{font-weight:800;letter-spacing:-.02em}
+:root[data-skin=sage] .link{color:var(--brand);font-weight:700}
+:root[data-skin=sage] body:is([class*=t-]) .bar{background:var(--sage);color:#F6F2EA}
+:root[data-skin=sage] body:is([class*=t-]) .bar .link,:root[data-skin=sage] body:is([class*=t-]) .bar h1{color:#F6F2EA}
+/* buttons and fields */
+:where(:root[data-skin=sage]) button,:where(:root[data-skin=sage]) .btn{background:var(--sand);border-color:transparent;font-weight:700}
+:where(:root[data-skin=sage]) :is(button,.btn).pri{background:var(--sage);color:#F6F2EA}
+:where(:root[data-skin=sage]) :is(button,.btn).cta{background:var(--terra);color:#fff}
+:where(:root[data-skin=sage]) button.ghost,:where(:root[data-skin=sage]) button.link{background:none}
+:where(:root[data-skin=sage]) :is(input,select,textarea){background:var(--soft);border:1.5px solid var(--line);border-radius:14px}
+:root[data-skin=sage] .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:root[data-skin=sage] .tag{background:var(--sand);border-color:transparent}
+:root[data-skin=sage] .tag.live,:root[data-skin=sage] .tag.ok2{background:var(--mustard);color:#2D2A26}
+/* cards */
+:root[data-skin=sage] .card,:root[data-skin=sage] .list,:root[data-skin=sage] .ev,:root[data-skin=sage] details.dayx>summary,:root[data-skin=sage] .gsec>summary,:root[data-skin=sage] .pack ul,:root[data-skin=sage] .dnote,:root[data-skin=sage] details.setupx>summary{border-color:transparent}
+:root[data-skin=sage] .ev{border-radius:18px}
+:root[data-skin=sage] .ico{border-radius:50%;background:var(--sage);color:#F6F2EA}
+:root[data-skin=sage] .t-resort .ico,:root[data-skin=sage] .t-themepark .ico{background:var(--terra)}
+:root[data-skin=sage] .t-roadtrip .ico,:root[data-skin=sage] .t-city .ico{background:var(--mustard);color:#2D2A26}
+/* home */
+:root[data-skin=sage] .hero{background:none;color:var(--ink)}
+:root[data-skin=sage] .hero::before{content:"";display:block;height:34px;background:linear-gradient(var(--terra) 0 8px,transparent 8px 13px,var(--mustard) 13px 21px,transparent 21px 26px,var(--sage) 26px 34px);margin-top:10px}
+:root[data-skin=sage] .hero .art{display:none}
+:root[data-skin=sage] .hello{color:var(--mute);opacity:1;font-weight:700}
+:root[data-skin=sage] .hero h2{color:var(--ink);font-weight:800;letter-spacing:-.045em}
+:root[data-skin=sage] .act{border:0;border-radius:24px;background:var(--mustard);color:#2D2A26;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--sh)}
+:root[data-skin=sage] .act.main{background:var(--terra);color:#fff;box-shadow:var(--sh2)}
+:root[data-skin=sage] .act .ai{background:rgba(45,42,38,.12)}
+:root[data-skin=sage] .act.main .ai{background:rgba(255,255,255,.2)}
+:root[data-skin=sage] .act span{opacity:.9}
+:root[data-skin=sage] .feat{background:var(--sage);border-radius:28px;color:#F6F2EA}
+:root[data-skin=sage] .feat .scene{display:none}
+:root[data-skin=sage] .feat::before,:root[data-skin=sage] .cover::before{content:"";position:absolute;right:-48px;bottom:-58px;width:140px;height:140px;border-radius:50%;background:var(--mustard);pointer-events:none}
+:root[data-skin=sage] .feat::after,:root[data-skin=sage] .cover::after{content:"";position:absolute;right:-14px;bottom:-16px;width:74px;height:74px;border-radius:50%;background:var(--terra);pointer-events:none}
+:root[data-skin=sage] .feat .in{padding-bottom:64px}
+:root[data-skin=sage] .feat .s{padding-right:64px}:root[data-skin=sage] .feat .t{font-weight:800;letter-spacing:-.03em}
+:root[data-skin=sage] .feat .chips,:root[data-skin=sage] .feat .in{z-index:1}
+:root[data-skin=sage] .feat .chips span,:root[data-skin=sage] .cover .chip{background:#F6F2EA;color:#3B553E;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* trip header band */
+:root[data-skin=sage] .cover{background:var(--sage);border-radius:0 0 32px 32px}
+:root[data-skin=sage] .cover .scene{display:none}
+:root[data-skin=sage] .cover .wrap{z-index:1;padding-bottom:26px}
+:root[data-skin=sage] .cover .k{color:var(--mint);opacity:1}
+:root[data-skin=sage] .cover h2{font-weight:800;letter-spacing:-.035em}
+:root[data-skin=sage] .cover .chip{background:var(--mustard);color:#2D2A26}
+:root[data-skin=sage] .cover .edbtn{background:rgba(246,242,234,.16);border-color:rgba(246,242,234,.3)}
+:root[data-skin=sage] .trip-body{margin-top:14px}
+/* today */
+:root[data-skin=sage] .next{background:var(--card);color:var(--ink);border-radius:26px;padding-top:28px;background-image:linear-gradient(var(--terra) 0 6px,transparent 6px 10px,var(--mustard) 10px 16px,transparent 16px);background-repeat:no-repeat;overflow:hidden}
+:root[data-skin=sage] .next .k{color:var(--terra2);opacity:1;font-weight:800}
+:root[data-skin=sage] .next .cd{color:var(--ink)}
+:root[data-skin=sage] .next .m{opacity:1;color:var(--mute)}
+:root[data-skin=sage] .next .acts .btn,:root[data-skin=sage] .next .acts button{background:var(--sand);border-color:transparent;color:var(--ink)}
+:root[data-skin=sage] .stat div{border:0;border-radius:20px;background:var(--mustard);color:#2D2A26}
+:root[data-skin=sage] .stat div:nth-child(2){background:var(--terra);color:#fff}
+:root[data-skin=sage] .stat div:nth-child(3){background:var(--sage);color:#F6F2EA}
+:root[data-skin=sage] .stat span{color:inherit;opacity:.85}
+/* plan */
+:root[data-skin=sage] .tl .tm{color:var(--terra2)}
+:root[data-skin=sage] .ev::before{background:var(--mustard)}
+:root[data-skin=sage] .ev.now{border-color:var(--terra);box-shadow:0 0 0 2px var(--terra),var(--sh)}
+:root[data-skin=sage] .dayh.today b::after,:root[data-skin=sage] details.dayx>summary .td{background:var(--terra)}
+:root[data-skin=sage] details.dayx[open]>summary{border-color:transparent;box-shadow:0 0 0 2px var(--sage),var(--sh)}
+:root[data-skin=sage] .tix{border:0;border-radius:18px;background:var(--soft)}
+:root[data-skin=sage] .tix .mid{color:var(--sage)}:root[data-skin=sage] .tix .mid i{background:repeating-linear-gradient(90deg,var(--brand) 0 3px,transparent 3px 9px)}
+:root[data-skin=sage] .tix .ap{font-weight:800;letter-spacing:-.03em}
+:root[data-skin=sage] .conf{background:var(--soft);border-color:var(--line)}
+/* tab bar: dark floating pill, mustard current tab */
+:root[data-skin=sage] nav.tabs{background:light-dark(#2D2A26,#0F110E);border:0;border-radius:31px;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5px}
+:root[data-skin=sage] nav.tabs button{color:#EBE2CF;background:none;border-radius:26px}
+:root[data-skin=sage] nav.tabs button[aria-current=true]{background:var(--mustard);color:#2D2A26}
+/* dialogs, wizard, people */
+:root[data-skin=sage] dialog{border-radius:28px}
+:root[data-skin=sage] .steps i.on{background:var(--terra)}
+:root[data-skin=sage] .types label{background:var(--soft);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:14px 12px;min-height:84px}
+:root[data-skin=sage] .types label small{opacity:1;color:var(--mute)}
+:root[data-skin=sage] .types label svg{display:none}
+:root[data-skin=sage] .types input:checked+label{background:var(--sage);border-color:var(--sage);color:#F6F2EA}
+:root[data-skin=sage] .types input:checked+label small{color:var(--mint)}
+:root[data-skin=sage] .av{background:var(--sage);color:#F6F2EA}
+:root[data-skin=sage] .step.done .dot{background:var(--sage);border-color:var(--sage)}
+:root[data-skin=sage] .setup .bar2 i{background:linear-gradient(90deg,var(--terra),var(--mustard))}
+:root[data-skin=sage] .doc .pdf{background:var(--sage)}
+:root[data-skin=sage] .a2hs{border:2px solid var(--mustard)}
 html.big #app,html.big #dlg{zoom:1.14}
 .print-only{display:none}
 @media(prefers-reduced-motion:no-preference){.card,.ev,.feat,.list{animation:rise .3s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
@@ -587,11 +683,11 @@ const download=(name,obj)=>shareFile(name,JSON.stringify(obj,null,1),'applicatio
 let S=load();
 function load(){let s=null;try{const r=localStorage.getItem(KEY);if(r)s=JSON.parse(r)}catch(e){}if(!s)s={v:1,trips:[sample()]};return migrate(s)}
 function normTrip(t){if(t.sample&&t.notes)t.notes=t.notes.replace(/Delete it from (More|Trip info)\./,'Delete it from the Guide tab.');if(t.type==='international'){t.type='city';t.abroad=true}t.travelers=t.travelers||[];t.contacts=t.contacts||[];t.ideas=t.ideas||[];t.todos=t.todos||[];t.days=t.days||{};t.guide=t.guide||[];t.skip=t.skip||{};t.bookings=t.bookings||[];t.packing=t.packing||[];for(const b of t.bookings){b.who=b.who||[];b.rem=b.rem||[];b.refs=b.refs||[]}for(const p of t.packing){p.qty=p.qty||1;p.who=p.who||''}return t}
-function migrate(s){s.loyalty=s.loyalty||[];s.theme=s.theme||'light';s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
+function migrate(s){s.loyalty=s.loyalty||[];if(!s.themeV2){if(s.theme!=='dark')s.theme='auto';s.themeV2=1}s.trips=s.trips||[];s.trips.forEach(normTrip);return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
 let view={screen:'home',trip:null,tab:'today'},PF={who:'*',hide:false};const OPEN=new Map();
-const SKINS={scrap:{name:'Scrapbook',bar:['#E6D6B8','#1E1A15']},ocean:{name:'Ocean (original)',bar:['#0b2a5b','#0a0d13']}};
-const applyTheme=()=>{const m=S.theme;const sk=SKINS[S.skin]?S.skin:'scrap';document.documentElement.dataset.skin=sk;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=SKINS[sk].bar[dk?1:0];document.documentElement.classList.toggle('big',!!S.big)};applyTheme();
+const SKINS={scrap:{name:'Scrapbook',bar:['#E6D6B8','#1E1A15']},sage:{name:'Sage & Terracotta',bar:['#F6F2EA','#191B18'],trip:['#4F6F52','#2F4733']},ocean:{name:'Ocean (original)',bar:['#0b2a5b','#0a0d13']}};
+const applyTheme=()=>{const m=S.theme;const sk=SKINS[S.skin]?S.skin:'scrap';document.documentElement.dataset.skin=sk;if(m==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const dk=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=(view.screen==='trip'&&SKINS[sk].trip||SKINS[sk].bar)[dk?1:0];document.documentElement.classList.toggle('big',!!S.big)};applyTheme();
 
 function sample(){
  const t=new Date();const add=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -614,6 +710,7 @@ function undoToast(m,snap){UNDO=()=>{S=migrate(JSON.parse(snap))};document.query
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied '+txt)}catch(e){toast('Copy not allowed here')}}
 
+const GEAR='<button class="link gearb" data-settings aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';
 const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2a5b"/><stop offset="1" stop-color="#1b6fd6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 21c5-1 9-5 12-10" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 2.4" fill="none" opacity=".8"/><path d="M17.5 8.5l6.5 1.5-4.6 4.8z" fill="#ff6b4a"/><circle cx="7" cy="21.5" r="2.2" fill="#fff"/></svg>';
 const SVGI={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  trips:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 12h18"/></svg>',
@@ -817,7 +914,7 @@ function render(){
  const app=document.getElementById('app'),tabs=document.getElementById('tabs'),bar=document.getElementById('bar');
  const t=view.screen==='trip'?trip():null;if(t)normTrip(t);
  if(view.screen==='trip'&&!t)view.screen='home';
- tabs.hidden=!t;document.body.className=t?'t-'+(TYPES[t.type]?t.type:'other'):'';
+ tabs.hidden=!t;document.body.className=t?'t-'+(TYPES[t.type]?t.type:'other'):'';applyTheme();
  const barHtml=(l,title,r)=>`<div class="wrap"><div class="side">${l}</div><h1>${title}</h1><div class="side r">${r}</div></div>`;
  if(view.screen==='home'){
   bar.innerHTML=`<div class="wrap"><a class="brandmk" href="#" data-go="home">${LOGO}ClauserGo</a><span class="sp"></span><button class="link" data-go="people">Travelers</button><button class="link" data-go="more">Settings</button></div>`;
@@ -828,7 +925,7 @@ function render(){
   ${ts.length>1||(ts.length&&!feat)?`<div class="row" style="margin-top:22px"><h2 class="sp" style="margin:0">Your trips</h2><button class="link" data-go="trips">See all</button></div><div class="list" style="margin-top:12px">${[...ts.filter(x=>tripState(x)!=='past'&&tripState(x)!=='draft'),...ts.filter(x=>tripState(x)==='draft'),...ts.filter(x=>tripState(x)==='past').reverse()].filter(x=>x!==feat).slice(0,3).map(tripRow).join('')}</div>`:ts.length?'':'<div class="card" style="margin-top:20px"><b>No trips yet</b><p class="small" style="margin:4px 0 0">Tap Start planning to create your first trip. Everything is saved on this phone and works without signal.</p></div>'}
   </div>`;
  }else if(view.screen==='trips'){
-  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Manage trips','<button class="link" id="startPlan">+ New</button>');
+  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Manage trips','<button class="link" id="startPlan">+ New</button>'+GEAR);
   const q=(view.q||'').toLowerCase();const seg=view.seg||'upcoming';
   const ts=sortTrips(S.trips).filter(x=>!q||(x.name+' '+x.dest+' '+TYPES[x.type]).toLowerCase().includes(q));
   const groups=seg==='past'?[['Past trips',ts.filter(x=>tripState(x)==='past').reverse()]]:[['In progress',ts.filter(x=>tripState(x)==='now')],['Upcoming',ts.filter(x=>tripState(x)==='upcoming')],['Drafts (no dates yet)',ts.filter(x=>tripState(x)==='draft')]];
@@ -844,12 +941,12 @@ function render(){
   bar.innerHTML=barHtml(`<button class="link" data-back>${bl}</button>`,esc(p.name),'');
   app.innerHTML=personScreen(p);
  }else if(view.screen==='more'){
-  bar.innerHTML=barHtml('<button class="link" data-go="home">‹ Home</button>','Settings','');
-  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Style</h2><div class="seg" role="group" aria-label="Style">${Object.entries(SKINS).map(([k,v])=>`<button data-skin-set="${k}" aria-pressed="${(SKINS[S.skin]?S.skin:'scrap')===k}">${v.name}</button>`).join('')}</div><h2>Light or dark</h2><div class="seg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Match phone']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
+  bar.innerHTML=barHtml(view.back?`<button class="link" data-back>${view.back.screen==='trip'?'‹ Trip':'‹ Trips'}</button>`:'<button class="link" data-go="home">‹ Home</button>','Settings','');
+  app.innerHTML=`<div class="wrap" style="padding-top:6px"><h2>Style</h2><div class="seg" role="group" aria-label="Style">${Object.entries(SKINS).map(([k,v])=>`<button data-skin-set="${k}" aria-pressed="${(SKINS[S.skin]?S.skin:'scrap')===k}">${v.name}</button>`).join('')}</div><h2>Light or dark</h2><div class="seg" role="group" aria-label="Appearance">${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([k,v])=>`<button data-theme-set="${k}" aria-pressed="${S.theme===k}">${v}</button>`).join('')}</div><h2>Text size</h2><div class="seg" role="group" aria-label="Text size"><button data-big="0" aria-pressed="${!S.big}">Standard</button><button data-big="1" aria-pressed="${!!S.big}">Larger</button></div><h2>Travelers</h2><button class="trow card" data-go="people" style="border-radius:var(--r)"><span class="sp"><span class="tt">Traveler profiles</span><br><span class="tm">${P.people.length?esc(P.people.map(p=>p.name).join(', ')):'Passports, licenses, PreCheck, emergency contacts'}</span></span><span class="chev" aria-hidden="true">›</span></button><h2>Loyalty and memberships</h2>${loyaltyList(true)}
   <form id="addL" class="card noprint"><b>Add a number</b><div class="grid2"><div><label for="lProg">Program</label><input id="lProg" placeholder="Airline, hotel, Global Entry" required></div><div><label for="lNum">Number</label><input id="lNum" required autocomplete="off"></div></div><label for="lWho">Whose</label><input id="lWho" placeholder="Optional"><div class="acts"><button class="pri">Add</button></div></form>
   <h2>Backup and sharing</h2><div class="card"><p style="margin-top:0">Trips are saved on this phone and work without signal. To share, export a file and send it; the other person taps Import file on their phone.</p><p class="small">Photos and PDFs in Docs stay on this phone and are not in the export.</p><p class="small"><b>Last backup:</b> ${S.lastBackup?esc(fmtD(S.lastBackup.slice(0,10))):'never'}. Save the file to iCloud Drive or email it to yourself, so a lost phone doesn't lose your trips.</p><label class="chk"><input type="checkbox" id="expProf">Include traveler profiles (full passport and license numbers). Only tick this for your own backup, never for a file you share.</label><div class="acts"><button id="expAll" class="pri">Export all trips</button><label class="btn" style="margin:0">Import file<input id="imp" type="file" accept=".json,application/json" hidden></label></div></div></div>`;
  }else{
-  bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(BAR_LBL[view.tab]||''),'');
+  bar.innerHTML=barHtml('<button class="link" data-go="trips">‹ Trips</button>',esc(BAR_LBL[view.tab]||''),GEAR);
   tabs.innerHTML=Object.entries(TAB_LBL).map(([k,v])=>`<button data-tab="${k}" aria-current="${view.tab===k||(k==='info'&&view.tab==='ideas')}"><svg viewBox="0 0 24 24">${TAB_ICON[k]}</svg>${v}</button>`).join('');
   const cover=`<section class="cover"><svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(t.type)}</svg><div class="wrap"><div class="k">${esc(TYPES[t.type]||'Trip')}${t.abroad?' · Abroad':''}${t.sample?' · sample':''}</div><h2><button data-edittrip>${esc(t.name)}</button></h2><button class="covd" data-edittrip>${esc([t.dest,dateRange(t)].filter(Boolean).join(' · '))}${t.travelers.length?'<br>'+esc(t.travelers.join(', ')):''}</button><div class="crow">${t.start?`<span class="chip">${esc(status(t))}</span>`:''}<button class="edbtn" data-edittrip aria-label="Edit trip name, dates and people">✎ Edit trip</button></div></div></section>`;
   app.innerHTML=cover+`<div class="wrap trip-body">${tripTab(t)}</div>`;
@@ -1242,6 +1339,7 @@ document.addEventListener('click',e=>{
  else if(el.id==='pdf'){try{window.print()}catch(_){toast('Printing is not available here')}}
  else if(el.id==='expOne')download(slug(t.name)+'.trip.json',{v:1,trips:[t],loyalty:S.loyalty});
  else if(el.id==='expAll'){const inc=document.getElementById('expProf')?.checked&&P.people.length;S.lastBackup=new Date().toISOString();save();render();download('trips-backup.json',inc?{v:1,trips:S.trips,loyalty:S.loyalty,profiles:P.people}:{v:1,trips:S.trips,loyalty:S.loyalty})}
+ else if(el.dataset.settings!==undefined){view={screen:'more',back:{...view}};render();scrollTo(0,0)}
  else if(el.dataset.back!==undefined){view=view.back||{screen:'home'};render();scrollTo(0,0)}
  else if(el.dataset.person){view={screen:'person',pid:el.dataset.person,back:{...view}};render();scrollTo(0,0)}
  else if(el.dataset.personname!==undefined){const p=personOf(el.dataset.personname);if(p){view={screen:'person',pid:p.id,back:{...view}};render();scrollTo(0,0)}else personForm(null,el.dataset.personname)}

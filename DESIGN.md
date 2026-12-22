@@ -1,10 +1,11 @@
 # ClauserGo design rules
 
-ClauserGo has two looks ("skins"). The look is picked in **Settings › Style** and saved per phone (`S.skin`). New installs use **Scrapbook**.
+ClauserGo has three looks ("skins"). The look is picked in **Settings › Style** and saved per phone (`S.skin`). New installs use **Scrapbook**.
 
 | Skin | Key | Where its rules live |
 |---|---|---|
 | Scrapbook (default) | `scrap` | `index.html`, the `/* ===== SKIN: Scrapbook` block near the end of `<style>`. Every rule there starts with `:root[data-skin=scrap]` |
+| Sage & Terracotta | `sage` | the `/* ===== SKIN: Sage` block after Scrapbook |
 | Ocean (original) | `ocean` | the base styles at the top of `<style>` (Scrapbook overrides them) |
 
 `applyTheme()` sets `<html data-skin="…">` and the phone status-bar colour from the `SKINS` table in the script.
@@ -29,12 +30,28 @@ ClauserGo has two looks ("skins"). The look is picked in **Settings › Style** 
   - Fields: 2px ink outline with 8px corners.
   - Bottom tabs: a full-width paper strip, with the current tab in red and underlined.
 
-## Switching the default to Sage & Terracotta later
+## Sage & Terracotta
 
-The Sage & Terracotta mockups (Jet Set layout) are on the design canvas, page "Finalists: every screen".
+- **Idea:** the "Jet Set" layout from the design canvas. Cream page, a sage header band with rounded bottom corners on trip screens, mustard and terracotta circles, three-stripe brand bar on Home, white rounded cards, and a dark floating tab bar with a mustard pill for the current tab.
+- **Type:** Bricolage Grotesque (bundled), weight 800 with tight spacing for headings.
+- **Colours** (light / dark):
+  - cream page `#F6F2EA` / `#191B18`
+  - card `#FFFFFF` / `#252824`
+  - ink `#2D2A26` / `#F1ECE2`
+  - sage `#4F6F52` (band `#2F4733` in dark)
+  - terracotta `#B5562F` (main action)
+  - mustard `#E9C46A`
+  - sand buttons `#EBE2CF` / `#33372F`
+- Its rules are the `/* ===== SKIN: Sage` block, prefixed `:root[data-skin=sage]`.
 
-1. Add a `/* ===== SKIN: Sage */` block where every rule starts with `:root[data-skin=sage]`. Use the Scrapbook block as the checklist of what to override.
-   - Sage colours: cream `#F6F2EA`, ink `#2D2A26`, sage `#4F6F52`, deep sage `#3B553E`, terracotta `#B5562F`, mustard `#E9C46A`, sand `#EBE2CF`, mint `#DCE7DB`.
-2. Add `sage:{name:'Sage & Terracotta',bar:[light,dark]}` to `SKINS`.
-3. Change the fallback in `applyTheme()` (`'scrap'`) and in the Settings Style picker to `'sage'` if it should become the default.
-4. Bump `CACHE` in `sw.js`.
+## Light, dark and default
+
+- New installs follow the device (`S.theme='auto'`, shown as "Match device").
+- A one-time migration (`themeV2`) moved old saved "light" values to "auto", because Light used to be the default. A saved "dark" is kept.
+
+## Adding another look
+
+1. Add a block whose rules all start with `:root[data-skin=KEY]`. Use `:where(:root[data-skin=KEY])` for plain element rules (`button`, `input`, `h2`), so that component class rules still win.
+2. Add `KEY:{name,bar:[light,dark]}` to `SKINS`. The optional `trip:[light,dark]` sets the status-bar colour on trip screens.
+3. Bump `CACHE` in `sw.js`, and add any new font file to its `FILES`.
+4. To change the default look, change the `'scrap'` fallback in `applyTheme()` and in the Settings Style picker.
