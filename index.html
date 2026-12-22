@@ -660,6 +660,26 @@ function icsFor(bs,t){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clause
   for(const r of remindersFor(b)){const mins=Math.round((r.at-parseLocal(b.start))/6e4);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.label),'TRIGGER:'+(mins<0?'-':'')+'PT'+Math.abs(mins)+'M','END:VALARM')}
   L.push('END:VEVENT')}
  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')}
+// ---- Add to Google Calendar: a link that opens Google's own event form filled in (no sign-in to ClauserGo) ----
+// airport-zones.json maps each time zone to its airport codes, run together ("ATLBOS..."), so flights keep local times at both ends.
+let ZONES=null;
+const loadZones=()=>fetch('airport-zones.json').then(r=>r.json()).then(d=>{ZONES={};for(const z in d)for(let i=0;i<d[z].length;i+=3)ZONES[d[z].slice(i,i+3)]=z}).catch(()=>{});
+const aptZone=c=>ZONES?.[String(c||'').trim().toUpperCase()]||'';
+// Where you are at local time s, judged by the trip's flights: the last one landed, else the first one's departure airport.
+function zoneAt(t,s){const fl=(t?.bookings||[]).filter(b=>b.kind==='flight'&&b.status!=='cancelled'&&hasT(b.start)&&routeOf(b)).sort((a,b)=>a.start<b.start?-1:1);
+ let at=fl.length?routeOf(fl[0])[0]:'';for(const f of fl)if(s>=f.start&&s>=(hasT(f.end)?f.end:f.start))at=routeOf(f)[1];return aptZone(at)}
+function gcalUrl(b,t){if(!b.start)return'';const p=new URLSearchParams({action:'TEMPLATE',text:(KINDS[b.kind]||'Booking')+': '+b.title});const r=routeOf(b),fl=b.kind==='flight';const extra=[];
+ if(hasT(b.start)){let end=hasT(b.end)?b.end:'';let z1=fl&&r?aptZone(r[0]):zoneAt(t,b.start),z2=fl&&r?aptZone(r[1]):zoneAt(t,end||b.start);
+  if(fl&&r){extra.push('Departs: '+fmtDT(parseLocal(b.start))+' ('+r[0]+' time)');if(end)extra.push('Arrives: '+fmtDT(parseLocal(end))+' ('+r[1]+' time)')}
+  // Without both zones, an arrival that looks earlier than the departure can't be placed: use one hour and leave the times in the notes.
+  if(!z1||!z2)z1=z2=z1||z2;
+  if(!end||(z1===z2&&end<=b.start)){const d=addMin(b.start,60);end=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());z2=z1}
+  p.set('dates',icsLocal(b.start)+'/'+icsLocal(end));if(z1){p.set('stz',z1);p.set('etz',z2)}}
+ else{const a=dOnly(b.start),z=dOnly(b.end);const e=parseLocal(z>a?z:a);e.setDate(e.getDate()+1);p.set('dates',icsDate(parseLocal(a))+'/'+icsDate(e))}
+ const loc=b.address||(r?r[0]+(fl?' airport':''):'');if(loc)p.set('location',loc);
+ const notes=b.notes||'';
+ p.set('details',[b.provider,b.conf&&'Confirmation: '+b.conf,...(b.refs||[]).filter(x=>x.value).map(x=>[x.label||'Number',x.who].filter(Boolean).join(', ')+': '+x.value),b.phone&&'Phone: '+b.phone,...extra,b.seats&&'Seats: '+b.seats,b.arrive&&'Arrive by: '+hm(b.arrive),b.meet&&'Meeting point: '+b.meet,b.who?.length&&'Travelers: '+b.who.join(', '),notes.length>1200?notes.slice(0,1200)+'…':notes,t&&'Trip: '+t.name].filter(Boolean).join('\n'));
+ return'https://calendar.google.com/calendar/render?'+p.toString().replace(/\+/g,'%20')}
 function shareFile(name,text,type){const blob=new Blob([text],{type});const f=new File([blob],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
@@ -768,7 +788,7 @@ function evCard(b,o={}){const n=docCount(b.id);const tk=o.compact?'':ticket(b);
  ${refH}${meet}
  ${b.who?.length?`<div class="who">${b.who.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
  ${b.address?`<div class="m" style="margin-top:6px">${esc(b.address)}</div>`:''}${pr?`<div class="m" style="margin-top:4px">Cost: <b style="color:var(--ink)">${esc(pr)}</b></div>`:''}${b.notes?`<div class="note">${esc(b.notes)}</div>`:''}
- <div class="acts">${callBtn(b.phone)}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button></div></div>`}
+ <div class="acts">${callBtn(b.phone)}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button>${b.start&&b.status!=='cancelled'?`<a class="btn" data-gcal="${esc(b.id)}" href="${esc(gcalUrl(b,trip()))}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''}</div></div>`}
 const tmLabel=s=>{if(!hasT(s))return'';const p=parseLocal(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).split(' ');return esc(p[0])+(p[1]?'<small>'+esc(p[1])+'</small>':'')};
 const ENDW={hotel:['Check-in','Check-out'],cruise:['Embark','Disembark'],car:['Pick up','Drop off'],parking:['Park','Pick up car']};
 // Build itinerary: map of date -> entries
@@ -1389,6 +1409,10 @@ document.addEventListener('focusin',keepAll);
 document.addEventListener('input',e=>{const el=e.target;if(!isText(el))return;
  if(e.isTrusted&&el!==document.activeElement&&KEPT.has(el)&&autofilled(el)){if(el.value!==KEPT.get(el)){el.value=KEPT.get(el);toast('Kept your browser from filling in your own details')}return}
  KEPT.set(el,el.value)},true);
+// Google Calendar links are drawn before the zone list loads, so refresh them once it's in, and again on click.
+const freshGcal=el=>{const t=trip(),b=t?.bookings.find(x=>x.id===el.dataset.gcal);if(b)el.href=gcalUrl(b,t)};
+document.addEventListener('click',e=>{const el=e.target.closest?.('[data-gcal]');if(el)freshGcal(el)},true);
+loadZones().then(()=>document.querySelectorAll('[data-gcal]').forEach(freshGcal));
 const net=()=>document.getElementById('off').hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
