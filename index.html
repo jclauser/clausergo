@@ -607,7 +607,7 @@ html.big #app,html.big #dlg{zoom:1.14}
 {
 const KEY='tripfolio.v1';
 const TYPES={cruise:'Cruise',resort:'Resort',themepark:'Theme park',city:'City & sightseeing',hiking:'Hiking',roadtrip:'Road trip',other:'Other'};
-const KINDS={flight:'Flight',hotel:'Hotel',car:'Rental car',parking:'Parking',train:'Train',cruise:'Cruise',tour:'Tour or activity',dining:'Dining',other:'Other'};
+const KINDS={flight:'Flight',hotel:'Hotel',dining:'Dining',car:'Rental car',parking:'Parking',train:'Train',cruise:'Cruise',tour:'Tour or activity',other:'Other'};
 const ICON={
 flight:'<path d="M2 14l20-6-2-2-8 3-5-4-2 1 3 5-4 2-2-1-1 1 3 3z" fill="currentColor"/>',
 hotel:'<path d="M3 20V6h2v8h14a2 2 0 012 2v4h-2v-2H5v2zm6-9a2 2 0 100-4 2 2 0 000 4zm3 1V8h5a3 3 0 013 3v1z" fill="currentColor"/>',
@@ -1185,7 +1185,7 @@ function guideForm(id,title){const t=trip();const g=t.guide.find(x=>x.id===id)||
  d.showModal();d.querySelector('#gf').onsubmit=e=>{const a=e.submitter?.value;if(a==='del'){t.guide=t.guide.filter(x=>x!==g);save();render();return}if(a!=='ok')return;const ti=d.querySelector('#g_t').value.trim();if(!ti){e.preventDefault();return}
   if(isNew)t.guide.push({id:uid(),title:ti,body:d.querySelector('#g_b').value});else{g.title=ti;g.body=d.querySelector('#g_b').value}save();render()}}
 let QR='';
-const BGRP=[['flight','Flights'],['train','Trains'],['hotel','Stays'],['cruise','Cruise'],['car','Rental cars'],['parking','Parking'],['tour','Tours and activities'],['dining','Dining'],['other','Other']];
+const BGRP=[['flight','Flights'],['train','Trains'],['hotel','Stays'],['dining','Dining'],['cruise','Cruise'],['car','Rental cars'],['parking','Parking'],['tour','Tours and activities'],['other','Other']];
 function bookingsTab(t){const now=new Date();const bs=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
  const add=`<div class="row noprint" style="margin-top:16px"><span class="small sp">${bs.length?'Every confirmation number, phone and address for this trip. Tap a number to copy it.':''}</span><button class="pri" data-editb="">+ Booking</button></div>`;
  if(!bs.length)return add+`<div class="card" style="margin-top:12px"><b>Nothing booked yet</b><div class="small">Add what you've booked and its confirmation number. It all shows up here, on the day-by-day plan and on Today.</div><div class="acts">${['flight','hotel','car','cruise','tour'].map(k=>`<button class="sm" data-newkind="${k}">${KINDS[k]}</button>`).join('')}</div></div>`;
