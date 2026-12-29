@@ -2,7 +2,7 @@
 // A link is <app>#t=<secret>. The secret (16 random bytes) makes three things: where the trip is stored, the token that
 // allows access, and the key that scrambles it. Only the first two ever leave the device.
 const TripSync=(()=>{
-const FORMAT=1; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
+const FORMAT=2; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>{let s='';b=new Uint8Array(b);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
@@ -41,7 +41,8 @@ const SETS=['travelers','intl.add','intl.hide'];
 const TOGETHER={'':{dates:['start','end']},bookings:{what:['kind','title','provider','from','to','start','end','legs','term','gate','aterm','seats'],call:['phone','ext'],cost:['price','cur']},contacts:{call:['phone','ext']}};
 const plain=v=>JSON.stringify(v,(k,x)=>x===undefined?null:x);
 // Reminders get new ids each time a booking is saved, so ids don't count as a change.
-const same=(u,a,b)=>u==='rem'?plain((a||[]).map(({id,...r})=>r))===plain((b||[]).map(({id,...r})=>r)):plain(a)===plain(b);
+// A detail added in a later format is missing from older copies; missing and empty count as the same.
+const same=(u,a,b)=>u==='rem'?plain((a||[]).map(({id,...r})=>r))===plain((b||[]).map(({id,...r})=>r)):plain(a??'')===plain(b??'');
 function units(kind,o){const out={},g=TOGETHER[kind]||{},used=new Set(['id',...(kind?[]:[...LISTS,'travelers','intl','days','skip'])]);
  for(const u in g){out[u]=Object.fromEntries(g[u].map(k=>[k,o?.[k]]));g[u].forEach(k=>used.add(k))}
  for(const k of Object.keys(o||{}))if(!used.has(k))out[k]=o[k];return out}

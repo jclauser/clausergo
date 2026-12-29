@@ -339,6 +339,7 @@ dialog form>.acts:last-child{position:sticky;bottom:0;z-index:2;margin:14px -20p
 .types label[for$=_other]{grid-column:1/-1}
 .types.compact label{padding:12px 4px;min-height:0;text-align:center;font-size:clamp(11px,3.3vw,13px)}.types.compact label small,.types.compact label svg{display:none}
 .packs{display:flex;flex-wrap:wrap;gap:8px}
+.got{background:color-mix(in srgb,#f59e0b 14%,var(--card))!important;border-color:#d98a06!important}.pasteb{width:100%;margin:0 0 4px}
 .warn{background:color-mix(in srgb,var(--cta) 12%,var(--card));border:1px solid var(--cta);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .remrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
 @media(max-width:480px){.remrow{grid-template-columns:minmax(0,1fr) auto}.remrow input[type=datetime-local]{grid-row:2}}
@@ -606,6 +607,7 @@ html.big #app,html.big #dlg{zoom:1.14}
 <nav class="tabs" id="tabs" hidden></nav>
 <dialog id="dlg"></dialog>
 <script src="sync.js"></script>
+<script src="confirm.js"></script>
 <script>
 {
 const KEY='tripfolio.v1';
@@ -1018,7 +1020,7 @@ function evCard(b,o={}){const n=docCount(b.id);const tk=o.compact?'':ticket(b,o.
  ${tk||(b.conf?`<button class="conf" data-copy="${esc(b.conf)}" aria-label="Copy confirmation ${esc(b.conf)}">${esc(b.conf)}</button>`:'')}
  ${refH}${meet}
  ${b.who?.length?`<div class="who">${b.who.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}
- ${b.address?`<div class="m" style="margin-top:6px">${esc(b.address)}</div>`:''}${pr?`<div class="m" style="margin-top:4px">Cost: <b style="color:var(--ink)">${esc(pr)}</b></div>`:''}${b.notes?`<div class="note rtx">${noteHTML(b.notes)}</div>`:''}
+ ${b.address?`<div class="m" style="margin-top:6px">${esc(b.address)}</div>`:''}${pr?`<div class="m" style="margin-top:4px">Cost: <b style="color:var(--ink)">${esc(pr)}</b></div>`:''}${freeLine(b)}${b.notes?`<div class="note rtx">${noteHTML(b.notes)}</div>`:''}
  <div class="acts">${callBtn(b.phone,'',b.ext)}${b.address?`<a class="btn" href="${esc(mapHref(b.address))}" target="_blank" rel="noopener">Directions</a>`:''}${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}<button data-docs="${esc(b.id)}">Docs${n?' · '+n:''}</button>${gcalBtns(b,o.legs)}${isMobile&&b.start&&b.status!=='cancelled'?`<button data-icsone="${esc(b.id)}">Add to ${PHCAL} calendar</button>`:''}</div></div>`}
 const tmLabel=s=>{if(!hasT(s))return'';const p=parseLocal(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).split(' ');return esc(p[0])+(p[1]?'<small>'+esc(p[1])+'</small>':'')};
 const ENDW={hotel:['Check-in','Check-out'],cruise:['Embark','Disembark'],car:['Pick up','Drop off'],parking:['Park','Pick up car']};
@@ -1224,13 +1226,24 @@ function ideaForm(id,o={}){const t=trip();const d=document.getElementById('dlg')
   if(a==='del'){t.ideas=t.ideas.filter(i=>i!==x);save();render();return}
   if(a!=='ok')return;const n={};for(const k of ['name','city','cat','rating','hours','address','web','notes'])n[k]=d.querySelector('#i_'+k).value.trim();if(!n.name){e.preventDefault();return}
   n.meals=meals();n.day=d.querySelector('#i_day').value;const snap=JSON.stringify(S);
-  if(isNew)t.ideas.push({id:uid(),done:false,...n});else Object.assign(x,n);if(o.from)t.bookings=t.bookings.filter(b=>b.id!==o.from);save();render();
+  if(isNew)t.ideas.push({id:uid(),done:false,...n});else Object.assign(x,n);if(o.from){t.bookings=t.bookings.filter(b=>b.id!==o.from);freeTodo(t,null,{id:o.from})}save();render();
   if(o.from)undoToast('Moved from bookings to ideas',snap);else if(o.draft)toast(n.day?'On your itinerary, and in Ideas in the Guide tab':'Saved to Ideas in the Guide tab')}}
 function todoCard(t){return `<h3>To-dos</h3><div class="card">${todoInner(t)}</div>`}
 function todoInner(t){const now=new Date();const l=[...(t.todos||[])].sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
  return `<div>${l.map(x=>{const late=x.due&&!x.done&&parseLocal(x.due)<now;return `<div class="tdr ${x.done?'done':''}"><input type="checkbox" id="td_${esc(x.id)}" data-todo="${esc(x.id)}" ${x.done?'checked':''}><label for="td_${esc(x.id)}" class="tx" style="margin:0;color:inherit;font-weight:500">${esc(x.text)}${x.due?`<span class="due ${late?'late':''}">${late?'Overdue · ':'Due '}${esc(fmtDT(parseLocal(x.due)))}</span>`:''}</label><button class="ghost sm ed2" data-edittd="${esc(x.id)}" aria-label="Edit to-do">✎</button><button class="ghost sm" data-deltd="${esc(x.id)}" aria-label="Delete to-do">✕</button></div>`}).join('')||'<div class="small">Things to book, confirm or cancel, like "Choose seats" or "Cancel dinner by 11:30 to avoid the fee".</div>'}</div>
  <form id="addTd" class="addtd noprint"><input id="tdText" placeholder="Add a to-do" required><input id="tdDue" type="datetime-local" aria-label="Due"><button class="pri">Add</button></form>${l.some(x=>x.due&&!x.done)?'<div class="acts"><button id="icsTodos">Add to-do reminders to calendar</button></div>':''}`}
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner']];
+// ---- Free cancellation ----
+// b.free is the last moment a booking can be cancelled free, in local time there. It keeps one to-do, whose id is 'fc-' + the booking's id
+// so every device makes the same one. freeTodo() runs whenever a booking is saved or removed; a to-do you ticked or deleted stays that way until the date changes.
+const freeText=b=>'Keep or cancel '+b.title+'. Free cancellation ends '+fmtDT(parseLocal(b.free));
+function freeDue(s){const now=new Date(),d=atTime(s,9,0);d.setDate(d.getDate()-1);if(d>now)return localStr(d);const h=addMin(s,-180);return h>now?localStr(h):s}
+function freeTodo(t,b,was){const id='fc-'+(b||was).id,x=t.todos.find(i=>i.id===id);const on=o=>!!(o&&hasT(o.free)&&o.status!=='cancelled');
+ if(!on(b)){if(x)t.todos=t.todos.filter(i=>i!==x);return}
+ const moved=!on(was)||was.free!==b.free;if(x){if(moved||was.title!==b.title)x.text=freeText(b);if(moved){x.due=freeDue(b.free);x.done=false}}
+ else if(moved&&parseLocal(b.free)>new Date())t.todos.push({id,text:freeText(b),due:freeDue(b.free),done:false})}
+function freeLine(b){if(!hasT(b.free)||b.status==='cancelled'||(b.start&&parseLocal(b.start)<new Date()))return'';const d=parseLocal(b.free);
+ return d>new Date()?`<div class="m freeln" style="margin-top:4px">Free cancellation until <b style="color:var(--ink)">${esc(fmtDT(d))}</b></div>`:`<div class="m freeln" style="margin-top:4px">Free cancellation ended ${esc(fmtDT(d))}</div>`}
 const mealSlot=b=>{if(b.meal)return b.meal;const s=b.start;if(!hasT(s))return'';const H=parseLocal(s).getHours();return H<11?'breakfast':H<16?'lunch':'dinner'};
 const lines=s=>String(s||'').split(/\n+/).map(x=>x.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
 function dayNotes(t,d){if(!d)return'';const x=t.days[d]||{};const din=t.bookings.filter(b=>b.kind==='dining'&&b.start&&dOnly(b.start)===d&&b.status!=='cancelled');
@@ -1264,7 +1277,7 @@ function guideForm(id,title){const t=trip();const g=t.guide.find(x=>x.id===id)||
 let QR='';
 const BGRP=[['flight','Flights'],['train','Trains'],['hotel','Stays'],['dining','Dining'],['cruise','Cruise'],['car','Rental cars'],['parking','Parking'],['tour','Tours and activities'],['other','Other']];
 function bookingsTab(t){const now=new Date();const bs=[...t.bookings].sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
- const add=`<div class="row noprint" style="margin-top:16px"><span class="small sp">${bs.length?'Every confirmation number, phone and address for this trip. Tap a number to copy it.':''}</span><button class="pri" data-editb="">+ Booking</button></div>`;
+ const add=`${bs.length?'<div class="small noprint" style="margin-top:16px">Every confirmation number, phone and address for this trip. Tap a number to copy it.</div>':''}<div class="row noprint" style="margin-top:${bs.length?10:16}px"><span class="sp"></span><button data-pasteb>Paste an email</button><button class="pri" data-editb="">+ Booking</button></div>`;
  if(!bs.length)return add+`<div class="card" style="margin-top:12px"><b>Nothing booked yet</b><div class="small">Add what you've booked and its confirmation number. It all shows up here, on the day-by-day plan and on Today.</div><div class="acts">${['flight','hotel','car','cruise','tour'].map(k=>`<button class="sm" data-newkind="${k}">${KINDS[k]}</button>`).join('')}</div></div>`;
  return add+BGRP.map(([k,l])=>{const g=bs.filter(b=>b.kind===k);return g.length?`<h3>${l}</h3>${g.map(b=>`<div class="bkw">${b.start?`<div class="small bkd">${esc(fmtD(b.start))}</div>`:''}${evCard(b,{now:b.start&&parseLocal(b.start)<=now&&parseLocal(b.end||b.start)>=now})}</div>`).join('')}`:''}).join('')
  +`<h3>Loyalty and memberships</h3>${loyaltyList(false)}`}
@@ -1691,12 +1704,43 @@ function dupTripForm(t){
   const ns=d.querySelector('#d_start').value;const off=(ns&&t.start)?Math.round((parseLocal(ns)-parseLocal(t.start))/864e5):0;
   const sh=s=>{if(!s)return s;const [dt,tm]=s.split('T');const x=parseLocal(dt);x.setDate(x.getDate()+off);const r=x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());return tm?r+'T'+tm:r};
   const c=JSON.parse(JSON.stringify(t));c.id=uid();c.name=d.querySelector('#d_name').value.trim()||t.name+' (copy)';delete c.sample;delete c.calSent;c.start=sh(t.start);c.end=sh(t.end);
-  const nid={};c.bookings.forEach(b=>{const o=b.id;b.id=nid[o]=uid();b.checkedIn=false;b.start=sh(b.start);b.end=sh(b.end);b.legs?.forEach(l=>{l.start=sh(l.start);l.end=sh(l.end)});b.rem.forEach(r=>{r.id=uid();r.at=sh(r.at)})});
-  c.contacts.forEach(x=>x.id=uid());c.packing.forEach(p=>{p.id=uid();p.done=false});(c.ideas||[]).forEach(x=>{x.id=uid();x.done=false;x.day=sh(x.day);x.booked=nid[x.booked]||''});(c.todos||[]).forEach(x=>{x.id=uid();x.done=false;x.due=sh(x.due)});c.days=Object.fromEntries(Object.entries(c.days||{}).map(([k,v])=>[sh(k),{...v,log:''}]));(c.guide||[]).forEach(g=>g.id=uid());
+  const nid={};c.bookings.forEach(b=>{const o=b.id;b.id=nid[o]=uid();b.checkedIn=false;b.start=sh(b.start);b.end=sh(b.end);b.free=sh(b.free);b.legs?.forEach(l=>{l.start=sh(l.start);l.end=sh(l.end)});b.rem.forEach(r=>{r.id=uid();r.at=sh(r.at)})});
+  c.contacts.forEach(x=>x.id=uid());c.packing.forEach(p=>{p.id=uid();p.done=false});(c.ideas||[]).forEach(x=>{x.id=uid();x.done=false;x.day=sh(x.day);x.booked=nid[x.booked]||''});(c.todos||[]).forEach(x=>{const fb=x.id.startsWith('fc-')&&c.bookings.find(b=>b.id===nid[x.id.slice(3)]);x.id=fb?'fc-'+fb.id:uid();x.done=false;x.due=sh(x.due);if(fb)x.text=freeText(fb)});c.days=Object.fromEntries(Object.entries(c.days||{}).map(([k,v])=>[sh(k),{...v,log:''}]));(c.guide||[]).forEach(g=>g.id=uid());
   S.trips.push(c);save();view={screen:'trip',trip:c.id,tab:'today'};DOCS=[];render();scrollTo(0,0);toast('Trip duplicated')};
 }
 const passportLike=s=>/passport/i.test(s)&&/\d{6,}/.test(s);
-function bookingForm(id,draft){
+// ---- Paste a confirmation ----
+// confirm.js reads the text; this turns what it found into a filled-in New booking form for the person to check. Nothing is saved until they tap Save.
+function pasteForm(){const t=trip(),d=document.getElementById('dlg');
+ d.innerHTML=`<form method="dialog" id="pcf"><h2 style="margin-top:0">Paste a confirmation</h2><p class="small">Open the confirmation email, select all of it, copy, and paste it here. ClauserGo fills in the booking for you to check before it saves.</p>
+ <label for="pc_txt">Confirmation email</label><textarea id="pc_txt" rows="9" placeholder="Paste the whole email, one booking at a time" autocapitalize="off" spellcheck="false"></textarea><div id="pc_msg" role="status"></div>
+ <p class="small">The email is read on this device. It isn't sent anywhere or kept.</p>
+ <div class="acts"><button type="button" id="pc_hand">Type it in</button><span class="sp"></span><button value="cancel" formnovalidate>Cancel</button><button class="pri" value="ok" id="pc_ok">Fill it in</button></div></form>`;
+ if(!d.open)d.showModal();const box=d.querySelector('#pc_txt'),msg=m=>{d.querySelector('#pc_msg').innerHTML=m?`<div class="warn">${m}</div>`:''};box.focus();
+ d.querySelector('#pc_hand').onclick=()=>{d.close();bookingForm()};
+ d.querySelector('#pcf').onsubmit=async e=>{if(e.submitter?.value!=='ok')return;e.preventDefault();const txt=box.value;if(!txt.trim()){msg('Paste the email first.');return}
+  const go=d.querySelector('#pc_ok');go.disabled=true;await loadApt();if(!d.open||!box.isConnected)return;go.disabled=false;
+  let r=null;try{r=readConfirmation(txt,{start:t.start,end:t.end,places:tripCities(t),airports:APT?.map(a=>a.c)})}catch(x){}
+  if(!r||!(r.conf||r.start||r.legs.length||(r.kind&&r.title))){msg("I couldn't find booking details in that. Copy the whole email, not just part of it, or type the booking in instead.");return}
+  d.close();const [b,rep]=fromPaste(t,r);bookingForm(null,b,rep)}}
+const DEFT={hotel:['15:00','11:00'],car:['10:00','10:00'],parking:['06:00','20:00'],cruise:['13:00','08:00'],dining:['19:00',''],tour:['10:00',''],train:['09:00','']};
+function fromPaste(t,r){const missing=[],check=[...r.check],kind=r.kind||'other',fl=kind==='flight';const W={hotel:['check-in','check-out'],car:['pick-up','drop-off'],cruise:['embark','disembark'],train:['departure','arrival'],parking:['start','end']}[kind]||['start','end'];
+ const b={kind,title:r.title,provider:r.provider,conf:r.conf,phone:r.phone,ext:r.ext,address:r.address,city:r.city,start:'',end:'',notes:r.notes||'',status:r.status,cur:r.cur||S.cur||'USD',price:r.price,meet:r.meet||'',free:r.free,from:r.from||'',to:r.to||'',who:[...t.travelers],rem:[],refs:r.refs,legs:[],ret:null};
+ // A date without a time gets the usual time, and the form says so.
+ const timed=(s,def)=>s&&!hasT(s)?s+'T'+def:s;
+ if(!r.kind)missing.push('what kind of booking it is');
+ if(fl){const fix=l=>l.map(x=>({...x,start:timed(x.start,'09:00'),end:hasT(x.end)?x.end:''}));const all=[...r.legs,...(r.ret||[])];
+  if(all.length){b.legs=fix(r.legs);b.ret=r.ret&&fix(r.ret);if(all.some(x=>!x.from||!x.to))missing.push('some airports');if(all.some(x=>!x.start))missing.push('some flight dates');else if(all.some(x=>!hasT(x.start)))missing.push('some departure times');if(all.some(x=>!hasT(x.end)))missing.push('some arrival times');if(all.some(x=>!x.num))missing.push('some flight numbers')}
+  else{missing.push('the flights');b.start=timed(r.start,'09:00');b.end=hasT(r.end)?r.end:''}
+  const O=b.legs;if(O.length&&O[0].from&&O[O.length-1].to)b.title=O[0].from+' to '+O[O.length-1].to}
+ else{const D=DEFT[kind]||['12:00',''];b.start=timed(r.start,D[0]);b.end=D[1]?timed(r.end,D[1]):hasT(r.end)?r.end:'';
+  if(!r.start)missing.push('the dates'+(t.start?' (the ones below are only your trip dates)':''));else{if(!hasT(r.start))missing.push('the '+W[0]+' time');if(['hotel','car','cruise','parking','train'].includes(kind)){if(!r.end)missing.push('the '+W[1]+' date');else if(!hasT(r.end))missing.push('the '+W[1]+' time')}}
+  if(!b.title)missing.push('the name');if(['hotel','dining'].includes(kind)&&!b.address)missing.push('the address')}
+ if(!b.conf)missing.push('a confirmation number');
+ return[b,{missing,check,extra:r.extra,cancelled:r.status==='cancelled',pending:r.status==='pending',dates:!!r.start,free:r.free}]}
+function repCard(p){const low=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
+ return`<div class="card rep" role="status"><b>Filled in from your email</b><div class="small">Check the highlighted boxes against the email, then tap Save. Nothing is saved yet.</div>${p.missing.length?`<div class="small" style="margin-top:6px"><b>Not found:</b> ${esc(low(p.missing))}.</div>`:''}${p.check.length?`<div class="small" style="margin-top:6px"><b>Look closely at</b> ${esc(p.check.join('; '))}.</div>`:''}${p.extra?`<div class="small" style="margin-top:6px"><b>${p.extra} more flight${p.extra===1?'':'s'}</b> in this email didn't fit here. Add ${p.extra===1?'it as its own booking':'them as their own bookings'}.</div>`:''}${p.cancelled?'<div class="warn">This email says the booking was cancelled, so its status is set to Cancelled.</div>':''}</div>`}
+function bookingForm(id,draft,rep){
  const t=trip();const d=document.getElementById('dlg');const b=draft||t.bookings.find(x=>x.id===id)||{kind:'flight',title:'',provider:'',conf:'',phone:'',address:'',start:'',end:'',notes:'',status:'confirmed',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]};
  const isNew=!t.bookings.includes(b);
  // A dining entry with no confirmation number or files can become an idea instead.
@@ -1716,22 +1760,24 @@ function bookingForm(id,draft){
   <div class="grid2"><div>${F('airline','Airline','text','placeholder="United"')}</div><div>${F('num','Flight number','text','autocapitalize="characters" placeholder="UA 972"')}</div></div>
   <div class="grid2"><div>${F('start','Departs','datetime-local')}</div><div>${F('end','Arrives','datetime-local')}</div></div>
   <details class="legm" ${more?'open':''}><summary class="small">Terminal, gate, seats</summary><div class="grid2"><div>${F('term','Departure terminal')}</div><div>${F('gate','Gate')}</div></div><div class="grid2"><div>${F('aterm','Arrival terminal')}</div><div>${F('seats','Seats')}</div></div></details></div>`};
- const fl0=isNew&&auto?[{...cleanLegs([b])[0],...defs('flight')}]:legsFrom(b);
+ const fl0=isNew&&auto&&!hasLegs(b)?[{...cleanLegs([b])[0],...defs('flight')}]:legsFrom(b);
  const wasSplit=!isNew&&!hasLegs(b)&&fl0.length>1;
  const remRow=r=>`<div class="remrow"><input placeholder="e.g. All aboard in Nassau" value="${esc(r.label)}" aria-label="Reminder"><input type="datetime-local" value="${esc(r.at)}" aria-label="Reminder time"><button type="button" class="ghost" data-rmrow aria-label="Remove reminder">✕</button></div>`;
  d.innerHTML=`<form method="dialog" id="bf"><h2 style="margin-top:0">${isNew?'New booking':'Edit booking'}</h2>
+ ${rep?repCard(rep):isNew&&!b.fromIdea&&!b.id?'<button type="button" id="b_paste" class="pasteb">Paste a confirmation email</button>':''}
  <label for="b_kind">Kind</label><select id="b_kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${b.kind===k?'selected':''}>${v}</option>`).join('')}</select>
  <div id="dinef">${canIdea?`<label>Do you have a reservation?</label><div class="seg" style="margin:0"><button type="button" aria-pressed="true">Yes, it's booked</button><button type="button" id="b_toidea" aria-pressed="false">No, just an idea</button></div><div class="small" style="margin-top:4px">Ideas need no time. Tag them breakfast, lunch, dinner, snack or dessert.</div>`:''}<label for="b_meal">Meal</label><select id="b_meal"><option value="">Go by the time</option>${Object.entries(DMEALS).map(([k,[v]])=>`<option value="${k}" ${b.meal===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <div id="tixf"><div class="grid2"><div class="acw">${f('from','From (airport code or station)','text','autocomplete="off" placeholder="Type a city or code"')}</div><div class="acw">${f('to','To','text','autocomplete="off" placeholder="Type a city or code"')}</div></div></div>
- <div id="legw"><div class="legt" id="legtO">Outbound</div><div id="legsO">${fl0.map(l=>legRow(l,isNew&&!b.id)).join('')}</div>${wasSplit?'<p class="small">These flights were split from your saved title. Check them and add any missing times.</p>':''}<button type="button" data-addleg="O">+ Add another flight</button></div>
+ <div id="legw"><div class="legt" id="legtO">Outbound</div><div id="legsO">${fl0.map(l=>legRow(l,isNew&&!b.id&&!(rep&&hasLegs(b)))).join('')}</div>${wasSplit?'<p class="small">These flights were split from your saved title. Check them and add any missing times.</p>':''}<button type="button" data-addleg="O">+ Add another flight</button></div>
  <div id="namew">${f('title','What (e.g. ORD to FLL, Hotel name)','text','required')}${f('provider','Company / flight number')}</div>
  <div class="grid2" id="datew"><div>${f('start','Starts','datetime-local')}</div><div>${f('end','Ends','datetime-local')}</div></div>
- ${isNew&&t.end?`<div id="rtf"><label class="chk" style="margin:12px 0 0"><input type="checkbox" id="b_rt" ${!b.id&&t.end>dOnly(b.start||t.start)?'checked':''}>Round trip: also add the return flight</label><div id="rtd"><div class="legt">Return</div><div id="legsR">${legRow({start:t.end+'T09:00',end:t.end+'T12:00'},true)}</div><button type="button" data-addleg="R">+ Add another return flight</button></div></div>`:''}
+ ${isNew&&(t.end||b.ret)?`<div id="rtf"><label class="chk" style="margin:12px 0 0"><input type="checkbox" id="b_rt" ${(rep?b.ret:!b.id&&t.end>dOnly(b.start||t.start))?'checked':''}>Round trip: also add the return flight</label><div id="rtd"><div class="legt">Return</div><div id="legsR">${b.ret?b.ret.map(l=>legRow(l,false)).join(''):legRow(t.end?{start:t.end+'T09:00',end:t.end+'T12:00'}:{},true)}</div><button type="button" data-addleg="R">+ Add another return flight</button></div></div>`:''}
  <div id="carf">${f('city','Pickup city or airport (for searching)','text','autocomplete="off" placeholder="Chiusi, or FCO"')}</div>
  <div id="srch" class="card noprint" style="margin:12px 0 0;padding:10px 14px"></div>
  ${f('conf','Confirmation number','text','autocapitalize="characters" autocomplete="off"')}
+ <div id="freew">${f('free','Free cancellation until (optional)','datetime-local')}<div class="small" style="margin-top:4px">Adds a to-do for the day before. Use the local time there.</div></div>
  <label for="b_phone">Phone</label>${phoneField('b_phone',b.phone,b.ext,{iso:presetISO(b.kind,b.city),likely:[...new Set([...countriesIn(b.city),...countriesIn(t.dest),tripISO(t)])].filter(Boolean),hint:t.abroad})}<div id="addrw">${f('address','Address or terminal')}</div>
- <details id="bmore" class="bmore" ${!isNew?'open':''}><summary><b>More details</b><span class="small">Status, seats, extra numbers, who's going, cost, notes, reminders</span></summary>
+ <details id="bmore" class="bmore" ${!isNew||rep?'open':''}><summary><b>More details</b><span class="small">Status, seats, extra numbers, who's going, cost, notes, reminders</span></summary>
  <label for="b_status">Status</label><select id="b_status"><option value="">Not set</option>${Object.entries(STATUS).map(([k,[v]])=>`<option value="${k}" ${b.status===k?'selected':''}>${v}</option>`).join('')}</select>
  <label>More numbers (tickets, PNR, voucher, pass cards)</label><div id="refs">${(b.refs||[]).map(refRow).join('')}</div><button type="button" id="addRef">+ Add a number</button>
  <div id="tixd"><div class="grid2"><div>${f('term','<span data-l="f">Departure terminal</span><span data-l="t">Departure platform</span>')}</div><div>${f('gate','<span data-l="f">Gate</span><span data-l="t">Coach</span>')}</div></div><div class="grid2"><div>${f('aterm','<span data-l="f">Arrival terminal</span><span data-l="t">Arrival platform</span>')}</div><div>${f('seats','Seats')}</div></div></div>
@@ -1767,7 +1813,7 @@ function bookingForm(id,draft){
   syncTitle();srch()});
  // What's wrong with the flights as entered, in words, or ''.
  const legIssue=(l,ret)=>{const nm=i=>(ret?'Return flight':'Flight')+(l.length>1?' '+(i+1):'');for(let i=0;i<l.length;i++){if(l.length>1&&(!l[i].from||!l[i].to))return nm(i)+' needs a From and a To, or remove it';const p=l[i-1];if(p&&p.to===l[i].from&&p.end&&l[i].start&&l[i].start<p.end)return nm(i)+' leaves before flight '+i+' lands'}return''};
- const srch=()=>{const k=bf.querySelector('#b_kind').value;const g=id=>(bf.querySelector('#b_'+id)?.value||'').trim();const box=bf.querySelector('#srch');const d1=g('start').slice(0,10),d2=g('end').slice(0,10);const ret=t.end&&t.end>d1?t.end:'';
+ const srch=()=>{const k=bf.querySelector('#b_kind').value;const g=id=>(bf.querySelector('#b_'+id)?.value||'').trim();const box=bf.querySelector('#srch');if(rep){box.hidden=true;return}const d1=g('start').slice(0,10),d2=g('end').slice(0,10);const ret=t.end&&t.end>d1?t.end:'';
   const a=(u,l)=>`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`;
   if(k==='flight'){const O=legsIn('O'),R=bf.querySelector('#b_rt')?.checked&&legsIn('R'),F=O[0].from,T=O[O.length-1].to,d1=dOnly(O[0].start),ret=R?dOnly(R[0].start):bf.querySelector('#rtf')?'':t.end&&t.end>d1?t.end:'';box.hidden=false;if(!F||!T||!d1){box.innerHTML='<span class="small">Fill in From, To and Departs to search fares on Kayak or Google Flights.</span>';return}
    const q='Flights from '+F+' to '+T+' on '+d1+(ret?' returning '+ret:'');
@@ -1783,9 +1829,11 @@ function bookingForm(id,draft){
  if(t.abroad&&(!tripISO(t)||countriesIn(t.dest).length>1))loadCity().then(()=>{if(bf.isConnected)presetPhone()});phoneNote(bf.querySelector('[data-phf]'));
  const TITLE_LBL={flight:['Shows on your list as','Fills in from From and To','Airline and flight number'],train:['Train','e.g. Rome to Florence','Rail company and train number'],hotel:['Hotel or rental name','e.g. Hotel Artemide','Booked through (optional)'],car:['Rental car','e.g. Midsize SUV at FCO','Rental company'],cruise:['Cruise','e.g. 7-night Eastern Caribbean','Cruise line and ship'],tour:['Tour or activity','e.g. Vatican tour, show tickets','Company'],dining:['Restaurant','e.g. Trattoria da Enzo','Booked through (optional)'],parking:['Parking','e.g. O\'Hare Economy Lot E','Company or lot (optional)'],other:['What','e.g. Airport parking','Company']};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],parking:['Drop off car','Pick up car'],cruise:['Embark','Disembark']};
- const kf=()=>{const k=bf.querySelector('#b_kind').value;{const q=id=>bf.querySelector(id);const srchFirst=['hotel','car'].includes(k);const order=srchFirst?['#tixf','#carf','#datew','#rtf','#srch','#namew']:k==='flight'?['#legw','#rtf','#namew','#tixf','#datew','#carf','#srch']:['#tixf','#namew','#datew','#rtf','#carf','#srch'];q('#dinef').hidden=k!=='dining';let at=q('#dinef');for(const id of order){const n=q(id);if(n){at.after(n);at=n}}}const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}{const fl=k==='flight',q=id=>bf.querySelector(id);q('#legw').hidden=!fl;q('#tixf').hidden=q('#tixd').hidden=k!=='train';q('#datew').hidden=q('#b_provider').hidden=q('label[for=b_provider]').hidden=fl;q('#legtO').hidden=!rt||!q('#b_rt').checked}const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location',parking:'Lot address'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';const ft=['flight','train'].includes(k);bf.querySelector('#addrw').hidden=ft&&!bf.querySelector('#b_address').value;bf.querySelector('#meetw').hidden=['flight','train','hotel','car','parking'].includes(k)&&!bf.querySelector('#b_arrive').value&&!bf.querySelector('#b_meet').value;srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
+ const kf=()=>{const k=bf.querySelector('#b_kind').value;{const q=id=>bf.querySelector(id);const srchFirst=['hotel','car'].includes(k);const order=srchFirst?['#tixf','#carf','#datew','#rtf','#srch','#namew']:k==='flight'?['#legw','#rtf','#namew','#tixf','#datew','#carf','#srch']:['#tixf','#namew','#datew','#rtf','#carf','#srch'];q('#dinef').hidden=k!=='dining';let at=q('#dinef');for(const id of order){const n=q(id);if(n){at.after(n);at=n}}}const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}{const fl=k==='flight',q=id=>bf.querySelector(id);q('#legw').hidden=!fl;q('#tixf').hidden=q('#tixd').hidden=k!=='train';q('#datew').hidden=q('#b_provider').hidden=q('label[for=b_provider]').hidden=fl;q('#legtO').hidden=!rt||!q('#b_rt').checked}const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location',parking:'Lot address'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';const ft=['flight','train'].includes(k);bf.querySelector('#addrw').hidden=ft&&!bf.querySelector('#b_address').value;bf.querySelector('#freew').hidden=!['hotel','car','cruise','tour'].includes(k)&&!bf.querySelector('#b_free').value;bf.querySelector('#meetw').hidden=['flight','train','hotel','car','parking'].includes(k)&&!bf.querySelector('#b_arrive').value&&!bf.querySelector('#b_meet').value;srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
  bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),()=>{srch();presetPhone()});
  syncLegs();bf.addEventListener('input',srch);
+ bf.querySelector('#b_paste')?.addEventListener('click',()=>{d.close();pasteForm()});
+ if(rep){for(const i of bf.querySelectorAll('input[id^=b_],.leg input,.refrow input,#b_notes'))if(i.value&&!['checkbox','radio'].includes(i.type)&&!(auto&&['b_start','b_end'].includes(i.id)))i.classList.add('got');bf.addEventListener('input',e=>e.target.classList.remove('got'));d.scrollTop=0}
  const S0=bf.querySelector('#b_start'),E0=bf.querySelector('#b_end');
  // Stays suggest the next day, cars and parking the same day, everything else its usual length.
  const endFor=v=>{const k=bf.querySelector('#b_kind').value,x=DEF[k]||DEF.other;if(!hasT(v))return v;if(!x[2])return li(addMin(v,x[1]));const e=(['hotel','cruise'].includes(k)?nextDay(dOnly(v)):dOnly(v))+'T'+x[2];return e<v?v:e};
@@ -1798,12 +1846,12 @@ function bookingForm(id,draft){
  bf.querySelector('#b_toidea')?.addEventListener('click',()=>{const nb=read();d.close();const m=nb.meal||(isNew&&auto&&nb.start===auto.start?'':mealSlot(nb));const extra=[nb.phone&&'Phone: '+phoneTxt(nb.phone,nb.ext),nb.price&&'Cost: '+money(nb.price,nb.cur)].filter(Boolean);
   const c=nb.city||(nb.start&&cityOn(t,dOnly(nb.start)))||'';
   ideaForm(null,{draft:{name:nb.title,meals:m?[m]:[],city:c,day:!isNew&&nb.start&&!cityDays(t,c).length?dOnly(nb.start):'',address:nb.address,web:nb.web,notes:[nb.notes,...extra].filter(Boolean).join('\n')},from:isNew?'':b.id})});
- const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'])nb[k]=d.querySelector('#b_'+k).value.trim();Object.assign(nb,readPhone(bf.querySelector('[data-phf]')));S.cur=nb.cur;nb.meal=nb.kind==='dining'?bf.querySelector('#b_meal').value:'';
+ const read=()=>{const nb={};for(const k of ['kind','title','provider','conf','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city','free'])nb[k]=d.querySelector('#b_'+k).value.trim();Object.assign(nb,readPhone(bf.querySelector('[data-phf]')));S.cur=nb.cur;nb.meal=nb.kind==='dining'?bf.querySelector('#b_meal').value:'';
   nb.refs=[...bf.querySelectorAll('.refrow')].map(r=>{const [l,v]=r.querySelectorAll('input');return {label:l.value.trim(),value:v.value.trim(),who:r.querySelector('select').value}}).filter(r=>r.value);if(nb.kind==='flight'){nb.legs=legsIn('O');Object.assign(nb,sumLegs(nb.legs))}else nb.legs=[];
   nb.who=[...bf.querySelectorAll('input[name=bwho]:checked')].map(i=>i.value);nb.auto=bf.querySelector('#b_auto').checked;
   nb.rem=[...bf.querySelectorAll('.remrow')].map(r=>{const [l,a]=r.querySelectorAll('input');return {id:uid(),label:l.value.trim(),at:a.value}}).filter(r=>r.at);return nb};
  bf.onsubmit=e=>{const a=e.submitter?.value;
-  if(a==='del'){const snap=JSON.stringify(S);t.bookings=t.bookings.filter(x=>x.id!==b.id);save();render();undoToast('Booking deleted',snap);return}
+  if(a==='del'){const snap=JSON.stringify(S);t.bookings=t.bookings.filter(x=>x.id!==b.id);freeTodo(t,null,b);save();render();undoToast('Booking deleted',snap);return}
   if(a==='dup'){const c={...b,...read(),id:uid()};c.title+=' (copy)';setTimeout(()=>bookingForm(null,c),0);return}
   if(a==='ics'){e.preventDefault();d.close();const x=[{...b,...read()}];calExport(slug(x[0].title||'booking')+'.ics',icsFor(x,t),calCount(x));return}
   if(a!=='ok')return;
@@ -1811,9 +1859,9 @@ function bookingForm(id,draft){
   const back=isNew&&nb.kind==='flight'&&bf.querySelector('#b_rt')?.checked?legsIn('R'):null;
   if(nb.kind==='flight'){const m=legIssue(nb.legs)||(back?legIssue(back,true):'');if(m){e.preventDefault();toast(m);return}}
   if(nb.start&&nb.end&&nb.end<nb.start&&!['flight','train'].includes(nb.kind)){e.preventDefault();const L=LBL[nb.kind]||['Starts','Ends'];toast(L[1]+' is before '+L[0].toLowerCase());return}
-  if(isNew){t.bookings.push({id:b.id||uid(),...nb});{const i=b.fromIdea&&t.ideas.find(x=>x.id===b.fromIdea);if(i)i.booked=t.bookings[t.bookings.length-1].id}
+  if(isNew){t.bookings.push({id:b.id||uid(),...nb});freeTodo(t,t.bookings[t.bookings.length-1],null);{const i=b.fromIdea&&t.ideas.find(x=>x.id===b.fromIdea);if(i)i.booked=t.bookings[t.bookings.length-1].id}
    if(back){const r=sumLegs(back);t.bookings.push({...nb,...r,id:uid(),legs:back,title:r.from&&r.to?r.from+' to '+r.to:nb.title+' (return)',checkedIn:false,rem:[],refs:nb.refs.map(r=>({...r}))});toast('Added the outbound and return flights')}}
-  else Object.assign(b,nb);save();render()};
+  else{const was={...b};Object.assign(b,nb);freeTodo(t,b,was)}save();render()};
 }
 function docsDlg(owner){
  const t=trip();const d=document.getElementById('dlg');const b=t.bookings.find(x=>x.id===owner);const title=b?b.title:'Trip documents';
@@ -1833,7 +1881,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'
 // so a new trip field must be added here, and FORMAT in sync.js raised.
 function cleanTrip(t){const str=v=>String(v??'');
  return {id:str(t.id),name:str(t.name),type:TYPES[t.type]||t.type==='international'?str(t.type):'other',abroad:!!t.abroad,dest:str(t.dest),start:str(t.start),end:str(t.end),notes:str(t.notes),travelers:(Array.isArray(t.travelers)?t.travelers:[]).map(str),
-  bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','ext','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city'].map(k=>[k,str(b[k])])),meal:DMEALS[b.meal]?b.meal:'',legs:b.kind==='flight'?cleanLegs(b.legs):[],checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
+  bookings:(t.bookings||[]).map(b=>({id:str(b.id||uid()),kind:KINDS[b.kind]?b.kind:'other',...Object.fromEntries(['title','provider','conf','phone','ext','address','start','end','notes','from','to','term','gate','aterm','seats','status','arrive','meet','price','cur','web','city','free'].map(k=>[k,str(b[k])])),meal:DMEALS[b.meal]?b.meal:'',legs:b.kind==='flight'?cleanLegs(b.legs):[],checkedIn:!!b.checkedIn,refs:(Array.isArray(b.refs)?b.refs:[]).map(r=>({label:str(r?.label),value:str(r?.value),who:str(r?.who)})),who:(Array.isArray(b.who)?b.who:[]).map(str),auto:b.auto!==false,rem:(Array.isArray(b.rem)?b.rem:[]).map(r=>({id:str(r.id||uid()),label:str(r.label),at:str(r.at)}))})),
   contacts:(t.contacts||[]).map(c=>({id:str(c.id||uid()),name:str(c.name),phone:str(c.phone),ext:str(c.ext)})),
   ideas:(Array.isArray(t.ideas)?t.ideas:[]).map(x=>({id:str(x.id||uid()),...Object.fromEntries(['name','city','cat','rating','hours','address','web','notes'].map(k=>[k,str(x[k])])),done:!!x.done,meals:(Array.isArray(x.meals)?x.meals:[]).filter(m=>DMEALS[m]),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day)?x.day:'',booked:str(x.booked)})),
   todos:(Array.isArray(t.todos)?t.todos:[]).map(x=>({id:str(x.id||uid()),text:str(x.text),due:str(x.due),done:!!x.done})),
@@ -1991,6 +2039,7 @@ document.addEventListener('click',e=>{
  else if(el.dataset.tab){view.tab=el.dataset.tab;render();scrollTo(0,0)}
  else if(el.dataset.copy!==undefined)copy(el.dataset.copy);
  else if(el.dataset.newkind)bookingForm(null,{kind:el.dataset.newkind,title:'',provider:'',conf:'',phone:'',address:'',start:'',end:'',notes:'',status:'confirmed',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[]});
+ else if(el.dataset.pasteb!==undefined)pasteForm();
  else if(el.dataset.editb!==undefined)bookingForm(el.dataset.editb);
  else if(el.dataset.docs)docsDlg(el.dataset.docs);
  else if(el.dataset.pf!==undefined){PF.who=el.dataset.pf;render()}

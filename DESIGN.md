@@ -83,6 +83,16 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 - Any idea can have a day (`x.day`). Ideas with a meal show under that meal; the rest come from `pinnedIdeas()`. Ideas are always tagged "Idea", so they never look booked.
 - **Print or share** (`shareSheet()`): a fixed copy of the summary, drawn on Letter pages (`sheetPages()`), used for the preview, the PDF (`pdfOf()`) and printing. Its content comes from `sheetData()`, which uses the same `agendaItems()` as the Summary. Confirmation numbers and to-dos are left out unless ticked; the ticks are never remembered.
 
+## Paste a confirmation (`confirm.js`)
+
+- `readConfirmation(text, trip)` reads an email on the device and returns what it found. It has no page code, so it can be tested in Node. `pasteForm()` asks for the text, `fromPaste()` turns the result into a draft, and `bookingForm()` shows it for checking.
+- **Never save on its own, never send or keep the text.** If something is unclear, leave it out or add it to `check`; a blank box is better than a wrong one. The card at the top of the form names what wasn't found.
+- New email layouts: add a sample to your tests first, then the pattern. Dates that could be day-first or month-first are settled by other dates in the email, then by the trip's dates.
+
+## Free cancellation
+
+`b.free` is the deadline in local time there. `freeTodo()` keeps one to-do for it, with the id `fc-` plus the booking's id. Call it wherever a booking is saved or removed.
+
 ## Private trip links (sync)
 
 - **Parts:** `sync.js` has the encryption, the calls to storage and the merge rules. The screens and timing are under "Private trip links" in `index.html`. `sync/` is the storage service: a Cloudflare Worker (`worker.js`) with one D1 table (`schema.sql`). `SYNC_URL` in `index.html` is its address; leave it empty to hide the feature.
