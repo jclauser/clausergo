@@ -111,7 +111,8 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 
 ## Paste a confirmation (`confirm.js`)
 
-- `readConfirmation(text, trip)` reads an email on the device and returns what it found. It has no page code, so it can be tested in Node. `pasteForm()` asks for the text, `fromPaste()` turns the result into a draft, and `bookingForm()` shows it for checking.
+- `readConfirmation(text, trip)` reads confirmation text (from an email, website or PDF) on the device and returns what it found. It has no page code, so it can be tested in Node. `pasteForm()` asks for the text, `fromPaste()` turns the result into a draft, and `bookingForm()` shows it for checking. The Type it in / Paste the confirmation switch (`addWay()`) keeps what was entered on both sides.
+- A number by itself (`loneNum()`) can't be looked up, so the app asks what it's for and opens the form with the number filled in.
 - **Never save on its own, never send or keep the text.** If something is unclear, leave it out or add it to `check`; a blank box is better than a wrong one. The card at the top of the form names what wasn't found.
 - New email layouts: add a sample to your tests first, then the pattern. Dates that could be day-first or month-first are settled by other dates in the email, then by the trip's dates.
 
