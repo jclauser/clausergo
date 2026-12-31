@@ -268,7 +268,7 @@ button.rtk[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 20%,tran
 :root[data-skin=scrap] .rt{background:var(--card);border:2px solid var(--ink);border-radius:8px}
 :root[data-skin=sage] .rt{border:1.5px solid var(--line);border-radius:14px}
 /* several places in one field */
-.dests{position:relative}.dests .nchip{max-width:100%}.dests .nadd{flex-basis:100%}
+.pknear .pk{margin-top:10px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}.pknear .chips2{margin:6px 0}.dests{position:relative}.dests .nchip{max-width:100%}.dests .nadd{flex-basis:100%}
 .calo{display:grid;gap:10px;margin-top:12px}
 button.calb{display:block;width:100%;text-align:left;padding:12px 16px;border-radius:14px;height:auto}
 button.calb b{display:block}button.calb span{display:block;font:400 14px/1.4 "Work Sans","Jakarta",system-ui,sans-serif;margin-top:2px}
@@ -608,6 +608,7 @@ html.big #app,html.big #dlg{zoom:1.14}
 <dialog id="dlg"></dialog>
 <script src="sync.js"></script>
 <script src="confirm.js"></script>
+<script src="parks.js"></script>
 <script>
 {
 const KEY='tripfolio.v1';
@@ -1175,15 +1176,16 @@ const CITYALT={rome:'roma',florence:'firenze',venice:'venezia',milan:'milano',na
 const cityNames=c=>{const l=String(c||'').split(',')[0].split('/').map(normC).filter(Boolean);return [...l,...l.map(x=>CITYALT[x]).filter(Boolean),...l.map(x=>Object.keys(CITYALT).find(k=>CITYALT[k]===x)).filter(Boolean)]};
 // An address part must start with the city, or follow a postcode, so "Via Firenze, Roma" is not Florence.
 const placeHas=(txt,names)=>String(txt||'').split(/[,/\n]|\b\d{4,5}\b/).map(normC).some(x=>names.some(n=>x===n||x.startsWith(n+' ')));
-const destPlaces=t=>String(t.dest||'').split(/[,+&;/]|\band\b/).map(x=>x.trim()).filter(x=>x&&!countriesIn(x).length);
+// Park names can hold "and" or "&", so they are kept whole.
+const destPlaces=t=>String(t.dest||'').split(',').flatMap(x=>parkOf(x)?[x]:x.split(/[+&;/]|\band\b/)).map(x=>x.trim()).filter(x=>x&&!countriesIn(x).length);
 const nextDay=d=>{const x=parseLocal(d);x.setDate(x.getDate()+1);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
 function cityDays(t,city){const names=cityNames(city);const out=new Set();const add=(a,b)=>{for(let d=a,i=0;d<=b&&i<400;d=nextDay(d),i++)out.add(d)};
  if(names.length)for(const b of t.bookings){if(!b.start||b.status==='cancelled'||!['hotel','tour','dining'].includes(b.kind))continue;if(placeHas(b.city,names)||placeHas(b.address,names))add(dOnly(b.start),dOnly(b.end||b.start))}
- const pl=destPlaces(t);if(!out.size&&t.start&&pl.length===1&&(!names.length||cityNames(pl[0]).some(n=>names.includes(n))))add(t.start,t.end||t.start);
+ const pl=onePlace(t);if(!out.size&&t.start&&pl.length&&(!names.length||pl.some(p=>cityNames(p).some(n=>names.includes(n)))))add(t.start,t.end||t.start);
  return [...out].filter(d=>!t.start||(d>=t.start&&d<=(t.end||t.start))).sort()}
 const ideaDays=(t,x)=>x.day?[x.day]:cityDays(t,x.city);
 const mealIdeas=(t,d,k)=>t.ideas.filter(x=>mealsOf(x).includes(k)&&!ideaBk(t,x)&&(x.day?x.day===d:!x.done&&ideaDays(t,x).includes(d)));
-const cityOn=(t,d)=>{const h=t.bookings.filter(b=>b.kind==='hotel'&&b.city&&b.status!=='cancelled'&&b.start&&dOnly(b.start)<=d&&dOnly(b.end||b.start)>=d).sort((a,b)=>b.start.localeCompare(a.start))[0];const pl=destPlaces(t);return h?h.city:pl.length===1?pl[0]:''};
+const cityOn=(t,d)=>{const h=t.bookings.filter(b=>b.kind==='hotel'&&b.city&&b.status!=='cancelled'&&b.start&&dOnly(b.start)<=d&&dOnly(b.end||b.start)>=d).sort((a,b)=>b.start.localeCompare(a.start))[0];const pl=onePlace(t);return h?h.city:pl.length?fullTown(t,pl[0]):''};
 function bookIdea(t,x,d,k){const food=FOODC.includes(x.cat);const m=k||mealsOf(x)[0]||'';const day=d||x.day||ideaDays(t,x)[0]||(t.start&&tripState(t)!=='now'?t.start:todayStr());
  bookingForm(null,{kind:food?'dining':['sight','photo'].includes(x.cat)?'tour':'other',title:x.name,provider:'',conf:'',phone:'',city:x.city,address:x.address||[x.name,x.city].filter(Boolean).join(', '),web:x.web,start:day+'T'+(DMEALS[m]?.[1]||'12:00'),end:'',meal:m,notes:x.notes,status:'',cur:S.cur||'USD',who:[...t.travelers],rem:[],refs:[],fromIdea:x.id})}
 // Tapping an idea on a day: the details, and what you can do with it.
@@ -1221,7 +1223,7 @@ function ideaForm(id,o={}){const t=trip();const d=document.getElementById('dlg')
  // Say where the idea will show, so nothing seems lost when no stay matches the city.
  const hint=()=>{const food=FOODC.includes(d.querySelector('#i_cat').value);d.querySelector('#i_mealw').hidden=!food;const m=meals(),dy=d.querySelector('#i_day').value,c=d.querySelector('#i_city').value.trim();d.querySelector('#i_day').options[0].textContent=m.length?"Any day we're in this city":'No day yet';const l=dy?[dy]:cityDays(t,c);const sd=x=>parseLocal(x).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   d.querySelector('#i_hint').textContent=!m.length?(dy?'Shows on your itinerary for '+sd(dy)+', marked Idea.':(food?'Tick a meal above or pick':'Pick')+' a day to show this on your itinerary.'):l.length?'Shows on your itinerary: '+(l.length>4?sd(l[0])+' to '+sd(l[l.length-1]):l.map(sd).join(', ')):c?"No hotel or booking on this trip is in "+c+" yet, so this stays in Ideas only. Pick a day to put it on your itinerary.":'Add a city or pick a day to show this on your itinerary.'};
- cityAC(d.querySelector('#i_city'),()=>tripCities(t),hint);d.querySelector('#if').addEventListener('input',hint);d.querySelector('#if').addEventListener('change',hint);hint();
+ cityAC(d.querySelector('#i_city'),()=>[...tripCities(t),...nearTowns(t)],hint);d.querySelector('#if').addEventListener('input',hint);d.querySelector('#if').addEventListener('change',hint);hint();
  d.querySelector('#if').onsubmit=e=>{const a=e.submitter?.value;
   if(a==='del'){t.ideas=t.ideas.filter(i=>i!==x);save();render();return}
   if(a!=='ok')return;const n={};for(const k of ['name','city','cat','rating','hours','address','web','notes'])n[k]=d.querySelector('#i_'+k).value.trim();if(!n.name){e.preventDefault();return}
@@ -1294,13 +1296,14 @@ function aptFind(q){const Q=q.trim().toUpperCase();q=placeKey(q);if(!APT||q.leng
 // Busiest airport first in cities with more than one (O'Hare before Midway)
 const BIG='ATL DFW DEN ORD LAX JFK LAS MCO MIA CLT SEA PHX EWR SFO IAH BOS FLL MSP LGA DTW PHL SLC DCA SAN BWI TPA AUS IAD BNA MDW HNL DAL HOU OAK SJC LHR LGW STN CDG ORY FRA MUC AMS MAD BCN FCO CIA MXP LIN IST DXB HND NRT YYZ YUL MEX CUN'.split(' ');
 const bigRank=c=>{const i=BIG.indexOf(c);return i<0?999:i};
-function airportAC(inp,on,picked){if(!inp)return;let box=null,hits=[],idx=-1;const tag=document.createElement('div');tag.className='small';tag.style.marginTop='4px';inp.after(tag);
+// near() gives airports to offer while the field is empty.
+function airportAC(inp,on,picked,near){if(!inp)return;let box=null,hits=[],idx=-1;const tag=document.createElement('div');tag.className='small';tag.style.marginTop='4px';inp.after(tag);
  const note=()=>{const v=inp.value.trim().toUpperCase();const a=on()&&APT&&v.length===3?APT.find(x=>x.c===v):null;tag.textContent=a?'✓ '+[a.n,a.m].filter(Boolean).join(', '):''};
  const close=()=>{box?.remove();box=null;idx=-1};
  const pick=a=>{inp.value=a.c;close();note();picked&&picked()};
- const show=()=>{if(!on())return close();hits=aptFind(inp.value);if(!hits.length)return close();
+ const show=()=>{if(!on())return close();hits=inp.value.trim()?aptFind(inp.value):near?.()||[];if(!hits.length)return close();
   if(!box){box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');inp.parentElement.append(box);box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
-  box.innerHTML=hits.map((a,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(a.c)}</b>${esc([a.m,a.k].filter(Boolean).join(', '))}<small>${esc(a.n)}</small></button>`).join('')};
+  box.innerHTML=hits.map((a,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(a.c)}</b>${esc([a.m,a.k].filter(Boolean).join(', '))}<small>${esc(a.near?'Near '+a.near:a.n)}</small></button>`).join('')};
  inp.aptNote=note;inp.addEventListener('focus',()=>{if(on())loadApt().then(()=>{show();note()})});
  inp.addEventListener('input',()=>{if(!on())return;if(APT){show();note()}else loadApt().then(()=>{show();note()})});
  if(on()&&inp.value)loadApt().then(note);
@@ -1321,26 +1324,43 @@ function placeScore(c,q){const g=c.g;if(g===q)return 0;if(g.startsWith(q))return
  if(!c.k||c.r)return 9;let best=9;for(let i=q.indexOf(' ');i>0;i=q.indexOf(' ',i+1)){if(!g.startsWith(q.slice(0,i)))break;const tail=q.slice(i+1),full=g.length===i,t=tailsOf(c);
   if(t.includes(tail))best=Math.min(best,full?0:2);else if(t.some(x=>x.startsWith(tail)))best=Math.min(best,full?1:3)}
  return best}
-// Well-known places the city list doesn't have.
-const AREAS='Italy:Cinque Terre,Manarola,Corniglia,Amalfi Coast,Dolomites;France:Provence,French Riviera;Greece:Santorini;United Kingdom:Scottish Highlands,Cotswolds;Portugal:Algarve;Spain:Mallorca,Costa Brava;Switzerland:Swiss Alps;Mexico:Riviera Maya;United States:Maui,Oahu,Kauai,Big Island,Yellowstone,Yosemite,Grand Canyon National Park,Napa Valley,Outer Banks,Florida Keys,Lake Tahoe';
-const loadCity=()=>CITYp||(CITYp=fetch('cities.json').then(r=>r.json()).then(d=>CITY=d.c.map(([n,c,a,b])=>({n,k:d.n[c],a:a>=0?d.n[a]:'',b,g:placeKey(n)})).concat(AREAS.split(';').flatMap(l=>{const [k,ns]=l.split(':');return ns.split(',').map(n=>({n,k,a:'',b:52,g:placeKey(n),x:1}))}))).catch(()=>{CITYp=null;return null}));
-function cityFind(q,extra){q=placeKey(q);if(!q)return extra.slice(0,8).map(n=>({n,k:'',a:'',mine:1}));if(q.length<2)return[];const out=[];
- for(const x of extra){if(placeKey(x).startsWith(q))out.push({n:x,k:'',a:'',mine:1})}
- if(CITY){const hit=[];for(const c of CITY){const s=placeScore(c,q);if(s<9){hit.push([s,-c.b,c]);if(hit.length>4000)break}}
-  hit.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2].n.length-y[2].n.length);for(const [,,c] of hit){if(out.length>=8)break;if(!out.some(o=>o.mine&&placeKey(o.n)===c.g))out.push(c)}}
+// Well-known places the city list doesn't have. Parks are in parks.js.
+const AREAS='Italy:Cinque Terre,Manarola,Corniglia,Amalfi Coast,Dolomites;France:Provence,French Riviera;Greece:Santorini;United Kingdom:Scottish Highlands,Cotswolds;Portugal:Algarve;Spain:Mallorca,Costa Brava;Switzerland:Swiss Alps;Mexico:Riviera Maya;United States:Maui,Oahu,Kauai,Big Island,Napa Valley,Outer Banks,Florida Keys,Lake Tahoe';
+const loadCity=()=>CITYp||(CITYp=fetch('cities.json').then(r=>r.json()).then(d=>CITY=d.c.map(([n,c,a,b])=>({n,k:d.n[c],a:a>=0?d.n[a]:'',b,g:placeKey(n)})).filter(c=>!PARKIX.has(c.g)).concat(AREAS.split(';').flatMap(l=>{const [k,ns]=l.split(':');return ns.split(',').map(n=>({n,k,a:'',b:52,g:placeKey(n),x:1}))}))).catch(()=>{CITYp=null;return null}));
+// ---- Parks (parks.js) ----
+// Each park can be found by its full or short name, with any of its states. Being in the page, they work before the city list loads.
+const PARKC=PARKS.map(p=>({n:p.n,p,a:p.states.join(', '),k:CNAMES[normC(p.states[0])]?p.states[0]:'United States',b:p.state?44:52,g:placeKey(p.n)}));
+for(const c of PARKC){c.v=[p=>p.n,...c.p.short.map(s=>()=>s)].flatMap(f=>c.p.states.map(a=>({g:placeKey(f(c.p)),a:a===c.k?'':a,k:c.k})))}
+const parkScore=(c,q)=>Math.min(...c.v.map(v=>placeScore(v,q)));
+const fitScore=(c,q)=>c.p?parkScore(c,q):placeScore(c,q);
+// The park a saved place names. Yellowstone and Yosemite were offered without "National Park" before parks.js.
+const PARKIX=new Map(PARKC.map(c=>[c.g,c.p]));for(const n of ['Yellowstone','Yosemite'])PARKIX.set(placeKey(n),PARKIX.get(placeKey(n+' National Park')));
+const parkOf=n=>PARKIX.get(placeKey(String(n||'')));
+const parkTown=(p,n)=>p.towns.find(x=>placeKey(x.n)===placeKey(n));
+const parksIn=t=>[...new Set(destPlaces(t).map(parkOf).filter(Boolean))];
+// "Springdale" becomes "Springdale, Utah" on a trip to Zion, so hotel searches don't land in Arkansas.
+const fullTown=(t,n)=>{for(const p of parksIn(t)){const x=parkTown(p,n);if(x)return x.n+', '+x.a}return n};
+const nearTowns=t=>{const have=new Set(destPlaces(t).map(placeKey)),out=new Map();for(const p of parksIn(t))for(const x of p.towns){const n=x.n+', '+x.a;if(!have.has(placeKey(x.n))&&!out.has(n))out.set(n,{n,near:p.n,town:placeKey(x.n),a:x.a})}return[...out.values()]};
+const nearApts=t=>{const out=new Map();for(const p of parksIn(t))for(const c of p.apt)if(!out.has(c)){const a=APT?.find(x=>x.c===c);if(a)out.set(c,{...a,near:p.n})}return[...out.values()]};
+// The one place a trip is about: its only destination, or a park plus the one town picked near it (town first).
+const onePlace=t=>{const pl=destPlaces(t);if(pl.length<2)return pl;const tw=pl.filter(p=>!parkOf(p)),pk=pl.filter(parkOf);return pl.length===2&&tw.length===1&&parkTown(parkOf(pk[0]),tw[0])?[tw[0],pk[0]]:[]};
+function cityFind(q,extra){q=placeKey(q);extra=extra.map(x=>x.n?{...x,k:'',mine:1}:{n:x,k:'',a:'',mine:1});if(!q)return extra.slice(0,8);if(q.length<2)return[];const out=[];
+ for(const x of extra){if(placeKey(x.n).startsWith(q))out.push(x)}
+ {const hit=[];for(const c of [...PARKC,...(CITY||[])]){const s=fitScore(c,q);if(s<9){hit.push([s,-c.b,c]);if(hit.length>4000)break}}
+  hit.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2].n.length-y[2].n.length);for(const [,,c] of hit){if(out.length>=8)break;if(!out.some(o=>o.mine&&(placeKey(o.n)===c.g||(o.near&&o.town===c.g&&o.a===c.a))))out.push(c)}}
  return out.slice(0,8)}
 function cityAC(inp,extra,picked){if(!inp)return;let box=null,hits=[],idx=-1;
  const close=()=>{box?.remove();box=null;idx=-1};
- const lbl=c=>c.mine?c.n:[c.n,c.k].filter(Boolean).join(', ');
+ const lbl=c=>c.mine?c.n:[c.n,c.p?c.p.states[0]:c.k].filter(Boolean).join(', ');
  const pick=c=>{inp.value=lbl(c);close();picked&&picked()};
  const show=()=>{hits=cityFind(inp.value,extra());if(!hits.length)return close();
   if(!box){box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');inp.parentElement.append(box);box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
-  box.innerHTML=hits.map((c,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(c.n)}</b><small>${c.mine?'From this trip':esc([c.a,c.k].filter(Boolean).join(', '))}</small></button>`).join('')};
+  box.innerHTML=hits.map((c,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(c.n)}</b><small>${c.near?'Near '+esc(c.near):c.mine?'From this trip':c.p?esc(c.p.kind+', '+c.a):esc([c.a,c.k].filter(Boolean).join(', '))}</small></button>`).join('')};
  inp.addEventListener('focus',()=>loadCity().then(()=>{if(document.activeElement===inp)show()}));
  inp.addEventListener('input',()=>{show();if(!CITY)loadCity().then(()=>{if(document.activeElement===inp)show()})});
  inp.addEventListener('keydown',e=>{if(!box)return;if(e.key==='ArrowDown'){idx=Math.min(hits.length-1,idx+1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(0,idx-1);show();e.preventDefault()}else if(e.key==='Enter'&&idx>=0){pick(hits[idx]);e.preventDefault()}else if(e.key==='Escape'){close();e.stopPropagation();e.preventDefault()}});
  inp.addEventListener('blur',()=>setTimeout(close,150))}
-const tripCities=t=>[...new Set([...(t.ideas||[]).map(i=>i.city),...t.bookings.map(b=>b.city),...destPlaces(t)].filter(Boolean))];
+const tripCities=t=>[...new Set([...(t.ideas||[]).map(i=>i.city),...t.bookings.map(b=>b.city),...destPlaces(t).map(n=>fullTown(t,n))].filter(Boolean))];
 // ---- "Where" field: several cities, regions and countries, each as its own tag ----
 let REGS=null;const regions=()=>{if(REGS||!CITY)return REGS||[];const m=new Map();for(const c of CITY)if(c.a&&c.a!==c.k){const k=c.a+'|'+c.k,o=m.get(k);if(!o)m.set(k,{n:c.a,k:c.k,b:c.b-1,g:placeKey(c.a),r:1})}return REGS=[...m.values()]};
 const COUNTRIES=Object.keys(CC).map(i=>({n:ccName(i),iso:i,b:62,g:placeKey(ccName(i)),c:1}));
@@ -1350,24 +1370,27 @@ function placeFind(q,have){q=placeKey(q);const got=new Set(have.map(placeKey)),i
  const top=(ok,n)=>(CITY||[]).filter(c=>!c.x&&ok(c)&&free(c)).sort((a,b)=>b.b-a.b).slice(0,n);
  if(!q)return inC.size?top(c=>inC.has(isoOf(c)),8):[];if(q.length<2)return[];
  const hit=[];
- for(const l of [COUNTRIES,regions(),CITY||[]])for(const c of l){let s=placeScore(c,q);if(c.c&&s>0&&CNAMES[normC(q)]===c.iso)s=0;if(s<9&&free(c))hit.push([s,inC.has(isoOf(c))&&!c.c?0:1,-(c.c&&s===0?99:c.b),c])}
+ for(const l of [COUNTRIES,regions(),PARKC,CITY||[]])for(const c of l){let s=fitScore(c,q);if(c.c&&s>0&&CNAMES[normC(q)]===c.iso)s=0;if(s<9&&free(c))hit.push([s,inC.has(isoOf(c))&&!c.c?0:1,-(c.c&&s===0?99:c.b),c])}
  hit.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);let out=hit.slice(0,10).map(h=>h[3]);
  const c0=out[0];if(c0?.c&&q.length>2){const l=top(c=>isoOf(c)===c0.iso,7);out=[c0,...l,...out.slice(1).filter(x=>!l.includes(x)).slice(0,4)]}
  return out}
 // Keeps the comma list in the original (now hidden) input, untouched until something is added or removed.
-function destify(inp,changed){if(!inp)return;inp.type='hidden';const box=document.createElement('div');box.className='chips2 dests';inp.after(box);const via=new Map();let hits=[],idx=-1,acl=null;
+function destify(inp,changed){if(!inp)return;inp.type='hidden';const box=document.createElement('div');box.className='chips2 dests';const near=document.createElement('div');near.className='pknear';inp.after(box,near);const via=new Map();let hits=[],idx=-1,acl=null;
  const list=()=>splitNames(inp.value);const set=l=>{inp.value=splitNames(l.join(',')).join(', ');draw();changed?.()};
  const close=()=>{acl?.remove();acl=null;idx=-1};
- const add=(names,iso)=>{const l=list();let end=l.length;const autos=new Set([...via.values()]);while(end&&autos.has(l[end-1]))end--;
+ const add=(names,iso,quiet)=>{const l=list();let end=l.length;const autos=new Set([...via.values()]);while(end&&autos.has(l[end-1]))end--;
   const nw=names.filter(n=>!l.some(x=>placeKey(x)===placeKey(n)));l.splice(end,0,...nw);
   // Picking a city also names its country, which turns on the right phone codes and country facts.
   if(iso&&!HOME_ISO.has(iso)){const cn=ccName(iso);if(!countriesIn(l.join(',')).includes(iso)){l.push(cn);via.set(names[0],cn)}else if([...via.values()].includes(cn))via.set(names[0],cn)}
-  set(l);const ti=box.querySelector('input');ti.focus()};
+  set(l);if(!quiet)box.querySelector('input').focus()};
+ // Under the tags: towns to stay in and airports for each park. Nothing is added until tapped.
+ const drawNear=l=>{const ps=[...new Set(l.map(parkOf).filter(Boolean))];near.innerHTML=ps.map(p=>{const tw=p.towns.filter(x=>!l.some(n=>placeKey(n)===placeKey(x.n)));return `<div class="pk"><b>Near ${esc(p.n)}</b>${tw.length?`<div class="small">Tap a town if you're staying there:</div><div class="chips2">${tw.map(x=>`<button type="button" class="sm" data-town="${esc(x.n)}" aria-label="Add ${esc(x.n+', '+x.a)}">+ ${esc(x.n)}${p.states.length>1||x.a!==p.states[0]?', '+esc(x.a):''}</button>`).join('')}</div>`:''}<div class="small">Airports: ${p.apt.map(c=>{const a=APT?.find(x=>x.c===c);return esc(a?a.m.split(/[,\/]/)[0]+' ('+c+')':c)}).join(', ')}</div>${p.note?`<div class="small">${esc(p.note)}</div>`:''}</div>`}).join('');
+  near.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>add([b.dataset.town],'',true));if(ps.length&&!APT)loadApt().then(()=>{if(APT&&near.isConnected)drawNear(list())})};
  const pick=c=>{close();add([c.n],c.c?'':isoOf(c))};
  const show=()=>{const ti=box.querySelector('input');hits=placeFind(ti.value,list());if(!hits.length)return close();
   if(!acl){acl=document.createElement('div');acl.className='acl';acl.setAttribute('role','listbox');box.append(acl);acl.addEventListener('mousedown',e=>e.preventDefault());acl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(hits[+b.dataset.i])})}
-  acl.innerHTML=hits.map((c,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(c.n)}</b><small>${esc(c.c?'Country':c.r?'Region, '+c.k:[c.a,c.k].filter(Boolean).join(', '))}</small></button>`).join('');acl.querySelector('.on')?.scrollIntoView({block:'nearest'})};
- function draw(){close();const l=list();box.innerHTML=l.map((n,i)=>`<span class="nchip">${esc(n)}<button type="button" data-rmn="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join('')+`<span class="nadd"><input id="${inp.id[0]}x_dest" type="text" placeholder="${l.length?'Add another place':'City, region or country'}" aria-label="Add a place" autocomplete="trip-place" enterkeyhint="done"><button type="button" class="sm">Add</button></span>`;
+  acl.innerHTML=hits.map((c,i)=>`<button type="button" role="option" data-i="${i}" class="${i===idx?'on':''}"><b>${esc(c.n)}</b><small>${esc(c.p?c.p.kind+', '+c.a:c.c?'Country':c.r?'Region, '+c.k:[c.a,c.k].filter(Boolean).join(', '))}</small></button>`).join('');acl.querySelector('.on')?.scrollIntoView({block:'nearest'})};
+ function draw(){close();const l=list();drawNear(l);box.innerHTML=l.map((n,i)=>`<span class="nchip">${esc(n)}<button type="button" data-rmn="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join('')+`<span class="nadd"><input id="${inp.id[0]}x_dest" type="text" placeholder="${l.length?'Add another place':'City, park or country'}" aria-label="Add a place" autocomplete="trip-place" enterkeyhint="done"><button type="button" class="sm">Add</button></span>`;
   const ti=box.querySelector('input');const typed=()=>{const v=splitNames(ti.value);if(!v.length)return;add(v)};
   ti.addEventListener('focus',()=>loadCity().then(()=>{if(document.activeElement===ti&&ti.value)show()}));ti.addEventListener('click',()=>loadCity().then(()=>{if(document.activeElement===ti)show()}));
   ti.addEventListener('input',e=>{idx=-1;if(ti.value.includes(',')){typed();return}show();if(!CITY)loadCity().then(()=>{if(document.activeElement===ti)show()})});
@@ -1630,7 +1653,7 @@ function wizard(){if(!TEMPL_OK)loadTempl();const d=document.getElementById('dlg'
  const draw=()=>{const addons=addonKeys().filter(a=>!({themepark:'theme-park',hiking:'hiking-day'}[W.type]===a));
   d.innerHTML=`<form method="dialog" id="wz"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=W.step?'on':''}"></i>`).join('')}</div><div class="small">Step ${W.step} of 3</div>
   ${W.step===1?`<h2 style="margin-top:6px">What kind of trip?</h2><p class="small" style="margin-top:0">This sets your starting packing list. You can still add any booking.</p><div class="types">${Object.entries(TYPES).map(([k,v])=>`<span class="t-${k}" style="display:contents"><input type="radio" name="wtype" id="wt_${k}" value="${k}" ${W.type===k?'checked':''}><label for="wt_${k}" class="t-${k}">${v}<small>${TYPE_SUB[k]}</small><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">${sceneFor(k,true)}</svg></label></span>`).join('')}</div>`:''}
-  ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2>${intlSwitch('w_abroad',W.abroad,'<b id="abNote" style="display:inline;font-size:inherit"></b> Adds passports, entry rules, money, a phone plan and plug adapters to your lists.'+(W.type==='cruise'?' Most cruises from the US stop in other countries.':''))}<label for="w_dest">Where are you going?</label><input id="w_dest" value="${esc(W.dest)}"><p class="small" style="margin:6px 0 0">Add every place you'll visit. Type a country to see its cities. If a place isn't listed, type it and tap Add.</p>
+  ${W.step===2?`<h2 style="margin-top:6px">Trip details</h2>${intlSwitch('w_abroad',W.abroad,'<b id="abNote" style="display:inline;font-size:inherit"></b> Adds passports, entry rules, money, a phone plan and plug adapters to your lists.'+(W.type==='cruise'?' Most cruises from the US stop in other countries.':''))}<label for="w_dest">Where are you going?</label><input id="w_dest" value="${esc(W.dest)}"><p class="small" style="margin:6px 0 0">Add every place you'll visit. Type a country to see its cities, or a U.S. national park or Illinois state park to see towns and airports near it. If a place isn't listed, type it and tap Add.</p>
    <label for="w_name">Trip name</label><input id="w_name" value="${esc(W.name)}" placeholder="${esc(placeName(W.dest)||'New '+(TYPES[W.type]||'trip').toLowerCase())}"><p class="small" style="margin:4px 0 0">Optional. Leave blank to use the place name.</p>
    <div class="grid2"><div><label for="w_start">Start date</label><input id="w_start" type="date" value="${esc(W.start)}"></div><div><label for="w_end">End date</label><input id="w_end" type="date" value="${esc(W.end)}"></div></div>
    <label for="w_who">Who's going</label><input id="w_who" value="${esc(W.who)}">
@@ -1804,7 +1827,7 @@ function bookingForm(id,draft,rep){
  // Keep the name in step with the route unless it was typed by hand.
  const syncTitle=()=>{const ti=bf.querySelector('#b_title'),O=legsIn('O'),F=O[0].from,T=O[O.length-1].to;if(!F||!T)return;if(!ti.value.trim()||ti.value===lastT||titleRoutes(ti.value).length)ti.value=lastT=F+' to '+T};
  const isFl=()=>bf.querySelector('#b_kind').value==='flight';
- const wire=r=>{for(const k of ['from','to']){let last=lf(r,k).value;airportAC(lf(r,k),isFl,()=>{if(lf(r,k).value===last)return;last=lf(r,k).value;syncLegs();syncTitle();srch()})}};
+ const wire=r=>{for(const k of ['from','to']){let last=lf(r,k).value;airportAC(lf(r,k),isFl,()=>{if(lf(r,k).value===last)return;last=lf(r,k).value;syncLegs();syncTitle();srch()},()=>(k==='from')===!!r.closest('#legsR')?nearApts(t):[])}};
  for(const g of ['O','R'])rowsOf(g).forEach(wire);
  bf.addEventListener('input',e=>{const r=e.target.closest('.leg');if(!r)return;syncLegs();if(['from','to'].includes(e.target.dataset.k))syncTitle()});
  bf.addEventListener('click',e=>{const a=e.target.closest('[data-addleg]'),x=e.target.closest('[data-rmleg]');if(!a&&!x)return;
@@ -1830,7 +1853,7 @@ function bookingForm(id,draft,rep){
  const TITLE_LBL={flight:['Shows on your list as','Fills in from From and To','Airline and flight number'],train:['Train','e.g. Rome to Florence','Rail company and train number'],hotel:['Hotel or rental name','e.g. Hotel Artemide','Booked through (optional)'],car:['Rental car','e.g. Midsize SUV at FCO','Rental company'],cruise:['Cruise','e.g. 7-night Eastern Caribbean','Cruise line and ship'],tour:['Tour or activity','e.g. Vatican tour, show tickets','Company'],dining:['Restaurant','e.g. Trattoria da Enzo','Booked through (optional)'],parking:['Parking','e.g. O\'Hare Economy Lot E','Company or lot (optional)'],other:['What','e.g. Airport parking','Company']};
  const LBL={flight:['Departs','Arrives'],train:['Departs','Arrives'],hotel:['Check-in','Check-out'],car:['Pick up','Drop off'],parking:['Drop off car','Pick up car'],cruise:['Embark','Disembark']};
  const kf=()=>{const k=bf.querySelector('#b_kind').value;{const q=id=>bf.querySelector(id);const srchFirst=['hotel','car'].includes(k);const order=srchFirst?['#tixf','#carf','#datew','#rtf','#srch','#namew']:k==='flight'?['#legw','#rtf','#namew','#tixf','#datew','#carf','#srch']:['#tixf','#namew','#datew','#rtf','#carf','#srch'];q('#dinef').hidden=k!=='dining';let at=q('#dinef');for(const id of order){const n=q(id);if(n){at.after(n);at=n}}}const L=LBL[k]||['Starts','Ends'];bf.querySelector('label[for=b_start]').textContent=L[0];bf.querySelector('label[for=b_end]').textContent=L[1];const rt=bf.querySelector('#rtf');if(rt){rt.hidden=k!=='flight';bf.querySelector('#rtd').hidden=!bf.querySelector('#b_rt').checked}{const fl=k==='flight',q=id=>bf.querySelector(id);q('#legw').hidden=!fl;q('#tixf').hidden=q('#tixd').hidden=k!=='train';q('#datew').hidden=q('#b_provider').hidden=q('label[for=b_provider]').hidden=fl;q('#legtO').hidden=!rt||!q('#b_rt').checked}const TL=TITLE_LBL[k]||TITLE_LBL.other;bf.querySelector('label[for=b_title]').textContent=TL[0];bf.querySelector('#b_title').placeholder=TL[1];bf.querySelector('label[for=b_provider]').textContent=TL[2];bf.querySelector('label[for=b_address]').textContent={flight:'Airport or terminal',train:'Station',cruise:'Port or terminal',car:'Pickup location',parking:'Lot address'}[k]||'Address';bf.querySelector('#carf').hidden=!['car','hotel'].includes(k);bf.querySelector('label[for=b_city]').textContent=k==='hotel'?'City (for searching)':'Pickup city or airport (for searching)';bf.querySelector('#b_city').placeholder=k==='hotel'?'Rome':'Chiusi, or FCO';const ft=['flight','train'].includes(k);bf.querySelector('#addrw').hidden=ft&&!bf.querySelector('#b_address').value;bf.querySelector('#freew').hidden=!['hotel','car','cruise','tour'].includes(k)&&!bf.querySelector('#b_free').value;bf.querySelector('#meetw').hidden=['flight','train','hotel','car','parking'].includes(k)&&!bf.querySelector('#b_arrive').value&&!bf.querySelector('#b_meet').value;srch();bf.querySelectorAll('[data-l]').forEach(s=>s.hidden=(s.dataset.l==='f')!==(k==='flight'))};kf();bf.querySelector('#b_kind').addEventListener('change',kf);bf.querySelector('#b_rt')?.addEventListener('change',kf);
- bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>tripCities(t),()=>{srch();presetPhone()});
+ bf.querySelector('#b_city').parentElement.classList.add('acw');cityAC(bf.querySelector('#b_city'),()=>[...tripCities(t),...nearTowns(t)],()=>{srch();presetPhone()});
  syncLegs();bf.addEventListener('input',srch);
  bf.querySelector('#b_paste')?.addEventListener('click',()=>{d.close();pasteForm()});
  if(rep){for(const i of bf.querySelectorAll('input[id^=b_],.leg input,.refrow input,#b_notes'))if(i.value&&!['checkbox','radio'].includes(i.type)&&!(auto&&['b_start','b_end'].includes(i.id)))i.classList.add('got');bf.addEventListener('input',e=>e.target.classList.remove('got'));d.scrollTop=0}

@@ -72,8 +72,16 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 ## Notes, places and linked dates
 
 - **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.
-- **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`. Compare place names with `placeKey()`, never raw text, so St./Saint, Ft./Fort, Mt./Mount, hyphens and apostrophes all match.
+- **Where field:** `destify(input)` shows places as tags and keeps a comma list in the input, so `trip.dest` is still plain text. Places missing from `cities.json` go in `AREAS`. Parks go in `parks.js`. Compare place names with `placeKey()`, never raw text, so St./Saint, Ft./Fort, Mt./Mount, hyphens and apostrophes all match.
 - **Dates:** any start and end pair should use `linkDates(start, end)`, so the end calendar opens at the start date.
+
+## Parks (`parks.js`)
+
+- All 65 U.S. national parks and 60 Illinois state parks, one line each: name, short names, state, towns to stay in, airports, note. It is part of the page's own files, so it works offline.
+- To add a park, add a line. Airport codes must be in `airports.json`. Bump the cache name in `sw.js`.
+- Picking a park shows its towns and airports under the Where field (`drawNear()`). They are only suggestions: never add a town or airport until it is tapped.
+- Park trips also offer those towns in the hotel and idea city boxes (`nearTowns()`) and those airports in an empty flight To box (`nearApts()`).
+- Park names can contain "and", so read `trip.dest` with `destPlaces()`, never by splitting it yourself.
 
 ## Itinerary tab (`plan` in the code)
 
