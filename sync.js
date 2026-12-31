@@ -2,7 +2,7 @@
 // A link is <app>#t=<secret>. The secret (16 random bytes) makes three things: where the trip is stored, the token that
 // allows access, and the key that scrambles it. Only the first two ever leave the device.
 const TripSync=(()=>{
-const FORMAT=3; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
+const FORMAT=4; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>{let s='';b=new Uint8Array(b);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
@@ -38,7 +38,7 @@ const end=(url,secret)=>call(url,secret,'DELETE');
 const LISTS=['bookings','packing','contacts','ideas','todos','guide'];
 const SETS=['travelers','intl.add','intl.hide'];
 // Details that only make sense together move as one.
-const TOGETHER={'':{dates:['start','end']},bookings:{what:['kind','title','provider','from','to','start','end','legs','term','gate','aterm','seats'],call:['phone','ext'],cost:['price','cur']},contacts:{call:['phone','ext']}};
+const TOGETHER={'':{dates:['start','end']},bookings:{what:['kind','title','provider','from','to','start','end','legs','term','gate','aterm','seats'],call:['phone','ext'],cost:['price','cur'],bal:['bal','due']},contacts:{call:['phone','ext']}};
 const plain=v=>JSON.stringify(v,(k,x)=>x===undefined?null:x);
 // Reminders get new ids each time a booking is saved, so ids don't count as a change.
 // A detail added in a later format is missing from older copies; missing and empty count as the same.

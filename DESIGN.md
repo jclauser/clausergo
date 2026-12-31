@@ -82,6 +82,11 @@ A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,t
 - New bookings start as `planned` ("Not booked yet") and become `confirmed` when a confirmation number is typed, unless the status was picked by hand.
 - Duplicating a trip clears numbers, costs, seats, gates, and flight and train times, and sets every booking to `planned`.
 
+## Cruises and balance due
+
+- A cruise keeps `ship`, `cabin`, `deck`, `dine` and `ports` (`[{name,date,arr,dep}]`). `dep` is the all-aboard time, not the sailing time. Read ports with `portsOf()`. They show on their day, in Next up and in calendar alerts (an hour before).
+- `b.due` (a date) and `b.bal` (an amount) are what is still owed. `balTodo()` keeps one to-do, `bd-` plus the booking's id, and runs from `freeTodo()`. `balCards()` shows it on Today from two weeks before. Ticking the to-do or tapping Mark paid runs `markPaid()`, which clears both.
+
 ## Notes, places and linked dates
 
 - **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.
