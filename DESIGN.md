@@ -69,6 +69,19 @@ Shown in the Guide tab for international trips. `help` = State Department page n
 
 A flight booking keeps its flights in `b.legs` (`from,to,airline,num,start,end,term,gate,aterm,seats`). The booking's own `from`, `to`, `start`, `end` and `provider` are a summary made by `sumLegs()`; never edit them separately. Flights saved before this have no `legs` and are split only when edited (`legsFrom()`). Use `legsOf(b)` for one entry per flight, `calLegs(b)` for calendar events, `flightsOf(t)` for time zones. A return trip is its own booking.
 
+## Next up, Tonight and getting to the airport
+
+- **Next up** (`nextUp()`, `heroCard()`) is the next thing to do on the trip, whatever kind: any start or end of a booking, the person's own reminders, and to-dos due within a day. A flight is placed by when to set off until that time has passed. Anything new that has a deadline belongs in `nextUp()`.
+- **Tonight** (`tonightCard()`) shows the hotel or ship for tonight during a trip.
+- **Airport times** live in `S.apt` (`{ORD:{drive,early}}`, minutes), one entry per airport, on this device only, because each person's drive differs. They are in backups, not in synced trips. With no drive time saved, the reminder says "Be at the airport", never "Leave".
+
+## Times and status are never guessed
+
+- A booking's `start` and `end` can be a date alone (`2027-05-10`). Test with `hasT()`, compare with `isBefore()`, and use `lastMs()` to ask whether it has passed. Show "Time not set" where the time matters (`noTime()`).
+- `dtPair()` turns an `<input data-dt>` into a date box and a time box that still read and write as one value.
+- New bookings start as `planned` ("Not booked yet") and become `confirmed` when a confirmation number is typed, unless the status was picked by hand.
+- Duplicating a trip clears numbers, costs, seats, gates, and flight and train times, and sets every booking to `planned`.
+
 ## Notes, places and linked dates
 
 - **Notes:** add `data-rich` to a `<textarea>` with an `id` and it gets the B / I / U / list toolbar. It saves plain text with light marks (`**bold**`, `__underline__`, `~~italic~~`, `- ` bullets). Show it with `noteHTML()` inside an element with class `rtx`; use `noteTxt()` for calendars and other plain-text places.

@@ -2,7 +2,7 @@
 // A link is <app>#t=<secret>. The secret (16 random bytes) makes three things: where the trip is stored, the token that
 // allows access, and the key that scrambles it. Only the first two ever leave the device.
 const TripSync=(()=>{
-const FORMAT=2; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
+const FORMAT=3; // Raise this when a synced trip gains a field. Older copies of the app then stop syncing instead of dropping it.
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>{let s='';b=new Uint8Array(b);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
